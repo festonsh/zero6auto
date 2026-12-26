@@ -2,7 +2,7 @@
 import type { IconName } from './AppIcon.vue'
 
 /**
- * A search filter with a native picker on touch devices and a custom desktop dropdown: a field with a small icon, the label
+ * A search filter with a mobile sheet and a custom desktop dropdown: a field with a small icon, the label
  * above it and a list that opens below. Built as a select-only combobox, so it works with the keyboard
  * (arrows, Home/End, Enter/Space, Escape, typing the first letters) and with screen readers.
  * '' in the model means "any" (the placeholder, always the first option).
@@ -21,14 +21,17 @@ const props = defineProps<{
   placeholder: string
   disabled?: boolean
   logos?: boolean
+  recommended?: string[]
+  range?: 'year' | 'price' | 'km'
 }>()
 const model = defineModel<string>({ default: '' })
+const bound = defineModel<string>('bound', { default: '' })
 const id = useId()
-const nativePicker = ref(false)
+const mobile = ref(false)
 let touchQuery: MediaQueryList | undefined
 function syncPicker() {
   hide()
-  nativePicker.value = !!touchQuery?.matches
+  mobile.value = !!touchQuery?.matches
 }
 
 const items = computed(() => [{ value: '', label: props.placeholder }, ...props.options])
@@ -155,7 +158,7 @@ function onOutside(e: PointerEvent) {
   if (open.value && !root.value?.contains(e.target as Node)) hide()
 }
 onMounted(() => {
-  touchQuery = window.matchMedia('(pointer: coarse), (max-width: 680px)')
+  touchQuery = window.matchMedia('(max-width: 680px)')
   syncPicker()
   touchQuery.addEventListener('change', syncPicker)
   document.addEventListener('pointerdown', onOutside)
@@ -174,20 +177,7 @@ watch(() => props.options, () => {
 
 <template>
   <div ref="root" class="ds" :class="{ off: disabled, open, up }">
-    <label v-if="nativePicker" class="ds-native">
-      <span class="ds-label">{{ label }}</span>
-      <span class="ds-btn" aria-hidden="true">
-        <span class="ds-ico" :class="{ logo: logos && current }">
-          <BrandLogo v-if="logos && current" :name="current.value" :size="18" />
-          <AppIcon v-else :name="icon" :size="18" />
-        </span>
-        <span class="ds-val" :class="{ empty: !current }">{{ current?.label ?? placeholder }}</span>
-        <AppIcon name="chevron" :size="16" class="ds-chev" />
-      </span>
-      <select v-model="model" :disabled="disabled" :aria-label="label">
-        <option v-for="o in items" :key="o.value" :value="o.value">{{ o.label }}</option>
-      </select>
-    </label>
+    <MobileFilter v-if="mobile" v-model="model" v-model:bound="bound" v-bind="props" />
     <template v-else>
       <span :id="`${id}-l`" class="ds-label" @click="disabled || btn?.focus()">{{ label }}</span>
       <!-- keyup.space: Firefox clicks a button on Space keyup, which would close the list that keydown just opened. -->
@@ -223,10 +213,6 @@ watch(() => props.options, () => {
 
 <style scoped>
 .ds { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.ds-native { position: relative; display: flex; flex-direction: column; gap: 8px; }
-.ds-native select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
-.ds-native:focus-within .ds-btn { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-.ds.off .ds-native .ds-btn { background: var(--bg); }
 .ds-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .ds-btn {
   width: 100%; height: 52px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);

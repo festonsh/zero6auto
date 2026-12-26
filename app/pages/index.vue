@@ -35,7 +35,7 @@ onMounted(() => {
 
 // Hero search. Same URL keys as /vetura, so "Kërko" opens the search page with these filters.
 // No Encar call while the visitor is still choosing: one search = one call, made by /vetura.
-const search = reactive({ marka: '', modeli: '', karburanti: '', marshi: '', lloji: '', vitiNga: '', cmimiDeri: '', kmDeri: '' })
+const search = reactive({ marka: '', modeli: '', karburanti: '', marshi: '', lloji: '', vitiNga: '', vitiDeri: '', cmimiNga: '', kmNga: '', cmimiDeri: '', kmDeri: '' })
 // Models of the chosen make, from the site's catalogue (/api/models, no Encar call).
 const { data: heroModels, status: heroModelsStatus } = useLazyFetch('/api/models', {
   query: computed(() => ({ marka: search.marka || undefined })),
@@ -129,7 +129,7 @@ const FAQ = [
             </ul>
           </div>
           <div class="hx-fields">
-            <DropSelect v-model="search.marka" label="Marka" icon="car" :options="HERO_MAKES" placeholder="Të gjitha" logos />
+            <DropSelect v-model="search.marka" label="Marka" icon="car" :options="HERO_MAKES" placeholder="Të gjitha" :recommended="HERO_BRANDS" logos />
             <DropSelect
               v-model="search.modeli" label="Modeli" icon="steering" :options="heroModelOptions"
               :placeholder="search.marka ? 'Të gjitha' : 'Zgjidh markën'" :disabled="!heroModelsReady"
@@ -137,9 +137,9 @@ const FAQ = [
             <DropSelect v-model="search.karburanti" label="Karburanti" icon="fuel" :options="FUELS" placeholder="Çdo karburant" />
             <DropSelect v-model="search.marshi" label="Marshi" icon="gear" :options="TRANSMISSIONS" placeholder="Çdo marsh" />
             <DropSelect v-model="search.lloji" label="Lloji" icon="rails" :options="BODIES" placeholder="Çdo lloj" />
-            <DropSelect v-model="search.vitiNga" label="Viti nga" icon="calendar" :options="HERO_YEARS" placeholder="Çdo vit" />
-            <DropSelect v-model="search.cmimiDeri" label="Çmimi deri" icon="tag" :options="HERO_PRICES" placeholder="Çdo çmim" />
-            <DropSelect v-model="search.kmDeri" label="Km deri" icon="gauge" :options="HERO_KMS" placeholder="Çdo km" />
+            <DropSelect v-model="search.vitiNga" v-model:bound="search.vitiDeri" range="year" label="Viti nga" icon="calendar" :options="HERO_YEARS" placeholder="Çdo vit" />
+            <DropSelect v-model="search.cmimiDeri" v-model:bound="search.cmimiNga" range="price" label="Çmimi deri" icon="tag" :options="HERO_PRICES" placeholder="Çdo çmim" />
+            <DropSelect v-model="search.kmDeri" v-model:bound="search.kmNga" range="km" label="Km deri" icon="gauge" :options="HERO_KMS" placeholder="Çdo km" />
             <NuxtLink :to="{ path: '/vetura', query: searchQuery }" class="btn hx-more" data-testid="hero-advanced">
               <AppIcon name="filter" :size="18" />Kërkim i detajuar
             </NuxtLink>
@@ -193,7 +193,7 @@ const FAQ = [
           </div>
         </div>
       </div>
-      <div class="grid3" role="region" aria-label="Veturat e zgjedhura" :aria-busy="featuredStatus === 'pending'">
+      <div :key="tab" class="grid3" role="region" aria-label="Veturat e zgjedhura" :aria-busy="featuredStatus === 'pending'">
         <CarCard v-for="(c, i) in featured ?? []" :key="c.id" :car="c" :eager="i < 3" />
       </div>
       <p v-if="featuredStatus === 'error'" class="muted">Veturat nuk u ngarkuan tani. Provoni përsëri pak më vonë.</p>
@@ -437,11 +437,11 @@ const FAQ = [
   .grid3 {
     display: flex; overflow-x: auto; overflow-y: hidden;
     /* Keep vertical gestures available to the page, including in Safari. */
-    overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
-    margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x); scroll-padding-left: var(--pad-x);
+    overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    min-width: 0;
   }
   .grid3::-webkit-scrollbar { display: none; }
-  .grid3 > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
+  .grid3 > * { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
   .lead { font-size: 16px; }
   .calc { padding: 16px; gap: 20px; }
   .calc-in { gap: 14px; }
