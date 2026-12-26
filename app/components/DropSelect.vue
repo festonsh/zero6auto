@@ -2,7 +2,7 @@
 import type { IconName } from './AppIcon.vue'
 
 /**
- * A search filter as a custom dropdown (not a native <select>): a field with a small icon, the label
+ * A search filter with a native picker on touch devices and a custom desktop dropdown: a field with a small icon, the label
  * above it and a list that opens below. Built as a select-only combobox, so it works with the keyboard
  * (arrows, Home/End, Enter/Space, Escape, typing the first letters) and with screen readers.
  * '' in the model means "any" (the placeholder, always the first option).
@@ -24,6 +24,12 @@ const props = defineProps<{
 }>()
 const model = defineModel<string>({ default: '' })
 const id = useId()
+const nativePicker = ref(false)
+let touchQuery: MediaQueryList | undefined
+function syncPicker() {
+  hide()
+  nativePicker.value = !!touchQuery?.matches
+}
 
 const items = computed(() => [{ value: '', label: props.placeholder }, ...props.options])
 const current = computed(() => props.options.find((o) => o.value === model.value) ?? null)
@@ -148,8 +154,14 @@ function onKey(e: KeyboardEvent) {
 function onOutside(e: PointerEvent) {
   if (open.value && !root.value?.contains(e.target as Node)) hide()
 }
-onMounted(() => document.addEventListener('pointerdown', onOutside))
+onMounted(() => {
+  touchQuery = window.matchMedia('(pointer: coarse), (max-width: 680px)')
+  syncPicker()
+  touchQuery.addEventListener('change', syncPicker)
+  document.addEventListener('pointerdown', onOutside)
+})
 onBeforeUnmount(() => {
+  touchQuery?.removeEventListener('change', syncPicker)
   document.removeEventListener('pointerdown', onOutside)
   clearTimeout(typedTimer)
 })
@@ -162,39 +174,59 @@ watch(() => props.options, () => {
 
 <template>
   <div ref="root" class="ds" :class="{ off: disabled, open, up }">
-    <span :id="`${id}-l`" class="ds-label" @click="disabled || btn?.focus()">{{ label }}</span>
-    <!-- keyup.space: Firefox clicks a button on Space keyup, which would close the list that keydown just opened. -->
-    <button
-      ref="btn" type="button" class="ds-btn" role="combobox" aria-haspopup="listbox" :aria-expanded="open"
-      :aria-controls="`${id}-list`" :aria-labelledby="`${id}-l`" :disabled="disabled"
-      :aria-activedescendant="open ? `${id}-o${active}` : undefined"
-      @click="onPress" @keydown="onKey" @keyup.space.prevent @blur="hide"
-    >
-      <span class="ds-ico" :class="{ logo: logos && current }">
-        <BrandLogo v-if="logos && current" :name="current.value" :size="18" />
-        <AppIcon v-else :name="icon" :size="18" />
+    <label v-if="nativePicker" class="ds-native">
+      <span class="ds-label">{{ label }}</span>
+      <span class="ds-btn" aria-hidden="true">
+        <span class="ds-ico" :class="{ logo: logos && current }">
+          <BrandLogo v-if="logos && current" :name="current.value" :size="18" />
+          <AppIcon v-else :name="icon" :size="18" />
+        </span>
+        <span class="ds-val" :class="{ empty: !current }">{{ current?.label ?? placeholder }}</span>
+        <AppIcon name="chevron" :size="16" class="ds-chev" />
       </span>
-      <span class="ds-val" :class="{ empty: !current }">{{ current?.label ?? placeholder }}</span>
-      <AppIcon name="chevron" :size="16" class="ds-chev" />
-    </button>
-    <!-- pointerdown is cancelled on the whole list (options, padding, scrollbar), so the field keeps the focus and
-         its keyboard while the list is pressed or scrolled. -->
-    <ul v-show="open" :id="`${id}-list`" ref="list" class="ds-list" role="listbox" :aria-labelledby="`${id}-l`" @pointerdown.prevent>
-      <li
-        v-for="(o, i) in items" :id="`${id}-o${i}`" :key="o.value" role="option" class="ds-opt"
-        :class="{ on: i === active, keys: byKeys && i === active }" :aria-selected="o.value === model"
-        @pointermove="active = i; byKeys = false" @click="choose(i)"
+      <select v-model="model" :disabled="disabled" :aria-label="label">
+        <option v-for="o in items" :key="o.value" :value="o.value">{{ o.label }}</option>
+      </select>
+    </label>
+    <template v-else>
+      <span :id="`${id}-l`" class="ds-label" @click="disabled || btn?.focus()">{{ label }}</span>
+      <!-- keyup.space: Firefox clicks a button on Space keyup, which would close the list that keydown just opened. -->
+      <button
+        ref="btn" type="button" class="ds-btn" role="combobox" aria-haspopup="listbox" :aria-expanded="open"
+        :aria-controls="`${id}-list`" :aria-labelledby="`${id}-l`" :disabled="disabled"
+        :aria-activedescendant="open ? `${id}-o${active}` : undefined"
+        @click="onPress" @keydown="onKey" @keyup.space.prevent @blur="hide"
       >
-        <span v-if="logos" class="ds-ico logo"><BrandLogo v-if="o.value" :name="o.value" :size="18" /></span>
-        <span class="ds-opt-t">{{ o.label }}</span>
-        <AppIcon v-if="o.value === model" name="check" :size="16" class="ds-check" />
-      </li>
-    </ul>
+        <span class="ds-ico" :class="{ logo: logos && current }">
+          <BrandLogo v-if="logos && current" :name="current.value" :size="18" />
+          <AppIcon v-else :name="icon" :size="18" />
+        </span>
+        <span class="ds-val" :class="{ empty: !current }">{{ current?.label ?? placeholder }}</span>
+        <AppIcon name="chevron" :size="16" class="ds-chev" />
+      </button>
+      <!-- pointerdown is cancelled on the whole list (options, padding, scrollbar), so the field keeps the focus and
+           its keyboard while the list is pressed or scrolled. -->
+      <ul v-show="open" :id="`${id}-list`" ref="list" class="ds-list" role="listbox" :aria-labelledby="`${id}-l`" @pointerdown.prevent>
+        <li
+          v-for="(o, i) in items" :id="`${id}-o${i}`" :key="o.value" role="option" class="ds-opt"
+          :class="{ on: i === active, keys: byKeys && i === active }" :aria-selected="o.value === model"
+          @pointermove="active = i; byKeys = false" @click="choose(i)"
+        >
+          <span v-if="logos" class="ds-ico logo"><BrandLogo v-if="o.value" :name="o.value" :size="18" /></span>
+          <span class="ds-opt-t">{{ o.label }}</span>
+          <AppIcon v-if="o.value === model" name="check" :size="16" class="ds-check" />
+        </li>
+      </ul>
+    </template>
   </div>
 </template>
 
 <style scoped>
 .ds { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ds-native { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.ds-native select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+.ds-native:focus-within .ds-btn { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.ds.off .ds-native .ds-btn { background: var(--bg); }
 .ds-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .ds-btn {
   width: 100%; height: 52px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
