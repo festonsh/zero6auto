@@ -20,8 +20,14 @@ test.describe('Ballina', () => {
     await open(page, '/')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Korea është')
     await expect(page.locator('.hx-count .num')).toHaveText(/\d{2,3},\d{3}/)
-    for (const l of ['Marka', 'Modeli', 'Karburanti', 'Marshi', 'Lloji', 'Viti nga', 'Çmimi deri', 'Km deri']) {
-      await expect(page.getByRole('combobox', { name: new RegExp(`^${l}(\\s|$)`) })).toBeVisible()
+    // Phones (≤ 680 px): each field is a button that opens a sheet (MobileFilter); wider screens: a combobox.
+    const phone = page.viewportSize()!.width <= 680
+    const fields = phone
+      ? ['Marka', 'Modeli', 'Karburanti', 'Marshi', 'Lloji', 'Viti', 'Çmimi', 'Kilometrat']
+      : ['Marka', 'Modeli', 'Karburanti', 'Marshi', 'Lloji', 'Viti nga', 'Çmimi deri', 'Km deri']
+    for (const l of fields) {
+      const name = new RegExp(`^${l}(\\s|,|$)`)
+      await expect(page.locator('.hx-fields').getByRole(phone ? 'button' : 'combobox', { name })).toBeVisible()
     }
     await expect(page.getByTestId('hero-results')).toHaveText(/Kërko/)
     await expect(page.locator('.hx-chips').getByRole('link', { name: 'BMW' })).toHaveAttribute('href', '/vetura?marka=BMW')

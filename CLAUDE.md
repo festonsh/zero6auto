@@ -120,7 +120,9 @@ CLS 0.1 → 0; JS 346 → 112 KB; card click → car page 1.45 s → 0.28 s. Kee
   sports car", Mixkit Stock Video Free License), graded to graphite; it runs forwards and back and eases to a stop at both
   ends, on motion-interpolated frames at 30 fps, so the loop has no jump (made from the 4K source with ffmpeg); `headlight-*.webp` is its
   first frame and the page's main image. The video loads when the browser is idle, never with reduced motion or data saving,
-  and has no pause button (removed at the client's request; reduced motion still stops it). Check a clip's own page before using another: some Mixkit clips are "Restricted" (personal use only).
+  and has no pause button (removed at the client's request; reduced motion still stops it). Phones (2026-12-27): the file is
+  fetched whole and played from a blob URL, because iOS Safari needs 206 byte-range answers and Nitro's own file server
+  (dev, `node .output`) answers 200; a refused autoplay (iOS Low Power Mode) starts on the visitor's first tap. Check a clip's own page before using another: some Mixkit clips are "Restricted" (personal use only).
 - Home search fields are `DropSelect` (custom dropdown with an icon, select-only combobox); `/vetura` keeps the native
   `FilterSelect`. Dropdown icons are grey (`--muted`): the client found orange icons too much.
 - Focus rings use `--accent-strong` (3:1 on light backgrounds and on `--ink`), never `--accent`.

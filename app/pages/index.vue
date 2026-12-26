@@ -16,22 +16,77 @@ const { data: featured, status: featuredStatus } = await useFetch('/api/cars', {
  * Hero background: a slow pass by a car's headlight in the dark (public/hero/headlight-*.mp4, 22 s loop, no sound).
  * The still frame paints first; the video is fetched only when the browser is idle, and not at all with reduced
  * motion or data saving. No pause button: the client asked for it to be removed (2026-12-25).
+ *
+ * Phones (checked 2026-12-27):
+ * - The file is downloaded whole and played from memory. iOS Safari plays a video URL only when the server answers
+ *   byte-range requests with 206; Nitro's own file server (npm run dev, node .output) answers 200, so the video
+ *   never started on iPhones there.
+ * - The browser may still refuse to start it (iOS Low Power Mode, a strict autoplay setting): the first tap or key
+ *   press anywhere on the page starts it then. Until that moment the still frame is shown.
+ * - A phone pauses the video when the page goes to the background; it starts again when the page is back.
  */
 const heroVideo = ref<HTMLVideoElement>()
 const heroPlaying = ref(false)
 onMounted(() => {
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
   if (prefersLessMotion() || saveData) return
-  const start = () => {
+  const stop = new AbortController() // ends the download and removes every listener when the page is left
+  const { signal } = stop
+  let blobUrl = ''
+  let waitingForTap = false
+
+  /** Starts the video; when the browser refuses, waits for the visitor's first tap or key press and tries again. */
+  const play = () => {
     const v = heroVideo.value
-    if (!v) return
-    // Phones get the 960 px file (about a quarter of the size); the box is small there.
-    v.src = window.matchMedia('(max-width: 680px)').matches ? '/hero/headlight-960.mp4' : '/hero/headlight-1600.mp4'
-    v.play().catch(() => {}) // autoplay refused: the still frame stays
+    if (!v || !v.src || !v.paused) return
+    v.play().catch((err: unknown) => {
+      if (signal.aborted || waitingForTap || (err as DOMException)?.name !== 'NotAllowedError') return
+      waitingForTap = true
+      const retry = () => {
+        waitingForTap = false
+        for (const type of GESTURES) window.removeEventListener(type, retry)
+        play()
+      }
+      for (const type of GESTURES) window.addEventListener(type, retry, { passive: true, signal })
+    })
   }
-  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 })
-  else setTimeout(start, 1200)
+
+  /** Downloads the file for this screen size and hands it to the video element. */
+  const start = async () => {
+    const v = heroVideo.value
+    if (!v || signal.aborted) return
+    // Phones get the 960 px file (about a quarter of the size); the box is small there.
+    const file = window.matchMedia('(max-width: 680px)').matches ? '/hero/headlight-960.mp4' : '/hero/headlight-1600.mp4'
+    try {
+      const res = await fetch(file, { signal })
+      if (!res.ok) return
+      const blob = await res.blob()
+      if (signal.aborted) return
+      blobUrl = URL.createObjectURL(blob)
+    } catch {
+      return // offline or page left: the still frame stays
+    }
+    // Set as properties too: autoplay without a tap is allowed only for a muted, inline video.
+    v.muted = true
+    v.defaultMuted = true
+    v.playsInline = true
+    v.src = blobUrl
+    play()
+  }
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) play() }, { signal })
+  onBeforeUnmount(() => {
+    stop.abort()
+    heroVideo.value?.removeAttribute('src')
+    heroVideo.value?.load()
+    if (blobUrl) URL.revokeObjectURL(blobUrl)
+  })
+
+  if ('requestIdleCallback' in window) requestIdleCallback(() => { void start() }, { timeout: 2500 })
+  else setTimeout(() => { void start() }, 1200)
 })
+/** Events that count as a user gesture for media playback (a scroll does not). */
+const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'] as const
 
 // Hero search. Same URL keys as /vetura, so "Kërko" opens the search page with these filters.
 // No Encar call while the visitor is still choosing: one search = one call, made by /vetura.
