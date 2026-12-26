@@ -6,7 +6,7 @@ useSeoMeta({
   description: 'Zgjidhni veturën në Kore. Ne e inspektojmë, e transportojmë dhe jua dorëzojmë në Kosovë.',
 })
 
-// Cached server calls: 6 cars for the active tab + the hero result count.
+// Cached server calls: 9 cars for the active tab + the hero result count.
 const tab = ref<'newest' | 'priceAsc'>('newest')
 const { data: featured, status: featuredStatus } = await useFetch('/api/cars', {
   query: computed(() => ({ rendit: tab.value === 'newest' ? undefined : tab.value })),
@@ -435,13 +435,18 @@ const FAQ = [
   .hz-tools { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 0; }
   .seg button { flex: 1; padding: 0 10px; }
   .grid3 {
-    display: flex; overflow-x: auto; overflow-y: hidden;
-    /* Keep vertical gestures available to the page, including in Safari. */
-    overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-    min-width: 0;
+    display: flex; gap: 10px; min-width: 0;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
   }
   .grid3::-webkit-scrollbar { display: none; }
-  .grid3 > * { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .grid3 > * { flex: 0 0 calc(90% - 10px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .grid3 > :last-child { scroll-snap-align: end; }
+  .grid3 > :only-child { flex-basis: 100%; }
+  /* Keep cards visible as they enter horizontally, including after resizing. */
+  .grid3 > .is-wait { opacity: 1; transform: none; }
+  .grid3 > .is-in { transition-delay: 0ms; }
+  .grid3 > .cc:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
   .lead { font-size: 16px; }
   .calc { padding: 16px; gap: 20px; }
   .calc-in { gap: 14px; }
