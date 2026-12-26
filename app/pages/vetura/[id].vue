@@ -1,0 +1,683 @@
+<script setup lang="ts">
+import type { CarDetail, CarSummary } from '#shared/utils/car'
+import type { IconName } from '~/components/AppIcon.vue'
+
+const route = useRoute()
+const id = computed(() => String(route.params.id))
+
+/**
+ * Opened from a car card: the card's data (photo, name, price, rating) is on screen at once and
+ * the details load behind it, so the page changes on the click instead of after the Encar call
+ * (1–1.5 s). No extra Encar call: the card data is already in the browser. A direct visit or a
+ * reload renders the full page on the server as before.
+ */
+const preview = useState<CarSummary | null>('car-preview', () => null)
+const fromCard = import.meta.client && preview.value?.id === id.value
+const request = useFetch(() => `/api/car/${id.value}`, { lazy: fromCard })
+const { data: detail, error } = request
+if (!fromCard) await request
+
+function pageError(e: NonNullable<typeof error.value>) {
+  const sold = e.statusMessage === 'SOLD_OR_REMOVED'
+  return {
+    statusCode: e.statusCode ?? 502,
+    statusMessage: e.statusMessage,
+    message: sold ? 'Kjo veturë është shitur ose është hequr nga lista.' : undefined,
+    fatal: true,
+  }
+}
+/**
+ * Encar cannot be asked right now (daily limit, rate limit, unreachable) and no full answer was kept: what the site
+ * knows about the car from a search (sent with the error) or from the card that was clicked. The page then shows
+ * that and says the full details come later. A sold car (404) never takes this path.
+ */
+const basics = computed<CarSummary | null>(() => {
+  const e = error.value
+  if (!e || (e.statusCode !== 429 && e.statusCode !== 502)) return null
+  const sent = (e.data as { data?: { summary?: CarSummary } } | undefined)?.data?.summary
+  return sent ?? (fromCard ? preview.value : null)
+})
+if (error.value && !basics.value) throw createError(pageError(error.value))
+watch(error, (e) => { if (e && !basics.value) showError(pageError(e)) })
+
+const car = computed<CarDetail | null>(() => detail.value
+  ?? (basics.value ? previewDetail(basics.value) : fromCard && preview.value ? previewDetail(preview.value) : null))
+/** True while only the card's data is known. */
+const loading = computed(() => !detail.value)
+
+const similarMake = computed(() => MAKES.find((m) => m === car.value?.make) ?? null)
+// Similar cars: one cached call, loaded after the page so it never blocks it.
+const { data: similar, status: similarStatus } = useLazyFetch('/api/cars', {
+  // _opt: the page works without these; no Encar call for them once only the quota reserve is left.
+  query: computed(() => ({ marka: similarMake.value ?? undefined, _opt: '1' })),
+  // A make the search cannot filter by (Mini, BYD…) has no "similar" list: the unfiltered one would be random cars.
+  transform: (r) => (similarMake.value ? r.cars.filter((c) => c.id !== id.value).slice(0, 3) : []),
+  server: false,
+})
+
+const name = computed(() => (car.value ? `${car.value.make} ${car.value.model}` : ''))
+useSeoMeta({
+  title: () => `${name.value} ${car.value?.modelYear ?? ''} · ${car.value ? formatEur(car.value.priceEur) : ''} · zero6auto`,
+  description: () => car.value ? `${car.value.title}, ${formatNum(car.value.km)} km, ${car.value.fuel}. Vetura nga Korea për Kosovë.` : '',
+  ogImage: () => car.value?.photos[0],
+})
+
+// Gallery
+const img = ref(0)
+const photos = computed(() => car.value?.photos ?? [])
+const photo = computed(() => photos.value[img.value])
+const viewer = ref(false)
+
+/**
+ * Thumbnails wait for the main photo: on a phone connection the 13 thumbnails in reach
+ * (≈130 KB) otherwise share the bandwidth with the photo the visitor is looking at.
+ * The photo may finish before the app is running, so mounting checks it as well.
+ */
+const mainReady = ref(false)
+const mainImg = ref<HTMLImageElement | null>(null)
+onMounted(() => { if (mainImg.value?.complete) mainReady.value = true })
+function go(delta: number) {
+  const n = photos.value.length
+  if (n) img.value = (img.value + delta + n) % n
+}
+
+const fav = useFavourites()
+const saved = computed(() => fav.has(id.value))
+const unit = ref<'hp' | 'kW'>('hp')
+
+const specs = computed(() => {
+  const c = car.value
+  if (!c) return []
+  const power = unit.value === 'hp' ? (c.powerHp ? `${c.powerHp} hp` : null) : (c.powerKw ? `${c.powerKw} kW` : null)
+  // [label, value, icon]; VIN is shown on its own wide tile with a copy button.
+  const rows: [string, string | null | undefined, IconName][] = [
+    ['Kilometrazhi', `${formatNum(c.km)} km`, 'road'],
+    ['Karburanti', c.fuel, 'fuel'],
+    ['Transmisioni', c.transmission, 'gear'],
+    ['Motori', c.displacementCc ? `${formatNum(c.displacementCc)} cc` : null, 'engine'],
+    ['Fuqia', power, 'bolt'],
+    ['Tërheqja', c.drive, 'axle'],
+    ['Regjistrimi i parë', c.firstReg, 'calendar'],
+    ['Viti i modelit', c.modelYear, 'clock'],
+    ['Ngjyra', colorLabel(c.color), 'palette'],
+    ['Ulëset', c.seats ? String(c.seats) : null, 'users'],
+    ['Lokacioni në Kore', c.region, 'pin'],
+  ]
+  return rows.filter((x): x is [string, string, IconName] => !!x[1])
+})
+
+const historyRows = computed(() => {
+  const h = car.value?.history
+  if (!h) return []
+  const yesNo = (bad: boolean) => ({ v: bad ? 'Po' : 'Jo', bad })
+  return [
+    { k: 'Totalisht e dëmtuar', ...yesNo(h.totalLoss) },
+    { k: 'Dëmtim nga vërshimi', ...yesNo(h.flood) },
+    { k: 'E raportuar e vjedhur', ...yesNo(h.theft) },
+    { k: 'Përdorur si rent-a-car', ...yesNo(h.rental) },
+    { k: 'Përdorur për biznes', ...yesNo(h.commercial) },
+    { k: 'Ndërrime targash', v: String(h.plateChanges), bad: false },
+  ]
+})
+
+const tabs = [
+  { id: 'te-dhenat', l: 'Të dhënat' },
+  { id: 'kontrolli', l: 'Kontrolli' },
+  { id: 'aksidentet', l: 'Historia' },
+  { id: 'opsionet', l: 'Opsionet' },
+]
+
+const showDuty = ref(false)
+
+// Options: standouts as tiles, the rest in five groups, each group opened to 6 items.
+const equipment = computed(() => equipmentOf(car.value?.options ?? []))
+// "Vetëm ato që i ka": hides the dimmed tiles (and groups left empty). Off by default, so a
+// buyer sees what is missing too.
+const onlyHave = ref(false)
+const shownGroups = computed(() => equipment.value.groups
+  .map((g) => ({ ...g, shown: onlyHave.value ? g.items.filter((i) => i.on) : g.items }))
+  .filter((g) => g.shown.length))
+const othersOpen = ref(false)
+
+// VIN copy: the button says "U kopjua" for 2 s; a blocked clipboard leaves the VIN selectable.
+const vinCopied = ref(false)
+let vinTimer: ReturnType<typeof setTimeout> | undefined
+async function copyVin() {
+  if (!car.value?.vin) return
+  try {
+    await navigator.clipboard.writeText(car.value.vin)
+    vinCopied.value = true
+    clearTimeout(vinTimer)
+    vinTimer = setTimeout(() => { vinCopied.value = false }, 2000)
+  } catch { /* clipboard blocked: the VIN stays visible to copy by hand */ }
+}
+onBeforeUnmount(() => clearTimeout(vinTimer))
+
+// The tab of the section in view is marked active (aria-current), and the pill slides to it.
+const activeTab = ref(tabs[0]!.id)
+let spy: IntersectionObserver | undefined
+onMounted(() => {
+  // A callback only reports the sections that changed, so remember all that are in view
+  // and mark the first of them: a short section must not lose its tab to the next one.
+  const inView = new Set<string>()
+  spy = new IntersectionObserver((entries) => {
+    for (const e of entries) e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id)
+    const first = tabs.find((t) => inView.has(t.id))
+    if (first) activeTab.value = first.id
+  }, { rootMargin: '-90px 0px -55% 0px' })
+  watchSections()
+})
+/** (Re)observes the tab sections. Opened from a card, they are not in the page until the details have loaded. */
+function watchSections() {
+  if (!spy) return
+  spy.disconnect()
+  tabs.forEach((t) => { const el = document.getElementById(t.id); if (el) spy!.observe(el) })
+}
+watch(loading, (still) => { if (!still) nextTick(watchSections) })
+onBeforeUnmount(() => spy?.disconnect())
+const breakdown = PRICING.showBreakdown
+const contactText = computed(() => `Përshëndetje, më intereson vetura me kod ${id.value} (${name.value}).`)
+</script>
+
+<template>
+  <div v-if="car">
+    <section class="c-top">
+      <nav class="crumbs" aria-label="Vendndodhja">
+        <NuxtLink to="/" class="link">Ballina</NuxtLink><span aria-hidden="true">/</span>
+        <NuxtLink to="/vetura" class="link">Vetura</NuxtLink><span aria-hidden="true">/</span>
+        <NuxtLink :to="{ path: '/vetura', query: { marka: car.make } }" class="link">{{ car.make }}</NuxtLink><span aria-hidden="true">/</span>
+        <span aria-current="page">{{ car.model }}</span>
+      </nav>
+      <span class="muted code">Kodi i veturës <strong class="num">{{ car.id }}</strong></span>
+    </section>
+
+    <section class="c-wrap">
+      <!-- DOM order = phone order (photos, price, details), so a slow connection paints top to bottom. -->
+      <div class="c-media">
+        <!-- Gallery -->
+        <div class="c-gallery" aria-roledescription="galeri" :aria-label="`Fotot e ${name}`">
+          <!--
+            While only the card is known, show the card's photo (already in the browser cache); the
+            sharp sizes come with the details and replace it in place. The thumbnail behind the
+            photo is shown while a newly picked photo loads.
+          -->
+          <picture v-if="photo" :key="photo">
+            <source v-if="!loading" media="(max-width: 680px)" :srcset="photoSrcset(photo, [640, 960])" sizes="100vw">
+            <img
+              ref="mainImg" :src="loading ? photoAt(photo, 640, 400) : photoAt(photo, 960, 600)"
+              :srcset="loading ? undefined : photoSrcset(photo, [640, 960, 1280, 1600])" sizes="(max-width: 1100px) 100vw, 60vw"
+              :alt="`${name}, foto ${img + 1} nga ${photos.length}`" :style="img ? `background-image: url('${photoAt(photo, 320, 240)}')` : undefined"
+              referrerpolicy="no-referrer" fetchpriority="high" width="1280" height="800"
+              @load="mainReady = true" @error="mainReady = true"
+            >
+          </picture>
+          <!-- The whole photo opens the full-screen viewer; the buttons after it stay on top. -->
+          <button v-if="photo" type="button" class="g-open" aria-haspopup="dialog" :aria-label="`Hap fotot e ${name} në ekran të plotë`" @click="viewer = true">
+            <span class="g-zoom" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+              Zmadho
+            </span>
+          </button>
+          <span v-if="!loading" class="num g-count" aria-live="polite">{{ img + 1 }} / {{ photos.length }}</span>
+          <ClientOnly>
+            <button type="button" class="g-fav" :aria-pressed="saved" :aria-label="`Ruaj ${name}`" @click="fav.toggle(car.id)">
+              <AppIcon name="heart" />
+            </button>
+          </ClientOnly>
+          <template v-if="photos.length > 1">
+            <button type="button" class="btn btn-soft btn-icon g-nav g-prev" aria-label="Foto e mëparshme" @click="go(-1)">
+              <AppIcon name="arrow" style="transform: scaleX(-1)" />
+            </button>
+            <button type="button" class="btn btn-soft btn-icon g-nav g-next" aria-label="Foto tjetër" @click="go(1)">
+              <AppIcon name="arrow" />
+            </button>
+          </template>
+        </div>
+        <div v-if="photos.length > 1" class="c-thumbs" role="group" aria-label="Zgjidh foton">
+          <button
+            v-for="(p, i) in photos" :key="p" type="button" class="thumb" :aria-pressed="i === img"
+            :aria-label="`Foto ${i + 1}`" @click="img = i"
+          >
+            <img :src="mainReady ? photoAt(p, 320, 240) : undefined" alt="" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer" width="160" height="120">
+          </button>
+        </div>
+        <ClientOnly>
+          <PhotoLightbox v-model:index="img" v-model:open="viewer" :photos="photos" :name="name" />
+        </ClientOnly>
+      </div>
+
+      <!-- Price aside -->
+      <aside class="c-aside" aria-label="Çmimi dhe blerja">
+        <div class="card buy">
+          <div>
+            <span class="muted">{{ car.make }} · {{ car.modelYear }}</span>
+            <h1 class="display buy-h">{{ car.make }} {{ car.model }}</h1>
+            <span class="muted buy-trim">{{ car.trim }}</span>
+          </div>
+          <ul class="facts">
+            <li><AppIcon name="calendar" :size="16" /><span class="num">{{ car.firstReg }}</span></li>
+            <li><AppIcon name="road" :size="16" /><span class="num">{{ formatNum(car.km) }} km</span></li>
+            <li v-if="car.transmission"><AppIcon name="gear" :size="16" />{{ car.transmission }}</li>
+            <li><AppIcon name="fuel" :size="16" />{{ car.fuel }}</li>
+          </ul>
+          <div>
+            <div class="buy-top">
+              <strong class="display num buy-price">{{ formatEur(car.priceEur) }}</strong>
+              <PriceRating :rating="car.rating" align="end" size="sm" data-testid="price-rating" />
+            </div>
+            <span class="muted small">{{ breakdown ? 'Çmimi i veturës me transport deri në Kosovë' : 'Çmimi në Kore, i konvertuar në EUR, pa transport dhe doganë' }}</span>
+            <span v-if="car.rating" class="muted small rate-note">
+              Krahasuar me {{ car.rating.peers }} vetura të ngjashme në Kore ({{ car.rating.basis === 'engine' ? 'model, karburant dhe motor i njëjtë' : 'model dhe karburant i njëjtë, çdo motor' }}, sipas vitit dhe kilometrave):
+              çmimi i pritur rreth <span class="num">{{ formatEur(sellingPriceEur(car.rating.expectedEur)) }}</span>.
+            </span>
+            <span v-if="car.priceDropEur" class="drop small">Çmimi u ul për {{ formatEur(car.priceDropEur) }} në Kore</span>
+          </div>
+          <div v-if="breakdown" class="rows">
+            <span><span>+ Transporti deri në Kosovë</span><strong class="ok">i përfshirë</strong></span>
+            <button type="button" class="duty-btn" :aria-expanded="showDuty" aria-controls="duty" @click="showDuty = !showDuty">
+              <span>+ Dogana (përafërsisht) <AppIcon name="chevron" :size="14" :style="showDuty ? 'transform: rotate(180deg)' : ''" /></span>
+              <strong class="num">≈ {{ formatEur(car.duty.total) }}</strong>
+            </button>
+            <Transition name="open">
+            <div v-show="showDuty" id="duty" class="duty">
+              <span><span>Dogana 10 %</span><span class="num">{{ formatEur(car.duty.customs) }}</span></span>
+              <span><span>Akciza</span><span class="num">{{ formatEur(car.duty.excise) }}</span></span>
+              <span><span>TVSH 18 %</span><span class="num">{{ formatEur(car.duty.vat) }}</span></span>
+            </div>
+            </Transition>
+            <span class="total"><span>Me çelësa në dorë</span><span class="num">≈ {{ formatEur(car.priceEur + car.duty.total) }}</span></span>
+            <span class="muted tiny">Dogana është e përafërt; shumën e saktë e cakton dogana.</span>
+          </div>
+          <NuxtLink v-else to="/#llogaritesi" class="calc-link">
+            <span><strong>Sa kushton deri në Kosovë?</strong><span class="muted small">Llogarisni transportin dhe doganën</span></span>
+            <AppIcon name="arrow" />
+          </NuxtLink>
+          <p v-if="car.reserved" class="reserved">Kjo veturë është e rezervuar në Kore.</p>
+          <a :href="whatsappHref(contactText)" class="btn btn-acc btn-lg buy-cta" rel="noopener">Dua këtë veturë</a>
+          <div class="buy-2">
+            <a :href="phoneHref()" class="btn btn-out"><AppIcon name="phone" :size="16" /> Telefono</a>
+            <a :href="whatsappHref(contactText)" class="btn btn-out" rel="noopener"><AppIcon name="chat" :size="16" /> WhatsApp</a>
+          </div>
+        </div>
+        <div v-if="car.warranty" class="card warranty">
+          <AppIcon name="shield" :size="20" />
+          <span>Garancion i prodhuesit në Kore: <strong>{{ car.warranty.months }} muaj</strong> / {{ formatNum(car.warranty.km) }} km nga regjistrimi i parë.</span>
+        </div>
+        <div class="code-box">
+          <span>Përmendni këtë kod kur na kontaktoni</span>
+          <strong class="display num">{{ car.id }}</strong>
+          <span v-if="!loading">Disponueshmëria u kontrollua tani në Encar.</span>
+        </div>
+      </aside>
+
+      <div class="c-main">
+        <nav class="c-tabs" aria-label="Seksionet e veturës">
+          <a
+            v-for="t in tabs" :key="t.id" :href="`#${t.id}`"
+            :aria-current="activeTab === t.id ? 'location' : undefined" @click="activeTab = t.id"
+          >{{ t.l }}</a>
+        </nav>
+
+        <div v-if="loading && basics" class="card panel panel-later" role="status">
+          <strong class="display h-md">Detajet e plota nuk janë të disponueshme për momentin.</strong>
+          <p class="muted">Historia, kontrolli dhe pajisjet e kësaj veture shfaqen sapo të jenë të qasshme. Provoni përsëri më vonë ose na shkruani për këtë veturë.</p>
+          <NuxtLink to="/kontakt" class="btn btn-out">Na kontaktoni</NuxtLink>
+        </div>
+        <div v-else-if="loading" class="panel-wait" role="status" aria-live="polite">
+          <span class="sr-only">Po ngarkohen të dhënat e veturës…</span>
+          <div v-for="n in 3" :key="n" class="card panel sk-panel" aria-hidden="true">
+            <span class="sk-line sk-h" /><span class="sk-line" /><span class="sk-line" /><span class="sk-line sk-short" />
+          </div>
+        </div>
+        <template v-else>
+
+        <section id="te-dhenat" class="panel card" aria-labelledby="h-specs">
+          <div class="panel-head">
+            <h2 id="h-specs" class="display h-md">Të dhënat teknike</h2>
+            <div v-if="car.powerHp || car.powerKw" class="seg-sm" role="group" aria-label="Njësia e fuqisë">
+              <button type="button" :aria-pressed="unit === 'hp'" @click="unit = 'hp'">hp</button>
+              <button type="button" :aria-pressed="unit === 'kW'" @click="unit = 'kW'">kW</button>
+            </div>
+          </div>
+          <dl class="sp">
+            <div v-for="[k, v, ic] in specs" :key="k" class="sp-t">
+              <dt><AppIcon :name="ic" :size="20" class="sp-ico" />{{ k }}</dt><dd class="num">{{ v }}</dd>
+            </div>
+            <div v-if="car.vin" class="sp-t sp-vin">
+              <dt><AppIcon name="hash" :size="20" class="sp-ico" />Numri VIN</dt>
+              <dd class="num"><span class="sp-vin-v">{{ car.vin }}</span>
+                <button type="button" class="sp-copy" @click="copyVin">
+                  <AppIcon :name="vinCopied ? 'check' : 'copy'" :size="15" />{{ vinCopied ? 'U kopjua' : 'Kopjo' }}
+                </button>
+                <span class="sr-only" aria-live="polite">{{ vinCopied ? 'VIN u kopjua' : '' }}</span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="kontrolli" class="panel card" aria-labelledby="h-body">
+          <div class="panel-head">
+            <h2 id="h-body" class="display h-md">Kontrolli i karrocerisë</h2>
+            <span v-if="car.inspection" class="status" :class="car.inspection.accident ? 'warn' : 'good'">
+              <AppIcon name="shield" :size="16" />{{ car.inspection.accident ? 'Me dëmtim strukturor' : 'Pa dëmtim strukturor' }}
+            </span>
+          </div>
+          <!-- The map only for cars with a real panel report; others show the inspection answers only. -->
+          <CarDamageMap v-if="car.panels?.length" :damage="car.panels" />
+          <p v-else class="note muted">
+            <AppIcon name="doc" />
+            <span>
+              Inspektimi në Kore: {{ car.inspection ? (car.inspection.accident ? 'ka dëm strukturor' : 'pa dëm strukturor') : 'pa të dhëna' }}<template v-if="car.inspection">, {{ car.inspection.simpleRepair ? 'me riparime të thjeshta' : 'pa riparime të thjeshta' }}</template>.
+            </span>
+          </p>
+        </section>
+
+        <section id="aksidentet" class="panel card" aria-labelledby="h-hist">
+          <div class="panel-head">
+            <h2 id="h-hist" class="display h-md">Historia e veturës</h2>
+            <span
+              v-if="car.history" class="status"
+              :class="car.history.ownAccidents + car.history.otherAccidents ? 'warn' : 'good'"
+            >
+              <AppIcon name="shield" :size="16" />
+              {{ car.history.ownAccidents + car.history.otherAccidents
+                ? `${car.history.ownAccidents + car.history.otherAccidents} ngjarje të regjistruara`
+                : 'Pa aksidente të regjistruara' }}
+            </span>
+          </div>
+          <template v-if="car.history">
+            <div class="stats">
+              <div><span class="muted">Dëme në këtë veturë</span><strong class="display num">{{ car.history.ownAccidents }}</strong><span class="muted num">≈ {{ formatEur(car.history.ownAccidentCostEur) }} riparime</span></div>
+              <div><span class="muted">Dëme ndaj të tjerëve</span><strong class="display num">{{ car.history.otherAccidents }}</strong><span class="muted num">≈ {{ formatEur(car.history.otherAccidentCostEur) }}</span></div>
+              <div><span class="muted">Ndërrime pronari</span><strong class="display num">{{ car.history.ownerChanges }}</strong><span class="muted">sipas regjistrit</span></div>
+              <div><span class="muted">Regjistrimi i parë</span><strong class="display num">{{ car.firstReg }}</strong><span class="muted">në Kore</span></div>
+            </div>
+            <dl class="specs hist">
+              <div v-for="r in historyRows" :key="r.k"><dt class="muted">{{ r.k }}</dt><dd :class="{ bad: r.bad, good: !r.bad && r.v === 'Jo' }">{{ r.v }}</dd></div>
+              <div v-if="car.inspection"><dt class="muted">Inspektimi: dëm strukturor</dt><dd :class="car.inspection.accident ? 'bad' : 'good'">{{ car.inspection.accident ? 'Po' : 'Jo' }}</dd></div>
+              <div v-if="car.inspection"><dt class="muted">Inspektimi: riparim i thjeshtë</dt><dd>{{ car.inspection.simpleRepair ? 'Po' : 'Jo' }}</dd></div>
+              <div v-if="car.liens"><dt class="muted">Sekuestrime / pengje</dt><dd :class="car.liens.seizures + car.liens.pledges ? 'bad' : 'good'">{{ car.liens.seizures }} / {{ car.liens.pledges }}</dd></div>
+            </dl>
+            <p class="note muted">
+              <AppIcon name="doc" />
+              <span>Të dhënat vijnë nga regjistri i sigurimeve në Kore. Kostot janë konvertuar nga KRW në EUR. Kosto riparimi nën €1,000 zakonisht do të thotë dëm kozmetik.</span>
+            </p>
+          </template>
+          <p v-else class="muted">Për këtë veturë Encar nuk ka publikuar historinë e sigurimeve. Na kontaktoni dhe e kërkojmë ne.</p>
+        </section>
+
+        <section v-if="car.options.length" id="opsionet" class="panel card" aria-labelledby="h-opts">
+          <div class="panel-head">
+            <h2 id="h-opts" class="display h-md">Opsionet e veturës</h2>
+            <span class="muted num">{{ car.options.length }} opsione</span>
+          </div>
+          <div class="eq-bar">
+            <p class="eq-sum"><strong class="num">{{ equipment.on }}</strong> nga {{ equipment.total }} pajisjet kryesore</p>
+            <button type="button" class="eq-toggle" :aria-pressed="onlyHave" @click="onlyHave = !onlyHave">
+              <span class="eq-sw" aria-hidden="true" />Vetëm ato që i ka
+            </button>
+          </div>
+          <section v-for="g in shownGroups" :key="g.id" class="eq-g" :aria-labelledby="`eq-${g.id}`">
+            <h3 :id="`eq-${g.id}`" class="eq-h">{{ g.label }} <span class="muted num">{{ g.on }}/{{ g.items.length }}</span></h3>
+            <TransitionGroup tag="ul" name="eq" class="ke">
+              <li v-for="k in g.shown" :key="k.id" class="ke-t" :class="{ on: k.on }">
+                <AppIcon :name="k.icon" :size="26" />
+                <span>{{ k.label }}</span>
+                <span class="sr-only">{{ k.on ? ': po' : ': nuk është në listë' }}</span>
+              </li>
+            </TransitionGroup>
+          </section>
+          <section v-if="equipment.others.length" class="eq-g" aria-labelledby="eq-others">
+            <h3 id="eq-others" class="eq-h">Të tjera në listën e shitësit <span class="muted num">{{ equipment.others.length }}</span></h3>
+            <ul class="eq-others">
+              <li v-for="o in othersOpen ? equipment.others : equipment.others.slice(0, 12)" :key="o.code"><AppIcon name="check" :size="14" />{{ o.label }}</li>
+            </ul>
+            <button v-if="equipment.others.length > 12" type="button" class="og-more" :aria-expanded="othersOpen" @click="othersOpen = !othersOpen">
+              {{ othersOpen ? 'Më pak' : `+${equipment.others.length - 12} të tjera` }}
+              <AppIcon name="chevron" :size="14" :style="othersOpen ? 'transform: rotate(180deg)' : ''" />
+            </button>
+          </section>
+        </section>
+        </template>
+      </div>
+
+    </section>
+
+    <ClientOnly>
+    <section v-if="similar?.length || similarStatus === 'pending'" class="section">
+      <div class="section-head">
+        <h2 class="display h-lg">Vetura të ngjashme</h2>
+        <NuxtLink :to="{ path: '/vetura', query: { marka: car.make } }" class="link">Të gjitha {{ car.make }} <AppIcon name="arrow" /></NuxtLink>
+      </div>
+      <div class="sim">
+        <template v-if="similar?.length"><CarCard v-for="c in similar" :key="c.id" :car="c" /></template>
+        <template v-else><CarCardSkeleton v-for="n in 3" :key="n" /></template>
+      </div>
+    </section>
+    </ClientOnly>
+  </div>
+</template>
+
+<style scoped>
+.small { font-size: 13px; }
+.tiny { font-size: 12px; }
+.c-top { padding: 28px var(--pad-x) 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.crumbs { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.crumbs .link { font-weight: 400; }
+.crumbs [aria-current] { color: var(--ink); }
+.code { font-size: 14px; }
+.code strong { color: var(--ink); }
+
+.c-wrap {
+  padding: 20px var(--pad-x) 0; display: grid; gap: 12px 24px; align-items: start;
+  /* ~60/40: the name and price column grows with the screen instead of staying 420px */
+  grid-template-columns: minmax(0, 1.5fr) minmax(440px, 1fr);
+  /* The aside spans both rows; extra height goes to the details row, never between photos and tabs. */
+  grid-template-rows: auto 1fr;
+}
+.c-media, .c-main { grid-column: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.c-media { grid-row: 1; }
+.c-main { grid-row: 2; }
+
+.c-gallery { position: relative; aspect-ratio: 16 / 10; max-height: 600px; width: 100%; border-radius: var(--r-md); overflow: hidden; background: var(--ink); }
+.c-gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: center / cover no-repeat; }
+/* The card's photo flies into this place (CarCard.vue starts the view transition). */
+.c-gallery { view-transition-name: car-photo; }
+.panel-wait { display: flex; flex-direction: column; gap: 12px; }
+.panel-later { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.panel-later p { margin: 0; max-width: 560px; }
+.sk-panel { display: flex; flex-direction: column; gap: 14px; }
+.sk-line {
+  display: block; height: 16px; border-radius: 8px;
+  background: linear-gradient(100deg, var(--bg) 30%, var(--surface-2) 50%, var(--bg) 70%) 0 0 / 300% 100%;
+  animation: sk-shine 1.3s linear infinite;
+}
+.sk-h { height: 32px; width: 45%; margin-bottom: 8px; }
+.sk-short { width: 60%; }
+@keyframes sk-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.g-count {
+  position: absolute; left: 16px; top: 16px; height: 34px; padding: 0 14px; border-radius: var(--r-pill);
+  background: rgba(14,16,18,.7); color: #fff; display: inline-flex; align-items: center; font-size: 13px;
+}
+.g-fav {
+  position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border-radius: var(--r-pill); border: 0;
+  background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.g-fav[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.g-open { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.g-open:focus-visible { outline-offset: -4px; }
+.g-zoom {
+  position: absolute; right: 16px; bottom: 16px; height: 34px; padding: 0 14px 0 12px; border-radius: var(--r-pill);
+  background: rgba(14,16,18,.7); color: #fff; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
+}
+.g-nav { position: absolute; top: 50%; margin-top: -24px; background: #fff; }
+.g-prev { left: 16px; }
+.g-next { right: 16px; }
+.c-thumbs {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 112px; gap: 8px; overflow-x: auto;
+  padding: 3px; margin: -3px; scrollbar-width: thin;
+}
+.thumb { aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--ink); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.c-tabs {
+  position: sticky; top: 12px; z-index: 5; background: var(--ink); border-radius: var(--r-pill); padding: 6px;
+  display: flex; gap: 2px; margin-top: 12px; overflow-x: auto; scrollbar-width: none;
+}
+.c-tabs a {
+  flex: 1; height: 46px; border-radius: var(--r-pill); color: #fff; font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; padding: 0 16px; white-space: nowrap; transition: background .15s;
+}
+.c-tabs a:hover { background: rgba(255,255,255,.12); }
+.c-tabs a[aria-current] { background: var(--accent-strong); }
+.sample-wrap { position: relative; width: 100%; border: 1.5px dashed var(--line); border-radius: 12px; padding: 44px 20px 20px; }
+.sample-badge {
+  position: absolute; left: 16px; top: 12px; height: 26px; padding: 0 12px; border-radius: 999px;
+  background: var(--accent-soft); color: #B23A0C; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center;
+}
+
+.panel { padding: 32px; scroll-margin-top: 96px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+.panel-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.seg-sm { display: flex; padding: 4px; border-radius: var(--r-pill); background: var(--bg); }
+.seg-sm button { height: 34px; padding: 0 14px; border-radius: var(--r-pill); border: 0; background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; }
+.seg-sm button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+/* Specs as tiles: icon + label on the left, value on the right. */
+.sp { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.sp-t {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;
+  padding: 16px 18px; border-radius: 12px; background: var(--bg); border: 1px solid transparent; transition: border-color .15s;
+}
+.sp-t:hover { border-color: var(--line); }
+.sp-t dt { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; min-width: 0; }
+.sp-ico { color: #B23A0C; }
+.sp-t dd { margin: 0; font-weight: 600; font-size: 15px; text-align: right; white-space: nowrap; }
+.sp-t dt { flex: 1 1 auto; }
+.sp-vin { grid-column: 1 / -1; }
+.sp-vin dd { display: flex; align-items: center; gap: 10px; white-space: normal; min-width: 0; }
+.sp-vin-v { letter-spacing: .04em; overflow-wrap: anywhere; }
+.sp-copy {
+  flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  color: #B23A0C; font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.sp-copy:hover { border-color: #B23A0C; }
+/* Key equipment: highlighted when the car lists it, dimmed (still readable) when it does not. */
+.eq-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.eq-sum { margin: 0; font-size: 15px; }
+.eq-sum strong { font-size: 18px; }
+.eq-toggle {
+  height: 40px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.eq-toggle:hover { border-color: var(--ink); }
+.eq-sw { width: 34px; height: 20px; border-radius: 999px; background: #C9CBC6; position: relative; transition: background .2s; }
+.eq-sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.eq-toggle[aria-pressed='true'] .eq-sw { background: var(--ink); }
+.eq-toggle[aria-pressed='true'] .eq-sw::after { transform: translateX(14px); }
+.og-more {
+  align-self: flex-start; height: 36px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600;
+  color: var(--ink); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.og-more svg { transition: transform .2s ease; }
+.eq-g { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.eq-h { margin: 0; font-size: 15px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.eq-others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 20px; }
+.eq-others li { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.eq-others li svg { color: var(--ok); flex: none; }
+.eq-enter-active, .eq-leave-active { transition: opacity .2s ease, transform .2s ease; }
+.eq-enter-from, .eq-leave-to { opacity: 0; transform: scale(.96); }
+.eq-move { transition: transform .25s ease; }
+@media (prefers-reduced-motion: reduce) { .eq-enter-active, .eq-leave-active, .eq-move { transition: none; } }
+.ke-h { width: 100%; margin: 0; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; }
+.ke { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.ke-t {
+  min-height: 112px; padding: 16px 10px; border-radius: 12px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; text-align: center; font-size: 14px; font-weight: 600; overflow-wrap: break-word; hyphens: auto;
+  border: 1px dashed var(--line); color: var(--muted); font-weight: 500;
+}
+.ke-t svg { opacity: .55; }
+.ke-t.on { border: 1px solid #F3C3AE; background: #FFF6F2; color: var(--ink); font-weight: 600; }
+.ke-t.on svg { opacity: 1; color: #B23A0C; }
+@media (max-width: 1300px) { .ke { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .ke-t { min-height: 88px; padding: 12px 6px; gap: 8px; font-size: 12.5px; border-radius: 10px; }
+  .ke-t svg { width: 22px; height: 22px; }
+  .ke { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}
+.specs { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.specs > div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; min-width: 0; }
+.specs dt { flex-shrink: 0; }
+.specs dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.specs dd.good { color: var(--ok); }
+.specs dd.bad { color: #B23A0C; }
+.status { height: 34px; padding: 0 14px; border-radius: var(--r-pill); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.status.good { background: var(--ok-soft); color: var(--ok); }
+.status.warn { background: var(--accent-soft); color: #B23A0C; }
+.stats { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.stats > div { background: var(--surface-2); border-radius: var(--r-sm); padding: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.stats strong { font-size: 32px; }
+.note { margin: 0; padding: 18px 20px; border-radius: var(--r-sm); background: var(--surface-2); display: flex; gap: 14px; font-size: 14px; width: 100%; }
+.note svg { color: var(--ink); }
+/* Options: standout tiles + grouped cards */
+.opts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.opts li { min-height: 42px; padding: 6px 16px 6px 10px; border-radius: var(--r-pill); background: var(--bg); display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
+.opt-ok { width: 24px; height: 24px; border-radius: var(--r-pill); background: #fff; display: flex; align-items: center; justify-content: center; color: var(--ok); flex-shrink: 0; }
+
+.c-aside { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.buy { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.buy-h { font-size: clamp(30px, 3vw, 44px); margin-top: 4px; overflow-wrap: anywhere; }
+.buy-trim { font-size: 16px; display: block; overflow-wrap: anywhere; }
+.facts {
+  list-style: none; margin: 0; padding: 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px;
+  font-size: 15px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.facts li { display: flex; align-items: center; gap: 8px; }
+.facts svg { color: var(--muted); }
+.buy-price { font-size: clamp(44px, 4.5vw, 64px); display: block; }
+.buy-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.buy-top .pr { padding-bottom: 8px; }
+.rate-note { display: block; margin-top: 6px; }
+.drop { display: block; color: #B23A0C; font-weight: 600; margin-top: 4px; }
+.rows { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.rows > span { display: flex; justify-content: space-between; gap: 8px; }
+.ok { color: var(--ok); }
+.duty-btn {
+  display: flex; justify-content: space-between; border: 0; background: transparent; padding: 4px 0; cursor: pointer; font-size: 14px; text-align: left;
+}
+.duty-btn > span { text-decoration: underline; display: inline-flex; align-items: center; gap: 4px; }
+.duty { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.duty > span { display: flex; justify-content: space-between; }
+.total { padding-top: 10px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; }
+.calc-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); transition: background .15s; }
+.calc-link:hover { background: var(--bg); }
+.calc-link > span { display: flex; flex-direction: column; }
+.reserved { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: #B23A0C; font-weight: 600; font-size: 14px; }
+.buy-cta { height: 60px; font-size: 16px; }
+.buy-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.buy-2 .btn { height: 52px; }
+.warranty { padding: 20px; display: flex; gap: 12px; font-size: 14px; }
+.warranty svg { color: var(--ok); margin-top: 2px; }
+.code-box { background: var(--ink); color: #fff; border-radius: var(--r-md); padding: 24px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.code-box span { color: var(--muted-dark); }
+.code-box strong { font-size: 32px; color: #fff; }
+.sim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+@media (max-width: 1100px) {
+  .c-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .c-media, .c-main, .c-aside { grid-column: 1; grid-row: auto; }
+  .c-aside { position: static; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .c-wrap { gap: 12px; }
+  .c-thumbs { grid-auto-columns: 76px; gap: 6px; }
+  .c-tabs { top: 6px; }
+  .panel { padding: 22px; }
+  .specs { grid-template-columns: minmax(0, 1fr); }
+  .buy { padding: 22px; }
+  .sim { grid-template-columns: minmax(0, 1fr); }
+  .g-nav { width: 40px; height: 40px; margin-top: -20px; }
+}
+</style>

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<title>zero6auto · Ballina</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&amp;family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#ECEDEA}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+.lk{transition:color .15s}.lk:hover{color:#FF5A1F !important}
+.b-acc{transition:background .15s}.b-acc:hover{background:#E64A12 !important}
+.b-ink{transition:background .15s}.b-ink:hover{background:#2A2E32 !important}
+.b-out{transition:background .15s,color .15s}.b-out:hover{background:#0E1012 !important;color:#fff !important}
+.b-wout{transition:background .15s,color .15s}.b-wout:hover{background:#fff !important;color:#0E1012 !important}
+.b-soft{transition:background .15s}.b-soft:hover{background:#E2E4DF !important}
+.cc .nm{transition:color .15s}.cc:hover .nm{color:#FF5A1F}
+.tile{transition:background .15s}.tile:hover{background:#F5F6F3 !important}
+.dtile{transition:background .15s}.dtile:hover{background:#1B1F23 !important}
+.num{font-variant-numeric:tabular-nums}
+/* r:common */
+img{max-width:100%}
+.r-slide::-webkit-scrollbar{display:none}
+@media (max-width:1100px){
+.h-nav{display:none !important}
+.h-burger{display:flex !important}
+.h-bar{gap:16px !important}
+.h-drawer{position:absolute !important;left:16px;right:16px;top:calc(100% + 0px);margin-top:8px !important;z-index:60}
+[style*="font-size: 104px"]{font-size:76px !important}
+[style*="font-size: 88px"]{font-size:66px !important}
+[style*="font-size: 80px"]{font-size:62px !important}
+[style*="font-size: 72px"]{font-size:56px !important}
+[style*="font-size: 64px"]{font-size:50px !important}
+[style*="font-size: 56px"]{font-size:46px !important}
+[style*="padding: 96px 32px 0"],[style*="padding: 96px 32px 96px"]{padding-top:72px !important}
+[style*="padding: 96px 16px 0"]{padding-top:72px !important}
+[style*="padding: 120px 32px"]{padding-top:88px !important}
+[style*="grid-template-columns: repeat(6, 1fr)"],[style*="grid-template-columns: repeat(7, 1fr)"],[style*="grid-template-columns: repeat(5, 1fr)"]{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(4, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(3, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: 0.8fr 1.4fr"],[style*="grid-template-columns: 1fr 1.15fr"],[style*="grid-template-columns: 1fr 520px"],[style*="grid-template-columns: 1fr 420px"],[style*="grid-template-columns: 320px 1fr"],[style*="grid-template-columns: 300px 1fr"],[style*="grid-template-columns: 1.1fr 1fr"]{grid-template-columns:minmax(0,1fr) !important;gap:40px !important}
+[style*="grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr 1.5fr"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:32px !important}
+[style*="grid-template-columns: 1fr 1fr"][style*="gap: 64px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 56px"]{grid-template-columns:minmax(0,1fr) !important;gap:40px !important}
+[style*="padding: 56px"]{padding:40px !important}
+[style*="padding: 72px 56px"]{padding:48px 40px !important}
+[style*="grid-template-columns: 1fr auto"][style*="gap: 64px"]{grid-template-columns:minmax(0,1fr) !important;gap:32px !important}
+[style*="display: flex; gap: 8px"]{flex-wrap:wrap}
+.f-top{padding:56px 40px 40px !important}
+.f-cols{padding:40px !important}
+.f-cols>*:first-child{grid-column:1/-1}
+.f-cols>*:last-child{grid-column:1/-1}
+.f-bot{padding:20px 40px !important;flex-wrap:wrap;gap:12px}
+}
+@media (max-width:680px){
+.h-root{padding:12px 12px 0 !important}
+.h-bar{height:60px !important;padding:0 6px 0 16px !important}
+.h-lang,.h-country{display:none !important}
+.h-cta{width:48px !important;padding:0 !important;justify-content:center !important}
+.h-cta-t{display:none !important}
+.h-drawer{left:12px !important;right:12px !important}
+[style*="font-size: 104px"]{font-size:46px !important}
+[style*="font-size: 88px"]{font-size:42px !important}
+[style*="font-size: 80px"]{font-size:40px !important}
+[style*="font-size: 72px"]{font-size:38px !important}
+[style*="font-size: 64px"]{font-size:34px !important}
+[style*="font-size: 56px"]{font-size:32px !important}
+[style*="font-size: 48px"]{font-size:30px !important}
+[style*="font-size: 44px"]{font-size:28px !important}
+[style*="font-size: 40px"]{font-size:28px !important}
+[style*="font-size: 36px"]{font-size:26px !important}
+[style*="font-size: 34px"],[style*="font-size: 32px"]{font-size:24px !important}
+[style*="font-size: 30px"],[style*="font-size: 28px"]{font-size:22px !important}
+[style*="font-size: 26px"]{font-size:20px !important}
+[style*="font-size: 18px"],[style*="font-size: 17px"]{font-size:16px !important}
+[style*="padding: 96px 32px 0"]{padding:56px 16px 0 !important}
+[style*="padding: 96px 32px 96px"],[style*="padding: 96px 32px;"]{padding:56px 16px 56px !important}
+[style*="padding: 96px 16px 0"]{padding:56px 10px 0 !important}
+[style*="padding: 16px 16px 0"]{padding-left:10px !important;padding-right:10px !important}
+[style*="padding: 120px 32px 120px"],[style*="padding: 120px 32px;"]{padding:64px 16px !important}
+[style*="padding: 120px 32px 0"]{padding:64px 16px 0 !important}
+[style*="padding: 28px 32px 0"],[style*="padding: 24px 32px 0"],[style*="padding: 32px 32px 0"],[style*="padding: 40px 32px 0"],[style*="padding: 20px 32px 0"]{padding-left:16px !important;padding-right:16px !important}
+[style*="padding: 12px 32px 120px"]{padding:12px 16px 64px !important}
+[style*="padding: 56px"],[style*="padding: 40px"]{padding:24px !important}
+[style*="padding: 36px"],[style*="padding: 32px"]{padding:22px !important}
+[style*="border-radius: 36px"]{border-radius:28px !important}
+[style*="gap: 64px"]{gap:32px !important}
+[style*="grid-template-columns: repeat(6, 1fr)"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(7, 1fr)"],[style*="grid-template-columns: repeat(5, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(4, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(3, 1fr)"],[style*="grid-template-columns: 1.25fr 1fr"],[style*="grid-template-columns: 1.4fr 1fr"],[style*="grid-template-columns: 1.3fr 1fr"],[style*="grid-template-columns: 1.2fr 1fr"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 64px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 56px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 12px 40px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 0px 40px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 12px;"],[style*="grid-template-columns: 1fr auto"][style*="gap: 40px"],[style*="grid-template-columns: 1fr auto"][style*="gap: 64px"],[style*="grid-template-columns: 1.4fr 1fr auto auto"],[style*="grid-template-columns: 220px 1.2fr 1fr auto"],[style*="grid-template-columns: 120px 1fr 160px"]{grid-template-columns:minmax(0,1fr) !important}
+[style*="grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr 1.5fr"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:28px 16px !important}
+[style*="grid-template-rows: 1fr 1fr"]{grid-template-rows:auto !important}
+[style*="justify-content: space-between; align-items: flex-end"]{flex-wrap:wrap;gap:14px}
+.r-slide{display:flex !important;overflow-x:auto !important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-12px !important;margin-right:-12px !important;padding-left:12px !important;padding-right:12px !important;scroll-padding-left:12px}
+.r-slide>*{flex:0 0 84% !important;scroll-snap-align:start}
+.r-slide.r-sm>*{flex-basis:62% !important}
+[style*="margin-bottom: 48px"]{margin-bottom:22px !important}
+[style*="margin-bottom: 32px"]{margin-bottom:20px !important}
+.r-hint{display:flex !important}
+[aria-pressed][style*="height: 3"],[aria-pressed][style*="height: 4"]{white-space:nowrap}
+[style*="display: flex; gap: 6px"],[style*="display: flex; gap: 8px"],[style*="display: flex; flex-wrap: wrap"]{flex-wrap:wrap}
+input{min-width:0}
+[style*="padding: 72px 56px"]{padding:28px 20px !important}
+[style*="width: 56px; height: 56px"]{flex-shrink:0}
+[aria-label="Ul çmimin"],[aria-label="Rrit çmimin"]{width:46px !important;height:46px !important}
+[aria-label="Ul çmimin"]+*{min-width:0 !important;width:auto !important;flex:1 1 0 !important;text-align:center}
+.f-cols a{display:inline-block;padding:6px 0}
+.f-bot a{display:inline-block;padding:8px 0}
+section[style*="padding:"]{padding-left:12px !important;padding-right:12px !important}
+section[style*="padding: 96px"],section[style*="padding: 120px"]{padding-top:40px !important}
+section[style*="px 120px"],section[style*="px 96px"],section[style*="padding: 120px 32px;"],section[style*="padding: 96px 32px;"],section[style*="padding: 120px 16px;"]{padding-bottom:40px !important}
+div[style="height: 120px;"]{height:40px !important}
+[style*="justify-content: space-between"]{flex-wrap:wrap;row-gap:10px}
+[style*="display: flex; padding: 5px; border-radius: 999px"],[style*="display: flex; padding: 4px; border-radius: 999px"],[style*="display: flex; padding: 6px; border-radius: 999px"]{max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap !important}
+[style*="display: flex; padding: 5px; border-radius: 999px"]>*,[style*="display: flex; padding: 4px; border-radius: 999px"]>*{flex:0 0 auto}
+[style*="width: 380px"],[style*="width: 720px"],[style*="width: 240px"]{max-width:100%;box-sizing:border-box}
+[style*="grid-template-columns: auto 1fr auto"]{grid-template-columns:minmax(0,1fr) !important;gap:14px !important}
+[style*="grid-template-columns: auto 1fr auto"]>*{align-items:flex-start !important;justify-self:stretch}
+.f-root{padding:0 12px 12px !important}
+.f-top h2 br{display:none}
+.f-top>*{min-width:0}
+.f-top>div{align-items:stretch !important}
+div:has(> .b-acc):has(> .b-out, > .b-wout){flex-direction:column !important;align-self:stretch !important;width:100%;gap:8px !important}
+div:has(> .b-acc):has(> .b-out, > .b-wout)>*{width:100% !important;box-sizing:border-box;justify-content:center !important}
+.f-top{padding:40px 22px 32px !important;gap:24px !important}
+.f-cols{padding:32px 22px !important}
+.f-bot{padding:18px 22px !important;flex-direction:column}
+.f-bot>span{flex-wrap:wrap;gap:8px 18px !important}
+.f-cols [style*="flex-wrap: wrap"]{flex-direction:row !important}
+a.b-acc,a.b-ink,a.b-out,a.b-wout,button.b-acc,button.b-ink{white-space:normal;text-align:center}
+[style*="height: 56px"].b-acc,[style*="height: 56px"].b-ink,[style*="height: 56px"].b-out,[style*="height: 56px"].b-wout{height:50px !important;padding:0 20px !important;font-size:14px !important;white-space:nowrap !important;gap:8px !important}
+[style*="height: 64px"].b-acc,[style*="height: 64px"].b-ink{height:52px !important}
+[style*="grid-template-columns: 1fr 1fr"]>[style*="height: 56px"]{white-space:normal !important;padding:0 12px !important;line-height:1.2;min-width:0}
+[role="tab"],[aria-selected]{white-space:nowrap}
+.hc-tel{flex-wrap:wrap;height:auto !important;border-radius:22px !important;gap:6px}
+.hc-tel input{flex:1 1 150px !important;height:48px}
+.hc-tel button{flex:1 1 100% !important;height:50px !important}
+.hm-lab{display:none !important}
+.hm-c{top:auto !important;bottom:26px !important}
+}
+.r-hint{display:none}
+/* r:end */
+/* r:page */
+@media (max-width:1100px){
+html .hx{height:auto !important;min-height:0 !important;display:flex !important;flex-direction:column !important}
+html .hx-img{position:relative !important;width:100% !important;height:420px !important;order:1}
+html .hx-tag{z-index:2}
+html .hx-grad{background:linear-gradient(180deg,rgba(14,16,18,0) 0px,rgba(14,16,18,0) 220px,#0E1012 420px) !important}
+html .hx-txt{position:relative !important;left:auto !important;top:auto !important;width:auto !important;order:2;margin-top:-120px;padding:0 40px 28px;gap:18px !important}
+html .hx-search{position:relative !important;left:auto !important;right:auto !important;bottom:auto !important;order:3;margin:0 16px 16px}
+html .hx-fields{grid-template-columns:1fr 1fr !important}
+html .hx-fields>*:last-child{grid-column:1/-1}
+html .r-chips{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap !important}
+html .r-chips>*{flex:0 0 auto}
+html .r-chips::-webkit-scrollbar{display:none}
+html .hm-map{height:480px !important}
+html .hw-img{min-height:520px !important}
+}
+@media (max-width:680px){
+html .hx{border-radius:28px !important}
+html .hx-img{height:300px !important}
+html .hx-grad{background:linear-gradient(180deg,rgba(14,16,18,0) 0px,rgba(14,16,18,.2) 160px,#0E1012 300px) !important}
+html .hx-txt{margin-top:-64px;padding:0 20px 22px;gap:14px !important}
+html .hx-facts{flex-wrap:wrap;gap:8px 16px !important;font-size:13px !important}
+html .hx-tag{z-index:2;right:14px !important;top:14px !important;font-size:12px !important;padding:8px 12px !important}
+html .hx-search{margin:0 8px 8px;border-radius:22px !important;padding:10px !important}
+html .hx-fields{grid-template-columns:1fr 1fr !important;gap:6px !important}
+html .hx-fields>*{height:58px !important;padding:0 12px 0 14px !important;min-width:0;gap:6px !important}
+html .hx-fields>*>span{min-width:0;overflow:hidden}
+html .hx-fields>*>span span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html .hx-fields>* svg{flex-shrink:0}
+html .hb-grid{display:flex !important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:8px !important;margin:0 -12px !important;padding:0 12px 4px !important;scroll-padding-left:12px}
+html .hb-grid::-webkit-scrollbar{display:none}
+html .hb-grid>*{flex:0 0 112px !important;scroll-snap-align:start;padding:14px 8px 12px !important;border-radius:20px !important;gap:8px !important}
+html .hb-grid>* [style*="width: 56px"]{width:44px !important;height:44px !important;font-size:15px !important}
+html .hb-grid>* [style*="font-size: 20px"],html .hb-grid>* [style*="font-size: 18px"]{font-size:15px !important}
+html .ha-stats{gap:24px !important}
+html .hm-map{height:420px !important}
+html .hw-img{min-height:540px !important}
+html .hp-steps{grid-template-columns:minmax(0,1fr) !important;gap:8px !important}
+html .hp-steps>*{background:#fff;border-radius:24px;padding:20px;gap:10px !important}
+html .hp-steps>* [style*="width: 56px"]:not([style*="rgb(255, 90, 31)"]){background:#ECEDEA !important}
+html .hp-steps>* [style*="height: 1px"],html .hp-steps>* [style*="flex: 1"]{display:none !important}
+html .hz-tools{width:100%;flex-direction:column;align-items:stretch !important;gap:10px !important;margin-bottom:0 !important}
+html .hz-tabs{width:100%;box-sizing:border-box}
+html .hz-tabs>*{flex:1 1 0 !important;padding:0 10px !important;justify-content:center}
+}
+
+/* r:pend */
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Geist', sans-serif; color: #0E1012; background: #ECEDEA; font-size: 15px; line-height: 1.5">
+<dc-import name="TplAutoHeader-j6oz" active="Ballina" saved="{{ saved }}" hint-size="100%,100px"></dc-import>
+
+<section class="hx-sec" style="padding: 16px 16px 0"><div class="hx" style="position: relative; height: 700px; background: #0E1012; border-radius: 36px; overflow: hidden">
+  <img src="/_blob/6a674ba3e4f3b33cc0225d1b8117e919" alt="Genesis G80 e bardhë para një showroom-i në Seul" class="hx-img" style="position: absolute; right: 0; top: 0; width: 66%; height: 100%; object-fit: cover; object-position: 40% center">
+  <div class="hx-grad" style="position: absolute; inset: 0; background: linear-gradient(90deg, #0E1012 30%, rgba(14,16,18,.85) 44%, rgba(14,16,18,0) 72%)"></div>
+  <div class="hx-txt" style="position: absolute; left: 56px; top: 64px; width: 720px; display: flex; flex-direction: column; gap: 26px; color: #fff">
+    <span style="align-self: flex-start; height: 36px; padding: 0 14px 0 6px; border-radius: 999px; background: #1B1F23; display: inline-flex; align-items: center; gap: 10px; font-size: 13px"><span class="num" style="height: 24px; padding: 0 10px; border-radius: 999px; background: #FF5A1F; display: inline-flex; align-items: center; font-weight: 600">135,888</span>vetura të disponueshme sot në Kore</span>
+    <h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 104px; color: #fff">Korea është<br>më afër se <span style="color: #FF5A1F">kurrë.</span></h1>
+    <p style="margin: 0; font-size: 18px; color: #C5CACE; max-width: 520px">Zgjidhni veturën tuaj. Ne kujdesemi për inspektimin, transportin dhe dorëzimin në Kosovë.</p>
+    <div class="hx-facts" style="display: flex; gap: 28px; font-size: 14px; color: #C5CACE"><sc-for list="{{ heroFacts }}" as="f" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 8px"><span style="color: #FF5A1F; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>{{ f }}</span></sc-for></div>
+  </div>
+  <span class="hx-tag" style="position: absolute; right: 28px; top: 28px; padding: 10px 16px; border-radius: 999px; background: rgba(14,16,18,.6); color: #fff; font-size: 13px">Genesis G80 · Seul, Gangnam</span>
+  <div class="hx-search" style="position: absolute; left: 24px; right: 24px; bottom: 24px; background: #FFFFFF; border-radius: 28px; padding: 14px; display: flex; flex-direction: column; gap: 14px">
+    <div class="hx-fields" style="display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr auto; gap: 8px"><sc-for list="{{ fields }}" as="f" hint-placeholder-count="4"><button type="button" onClick="{{ f.next }}" class="b-soft" style="height: 64px; padding: 0 20px; border-radius: 18px; border: 0; background: #ECEDEA; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; color: #0E1012"><span style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #6A6F73">{{ f.k }}</span><strong style="font-size: 15px; font-weight: 600">{{ f.v }}</strong></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></sc-for><a href="#" class="b-acc" style="height: 64px; padding: 0 28px; border-radius: 18px; background: #FF5A1F; color: #fff; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.500-3.500"></path></svg><span class="num">{{ results }}</span> rezultate</a></div>
+    <div class="hx-bodies r-chips" style="display: flex; gap: 6px; padding: 0 2px 2px"><sc-for list="{{ bodies }}" as="b" hint-placeholder-count="10"><button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="{{ b.st }}">{{ b.l }}</button></sc-for></div>
+  </div>
+</div></section>
+
+<section style="padding: 96px 32px 0">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px"><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 64px">Markat në dispozicion</h2><a href="#" class="lk" style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 8px">Të gjitha 62 markat <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+  <div class="hb-grid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px"><sc-for list="{{ brands }}" as="b" hint-placeholder-count="12"><a href="TplAutoBrands.dc.html" class="tile" style="padding: 22px 16px 20px; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; color: #0E1012"><span data-logo-slot="{{ b.name }}" style="width: 72px; height: 72px; border-radius: 999px; background: #ECEDEA; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 600; letter-spacing: -0.04em; color: #0E1012">{{ b.mono }}</span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1">{{ b.name }}</strong><span class="num" style="font-size: 13px; color: #6A6F73">{{ b.n }} vetura</span></span></a></sc-for></div>
+</section>
+
+<section style="padding: 96px 32px 0">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px"><div><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 64px">Zgjidhni ju.<br><span style="color: #6A6F73">Pjesën tjetër, ne.</span></h2></div><div class="hz-tools" style="display: flex; align-items: center; gap: 16px; margin-bottom: 8px"><span style="font-size: 14px; color: #6A6F73">Përditësuar sot, 08:00</span><div role="tablist" class="hz-tabs" style="display: flex; padding: 5px; border-radius: 999px; background: #FFFFFF"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button type="button" role="tab" onClick="{{ t.pick }}" aria-selected="{{ t.on }}" style="{{ t.st }}">{{ t.l }}</button></sc-for></div></div></div>
+  <div class="r-slide" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px"><sc-for list="{{ cars }}" as="c" hint-placeholder-count="6"><article class="cc" style="position: relative; background: #FFFFFF; border-radius: 28px; padding: 10px; display: flex; flex-direction: column">
+    <a href="#" style="position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: #ECEDEA"><img src="{{ c.img }}" alt="{{ c.name }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{ c.pos }}"><sc-if value="{{ c.hasTag }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 12px; top: 12px; height: 28px; padding: 0 12px; border-radius: 999px; background: #fff; display: inline-flex; align-items: center; font-size: 12px; font-weight: 600">{{ c.tag }}</span></sc-if><span style="position: absolute; left: 12px; bottom: 12px; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(14,16,18,.7); color: #fff; display: inline-flex; align-items: center; font-size: 12px">1 / 24 foto</span></a>
+    <button type="button" onClick="{{ c.save }}" aria-label="Ruaj veturën" aria-pressed="{{ c.saved }}" style="{{ c.heartSt }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+    <div style="padding: 18px 12px 10px; display: flex; flex-direction: column; gap: 14px">
+      <div><a href="#" class="nm" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 28px; display: block">{{ c.name }}</a><span style="font-size: 14px; color: #6A6F73">{{ c.trim }}</span></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 14px"><span style="display: flex; align-items: center; gap: 8px"><span style="color: #6A6F73; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L8 4M20 20L16 4M12 6v3M12 12v3M12 18v2"></path></svg></span><span class="num">{{ c.km }} km</span></span><span style="display: flex; align-items: center; gap: 8px"><span style="color: #6A6F73; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"></rect><path d="M4 10h16M8 3v4M16 3v4"></path></svg></span><span class="num">{{ c.year }}</span></span><span style="display: flex; align-items: center; gap: 8px"><span style="color: #6A6F73; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="12" cy="6" r="2"></circle><circle cx="18" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="12" cy="18" r="2"></circle><path d="M6 8v8M12 8v8M18 8v4H6"></path></svg></span>{{ c.trans }}</span><span style="display: flex; align-items: center; gap: 8px"><span style="color: #6A6F73; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 10h2.500a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9l-3-3M8 8h3"></path></svg></span>{{ c.fuel }}</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ c.feats }}" as="f" hint-placeholder-count="4"><span style="height: 26px; padding: 0 10px; border-radius: 999px; background: #ECEDEA; display: inline-flex; align-items: center; font-size: 12px">{{ f }}</span></sc-for><span style="height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid #D9DBD6; display: inline-flex; align-items: center; font-size: 12px; color: #6A6F73">+{{ c.more }}</span></div>
+      <div style="border-radius: 18px; background: #F5F6F3; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end"><span style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; gap: 3px"><sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="5"><span style="width: 22px; height: 5px; border-radius: 999px; background: {{ b }}"></span></sc-for></span><span style="font-size: 13px; font-weight: 600; color: #1E9E62">{{ c.rating }}</span></span><strong class="num" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 36px">{{ c.price }}</strong></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #6A6F73; border-top: 1px solid #D9DBD6; padding-top: 10px"><span style="display: flex; justify-content: space-between"><span>+ Transporti deri në Kosovë</span><span class="num" style="color: #1E9E62; font-weight: 600">i përfshirë</span></span><span style="display: flex; justify-content: space-between"><span>+ Dogana (përafërsisht)</span><span class="num">≈ {{ c.customs }}</span></span><span style="display: flex; justify-content: space-between; color: #0E1012; font-weight: 600; padding-top: 4px"><span>Me çelësa në dorë</span><span class="num">≈ {{ c.total }}</span></span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto; gap: 6px"><a href="TplAutoCar.dc.html" class="b-ink" style="height: 50px; border-radius: 999px; background: #0E1012; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600">Shiko veturën <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a href="#" class="b-out" aria-label="Pyet në WhatsApp" style="width: 50px; height: 50px; border-radius: 999px; border: 1px solid #0E1012; display: flex; align-items: center; justify-content: center; color: #0E1012"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg></a></div>
+    </div>
+  </article></sc-for></div>
+  <div style="display: flex; justify-content: center; margin-top: 32px"><a href="TplAutoSearch.dc.html" class="b-out" style="height: 56px; padding: 0 28px; border-radius: 999px; border: 1px solid #0E1012; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: #0E1012">Shiko të gjitha veturat <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+</section>
+
+<section style="padding: 96px 16px 0"><div style="background: #FFFFFF; border-radius: 36px; padding: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px">
+  <div style="display: flex; flex-direction: column; gap: 22px">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 64px">Sa kushton deri<br>te dera juaj?</h2>
+    <p style="margin: 0; font-size: 17px; color: #6A6F73; max-width: 460px">Çmimi që shihni në Kore nuk është çmimi final. Llogariteni vetë, para se të na shkruani.</p>
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px"><span style="font-size: 13px; color: #6A6F73">Çmimi i veturës në Kore</span><div style="display: flex; align-items: center; gap: 10px"><button type="button" onClick="{{ calcDec }}" aria-label="Ul çmimin" class="b-soft" style="width: 56px; height: 56px; border-radius: 999px; border: 0; background: #ECEDEA; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #0E1012"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><strong class="num" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 56px; min-width: 240px; text-align: center">{{ calcPrice }}</strong><button type="button" onClick="{{ calcInc }}" aria-label="Rrit çmimin" class="b-soft" style="width: 56px; height: 56px; border-radius: 999px; border: 0; background: #ECEDEA; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #0E1012"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div><div style="display: flex; gap: 6px"><sc-for list="{{ presets }}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="{{ p.st }}">{{ p.l }}</button></sc-for></div></div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; color: #6A6F73">Karburanti</span><div style="display: flex; gap: 6px"><sc-for list="{{ fuels }}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="{{ p.st }}">{{ p.l }}</button></sc-for></div></div>
+  </div>
+  <div style="background: #0E1012; color: #fff; border-radius: 28px; padding: 36px; display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 13px; color: #8E9499; margin-bottom: 10px">Llogaritje orientuese · Kosovë</span>
+    <sc-for list="{{ calcRows }}" as="r" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #24282C; font-size: 16px"><span style="display: flex; flex-direction: column"><span>{{ r.k }}</span><span style="font-size: 13px; color: #8E9499">{{ r.d }}</span></span><span class="num" style="font-weight: 600">{{ r.v }}</span></div></sc-for>
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; padding-top: 22px; margin-top: auto"><span style="font-size: 16px">Me çelësa në dorë</span><strong class="num" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 72px; color: #FF5A1F">≈ {{ calcTotal }}</strong></div>
+    <a href="#kontakt" class="b-acc" style="margin-top: 20px; height: 56px; border-radius: 999px; background: #FF5A1F; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 600">Merr ofertë të saktë brenda 24 orësh <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+  </div>
+</div></section>
+
+<section style="padding: 96px 32px 0"><div style="display: grid; grid-template-columns: 1fr 1.15fr; gap: 64px; align-items: center">
+  <div style="display: flex; flex-direction: column; gap: 22px">
+    <span style="font-size: 14px; color: #6A6F73">Rreth nesh</span>
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 80px">Nga Korea, deri<br>te dera <span style="color: #FF5A1F">juaj.</span></h2>
+    <p style="margin: 0; font-size: 17px; color: #6A6F73; max-width: 480px">Ju zgjidhni veturën. Ne e inspektojmë në Kore para porosisë, e transportojmë dhe jua dorëzojmë me garancion.</p>
+    <p style="margin: 0; font-size: 17px; color: #6A6F73; max-width: 480px">Që nga viti 2019 importojmë vetura në Kosovë, Shqipëri dhe Maqedoni të Veriut: vetëm me histori të qartë, kilometra realë dhe dokumente në rregull.</p>
+    <div class="ha-stats" style="display: grid; grid-template-columns: repeat(3, auto); gap: 40px; justify-content: start; margin-top: 12px"><sc-for list="{{ stats }}" as="s" hint-placeholder-count="3"><div style="display: flex; flex-direction: column"><strong class="num" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 56px">{{ s.v }}</strong><span style="font-size: 14px; color: #6A6F73">{{ s.k }}</span></div></sc-for></div>
+    <a href="#" class="lk" style="align-self: flex-start; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-top: 4px">Historia jonë <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+  </div>
+  <div class="hm-map" style="position: relative; background: #0E1012; border-radius: 36px; height: 560px; overflow: hidden; color: #fff">
+    <svg viewBox="0 0 700 560" width="100%" height="100%" aria-hidden="true" style="position: absolute; inset: 0"><defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.200" fill="#24282C"></circle></pattern></defs><rect width="700" height="560" fill="url(#dots)"></rect><path d="M120 400 C 220 80, 480 60, 580 250" fill="none" stroke="#3A4046" stroke-width="2" stroke-dasharray="4 8"></path><path d="M120 400 C 220 80, 480 60, 580 250" fill="none" stroke="#FF5A1F" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{ dash }}"></path><circle cx="120" cy="400" r="18" fill="#fff"></circle><circle cx="120" cy="400" r="7" fill="#0E1012"></circle><circle cx="580" cy="250" r="18" fill="#FF5A1F" opacity=".25"></circle><circle cx="580" cy="250" r="8" fill="#FF5A1F"></circle><circle cx="{{ shipX }}" cy="{{ shipY }}" r="9" fill="#fff"></circle></svg>
+    <span class="hm-lab" style="position: absolute; left: 60px; top: 432px; display: flex; flex-direction: column"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 30px; color: #fff">Prishtinë</strong><span style="font-size: 13px; color: #8E9499">Dorëzimi · showroom ose te dera</span></span>
+    <span class="hm-lab" style="position: absolute; right: 44px; top: 284px; display: flex; flex-direction: column; text-align: right"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 30px; color: #fff">Incheon</strong><span style="font-size: 13px; color: #8E9499">Inspektimi · ngarkimi në anije</span></span>
+    <div class="hm-legs" style="position: absolute; left: 24px; top: 24px; right: 24px; display: flex; gap: 6px"><sc-for list="{{ legs }}" as="l" hint-placeholder-count="4"><button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" style="{{ l.st }}"><span class="num" style="font-size: 12px; opacity: .7">{{ l.d }}</span><span style="font-size: 14px; font-weight: 600">{{ l.l }}</span></button></sc-for></div>
+    <span class="hm-c" style="position: absolute; left: 50%; top: 150px; transform: translateX(-50%); text-align: center; display: flex; flex-direction: column"><strong class="num" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 44px; color: #fff">35–50 ditë</strong><span style="font-size: 13px; color: #8E9499">{{ legNote }}</span></span>
+  </div>
+</div></section>
+
+<section style="padding: 96px 32px 0">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px"><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 64px">Katër hapa,<br><span style="color: #6A6F73">nga zgjedhja te çelësat.</span></h2><span style="height: 44px; padding: 0 18px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 8px"><span style="color: #FF5A1F; display: flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"></path><circle cx="7.500" cy="8.500" r="1.500"></circle></svg></span>Çmimi përfshin transportin deri në Kosovë</span></div>
+  <div class="hp-steps" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px"><div style="position: relative; display: flex; flex-direction: column; gap: 14px"><span style="display: flex; align-items: center; gap: 14px"><span style="width: 56px; height: 56px; border-radius: 999px; background: #FFFFFF; color: #0E1012; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.500-3.500"></path></svg></span><span style="flex: 1; height: 1px; background: #D9DBD6"></span></span><span class="num" style="font-size: 13px; color: #6A6F73">01</span><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 28px">Zgjidhni veturën</strong><p style="margin: 0; color: #6A6F73; max-width: 270px">Kërkoni sipas markës, modelit, vitit dhe kilometrave, ose na tregoni çfarë ju duhet.</p></div><div style="position: relative; display: flex; flex-direction: column; gap: 14px"><span style="display: flex; align-items: center; gap: 14px"><span style="width: 56px; height: 56px; border-radius: 999px; background: #FFFFFF; color: #0E1012; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"></path></svg></span><span style="flex: 1; height: 1px; background: #D9DBD6"></span></span><span class="num" style="font-size: 13px; color: #6A6F73">02</span><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 28px">Inspektimi në detaje</strong><p style="margin: 0; color: #6A6F73; max-width: 270px">Para porosisë e inspektojmë në Kore dhe ju dërgojmë raportin me foto dhe video.</p></div><div style="position: relative; display: flex; flex-direction: column; gap: 14px"><span style="display: flex; align-items: center; gap: 14px"><span style="width: 56px; height: 56px; border-radius: 999px; background: #FFFFFF; color: #0E1012; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l2 4h14l2-4M5 17v-5l7-3 7 3v5M12 9V4M9 4h6"></path></svg></span><span style="flex: 1; height: 1px; background: #D9DBD6"></span></span><span class="num" style="font-size: 13px; color: #6A6F73">03</span><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 28px">Transporti</strong><p style="margin: 0; color: #6A6F73; max-width: 270px">Vetura niset nga Korea me anije. Afati zakonisht është 35–50 ditë.</p></div><div style="position: relative; display: flex; flex-direction: column; gap: 14px"><span style="display: flex; align-items: center; gap: 14px"><span style="width: 56px; height: 56px; border-radius: 999px; background: #FF5A1F; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M17 6l3 3M14 9l2 2"></path></svg></span><span style="flex: 1; height: 1px; background: #D9DBD6"></span></span><span class="num" style="font-size: 13px; color: #6A6F73">04</span><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 28px">Dorëzimi</strong><p style="margin: 0; color: #6A6F73; max-width: 270px">E merrni në showroom ose jua sjellim te dera, me dokumente dhe garancion.</p></div></div>
+</section>
+
+<section style="padding: 96px 16px 0"><div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px">
+  <div class="hw-img" style="position: relative; border-radius: 36px; overflow: hidden; background: #0E1012; min-height: 620px; color: #fff"><img src="/_blob/5896d18b958c58373cc154f4d7ca6b28" alt="Mekanik duke inspektuar motorin e një veture" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55"><div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,16,18,.2) 0%, rgba(14,16,18,.9) 100%)"></div>
+    <div style="position: absolute; left: 28px; top: 28px; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ checks }}" as="k" hint-placeholder-count="4"><span style="align-self: flex-start; height: 34px; padding: 0 14px 0 8px; border-radius: 999px; background: rgba(255,255,255,.94); color: #0E1012; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500"><span style="width: 20px; height: 20px; border-radius: 999px; background: #1E9E62; color: #fff; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>{{ k }}</span></sc-for></div>
+    <div style="position: absolute; left: 40px; right: 40px; bottom: 40px; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 14px; color: #C5CACE">Pse ne</span><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 56px; color: #fff">Raporti i inspektimit,<br>para se të paguani.</h2><p style="margin: 0; font-size: 16px; color: #C5CACE; max-width: 520px">E inspektojmë veturën në Kore në 142 pika dhe ju dërgojmë raportin. Vendosni vetëm pasi ta keni parë.</p><a href="#" class="b-wout" style="align-self: flex-start; margin-top: 8px; height: 50px; padding: 0 22px; border-radius: 999px; border: 1px solid #fff; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #fff">Shiko një raport shembull <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+  </div>
+  <div style="display: grid; grid-template-rows: 1fr 1fr; gap: 12px">
+    <div style="background: #FFFFFF; border-radius: 36px; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px"><span style="width: 56px; height: 56px; border-radius: 999px; background: #ECEDEA; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span><div><h3 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 36px">Kontroll para dorëzimit</h3><p style="margin: 10px 0 0; color: #6A6F73; max-width: 420px">Sapo vetura mbërrin, e kalojmë edhe një herë në servisin tonë. Garancion 12 muaj për motor dhe transmision.</p></div></div>
+    <div style="background: #FF5A1F; color: #fff; border-radius: 36px; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px"><div><h3 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 36px; color: #fff">Transporti është në çmim</h3><p style="margin: 10px 0 0; max-width: 420px; opacity: .92">Çmimi që shihni përfshin transportin deri në Kosovë dhe Shqipëri. Pa surpriza në fund.</p></div><div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ included }}" as="k" hint-placeholder-count="3"><span style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-radius: 14px; background: rgba(255,255,255,.16); font-size: 14px"><span>{{ k }}</span><span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg> përfshirë</span></span></sc-for></div></div>
+  </div>
+</div></section>
+
+<section style="padding: 96px 32px 0"><div style="display: grid; grid-template-columns: 0.8fr 1.4fr; gap: 64px; align-items: start">
+  <div style="display: flex; flex-direction: column; gap: 20px"><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 64px">Përgjigje,<br><span style="color: #6A6F73">para se të pyesni.</span></h2><p style="margin: 0; font-size: 17px; color: #6A6F73; max-width: 360px">Porosia, pagesa, transporti, garancioni dhe dokumentet. Nëse s’e gjeni pyetjen, na shkruani.</p><a href="#kontakt" class="b-out" style="align-self: flex-start; height: 50px; padding: 0 22px; border-radius: 999px; border: 1px solid #0E1012; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #0E1012">Bëni një pyetje</a></div>
+  <div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ faq }}" as="q" hint-placeholder-count="7"><div style="background: #FFFFFF; border-radius: 22px; padding: 0 24px"><button type="button" onClick="{{ q.toggle }}" aria-expanded="{{ q.open }}" style="width: 100%; height: 72px; border: 0; background: transparent; padding: 0; cursor: pointer; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; text-align: left; color: #0E1012"><span class="num" style="font-size: 13px; color: #6A6F73">{{ q.n }}</span><strong style="font-size: 18px; font-weight: 600">{{ q.q }}</strong><span style="{{ q.icoSt }}">{{ q.ico }}</span></button><sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 0 40px 24px 40px; font-size: 16px; color: #6A6F73">{{ q.a }}</p></sc-if></div></sc-for></div>
+</div></section>
+
+<section id="kontakt" style="padding: 96px 32px 96px">
+  <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 64px; margin-bottom: 32px">Si mund t’ju ndihmojmë?</h2>
+  <div class="r-slide r-sm" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px"><sc-for list="{{ topics }}" as="t" hint-placeholder-count="4"><button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.st }}"><span style="{{ t.icoSt }}">{{ t.n }}</span><span style="display: flex; flex-direction: column"><strong style="font-size: 17px; font-weight: 600">{{ t.l }}</strong><span style="font-size: 14px; opacity: .7">{{ t.d }}</span></span></button></sc-for></div>
+  <div style="margin-top: 8px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px">
+    <div style="background: #0E1012; color: #fff; border-radius: 28px; padding: 40px; display: flex; flex-direction: column; gap: 18px"><h3 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 40px; color: #fff">Lini numrin, ju thërrasim ne.</h3><p style="margin: 0; color: #8E9499; max-width: 460px">Tema: <strong style="color: #fff; font-weight: 600">{{ topicLabel }}</strong>. Zakonisht kthehemi brenda 30 minutash gjatë orarit të punës.</p><div class="hc-tel" style="display: flex; height: 64px; border-radius: 999px; background: #1B1F23; padding: 6px; max-width: 560px"><span style="display: flex; align-items: center; padding: 0 6px 0 18px; font-size: 17px; color: #8E9499">+383</span><input type="tel" value="44 123 456" aria-label="Numri i telefonit" style="flex: 1; border: 0; outline: none; background: transparent; padding: 0 8px; font-size: 17px; font-weight: 600; color: #fff"><button type="button" onClick="{{ callMe }}" class="b-acc" style="{{ callSt }}">{{ callLabel }}</button></div><span style="font-size: 13px; color: #8E9499">Duke dërguar numrin pranoni politikën e privatësisë.</span></div>
+    <div style="background: #FFFFFF; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 16px"><span style="font-size: 14px; color: #6A6F73">Ose thirrni direkt zyrën më të afërt</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ offices }}" as="o" hint-placeholder-count="5"><a href="#" class="b-soft" style="height: 44px; padding: 0 18px; border-radius: 999px; background: #ECEDEA; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #0E1012"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"></path></svg>{{ o }}</a></sc-for></div><div style="margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #D9DBD6; padding-top: 18px"><span style="display: flex; flex-direction: column"><strong style="font-size: 16px; font-weight: 600">Showroom Prishtinë–Ferizaj</strong><span style="font-size: 14px; color: #6A6F73">Magjistralja, km 9 · Hën–Sht 09–19</span></span><a href="#" class="lk" style="font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px">Harta <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></div>
+  </div>
+</section>
+
+<dc-import name="TplAutoFooter-jsjy" hint-size="100%,860px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 8640}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { f: [0, 0, 0, 0], body: -1, tab: 0, price: 20000, fuel: 0, leg: 2, tr: 2, faq: 0, topic: 0 }; }
+  renderVals() {
+    const s = this.state;
+    const eur = (n) => '€' + Math.round(n).toLocaleString('en-US');
+    const num = (n) => n.toLocaleString('en-US');
+    const CARS = [["Genesis G80", "2.5T AWD Sport", "/_blob/6a674ba3e4f3b33cc0225d1b8117e919", "center", 48200, "03/2022", "Automatik", "Benzinë", ["Kulm panoramik", "Ulëse të ventiluara", "HUD", "Kamera 360°"], 4, 31900, 9800, "Sedan", "I ri në listë"], ["BMW 520d", "M Sport (G30)", "/_blob/26aa927c2224853f6d5e95e0c117d224", "center", 143600, "07/2018", "Automatik", "Naftë", ["Ulëse lëkure", "Navigacion", "Fenerë LED", "Tempomat adaptiv"], 5, 11800, 4900, "Sedan", ""], ["Mercedes-Benz S 450", "4MATIC (W223)", "/_blob/bc01f14d3acf9fa402d917d5efc58404", "center", 28400, "11/2021", "Automatik", "Benzinë", ["Burmester", "Masazh", "Drejtim i boshtit të pasmë", "Soft-close"], 3, 79500, 21400, "Sedan", ""], ["Kia EV6", "GT-Line Long Range", "/_blob/0db4e5286598860cc2375a4b19c2719a", "center", 31500, "05/2022", "Automatik", "Elektrike", ["77 kWh", "528 km WLTP", "Pompë nxehtësie", "V2L"], 4, 27400, 5200, "Elektrike", "Elektrike"], ["Kia Sportage", "1.6T Hybrid Signature", "/_blob/809c1680d26a62a8dc37ef04d0ce514c", "center 60%", 22100, "02/2023", "Automatik", "Hibrid", ["Ekran i lakuar", "Ulëse të ngrohura", "Bagazh elektrik", "Asistent korsie"], 5, 24600, 6100, "SUV", ""], ["Hyundai Ioniq 5", "Prestige AWD", "/_blob/d003bb1b3d1dcdff600f2467b8f9b7dc", "center 60%", 39800, "09/2021", "Automatik", "Elektrike", ["72 kWh", "Karikim 800V", "Kulm xhami", "Bose"], 4, 23900, 4700, "Elektrike", "Elektrike"]];
+    const FIELDS = [['Marka dhe modeli', ['Të gjitha markat', 'Hyundai', 'Kia', 'Genesis', 'BMW', 'Mercedes-Benz']], ['Viti nga', ['Çdo vit', '2018', '2020', '2022']], ['Kilometrat deri', ['Çdo km', '50,000 km', '100,000 km', '150,000 km']], ['Çmimi deri në', ['Çdo çmim', '€15,000', '€25,000', '€40,000']]];
+    const cut = [[1, 0.31, 0.23, 0.05, 0.08, 0.07], [1, 0.74, 0.52, 0.27], [1, 0.38, 0.66, 0.84], [1, 0.34, 0.61, 0.82]];
+    const BODIES = ['Kompakte', 'SUV', 'Sedan', 'Kupe', 'Kabriolet', 'Karavan', 'Van', 'Sportive', 'Pickup', 'Elektrike'];
+    const bcut = [0.12, 0.34, 0.27, 0.04, 0.01, 0.05, 0.06, 0.02, 0.02, 0.07];
+    let results = 135888; s.f.forEach((v, i) => { results *= cut[i][v]; }); if (s.body >= 0) results *= bcut[s.body];
+    const RAT = ['', 'Çmim i lartë', 'Çmim i drejtë', 'Çmim i drejtë', 'Çmim i mirë', 'Çmim shumë i mirë'];
+    const order = s.tab === 0 ? [0, 1, 2, 3, 4, 5] : [4, 0, 3, 5, 2, 1];
+    const pill = (on) => 'height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 500; border: 0; background: ' + (on ? '#0E1012' : '#ECEDEA') + '; color: ' + (on ? '#fff' : '#0E1012');
+    const transport = 950;
+    const EXC = [1000, 1250, 500, 0];
+    const customs = (s.price + transport) * 0.1;
+    const vat = (s.price + transport + customs + EXC[s.fuel]) * 0.18;
+    const LEGS = [['Dita 1–5', 'Inspektimi', 'Inspektim në 142 pika në Kore', 0.001], ['Dita 6–10', 'Porti Incheon', 'Dokumentet e eksportit dhe ngarkimi', 0.12], ['Dita 11–40', 'Në det', 'Incheon · Suez · Durrës', 0.55], ['Dita 41–50', 'Dogana & dorëzimi', 'Zhdoganimi, regjistrimi, çelësat', 1]];
+    const L = 640; const t = LEGS[s.leg][3];
+    const bez = (t, a, b, c, d) => Math.pow(1 - t, 3) * a + 3 * Math.pow(1 - t, 2) * t * b + 3 * (1 - t) * t * t * c + Math.pow(t, 3) * d;
+    const TR = [['Blerë në ankand', '12.11'], ['Inspektuar', '14.11'], ['Në anije', '21.11'], ['Dogana', '≈ 24.12'], ['Dorëzimi', '≈ 28.12']];
+    const TRN = [['Blerë në ankand', 'Encar, Seul'], ['Inspektuar', 'raporti u dërgua me email'], ['Në anije', 'Deti i Kuq, drejt Suezit'], ['Në doganë', 'Terminali doganor, Prishtinë'], ['Gati për dorëzim', 'showroom Prishtinë–Ferizaj']];
+    const FAQ = [['Si bëhet porosia?', 'Zgjidhni veturën në faqe, na kontaktoni dhe na dërgoni linkun. Ne e inspektojmë në Kore dhe ju dërgojmë raportin. Pasi ta konfirmoni, e porosisim dhe nisim transportin.'], ['A inspektohen veturat para porosisë?', 'Po. Çdo veturë kalon inspektim në 142 pika nga partneri ynë në Kore, me foto, video dhe matje të bojës. Raportin e merrni para se të paguani.'], ['Sa zgjat transporti?', 'Zakonisht 35–50 ditë nga porti Incheon deri në Kosovë, varësisht nga anija dhe sezoni. Veturën mund ta gjurmoni gjatë gjithë rrugës.'], ['Si bëhet pagesa?', 'Paradhënie 30 % pas raportit të inspektimit, pjesa tjetër kur vetura mbërrin në Kosovë. Pagesa me transfer bankar, me faturë.'], ['Çfarë mbulon garancioni?', 'Garancion 12 muaj ose 20,000 km për motor dhe transmision, në servisin tonë në Prishtinë.'], ['Kush merret me dokumentet dhe regjistrimin në Kosovë?', 'Ne. Zhdoganimi, homologimi dhe përgatitja për regjistrim janë pjesë e shërbimit.'], ['A dorëzoni edhe në Shqipëri dhe vende të tjera?', 'Po, dorëzojmë në Shqipëri dhe Maqedoni të Veriut. Për vende të tjera të Evropës na shkruani për ofertë.']];
+    const TOP = [['Kam gjetur një veturë', 'Dërgoni linkun në WhatsApp'], ['Dua një ofertë', 'Ju thërrasim me çmime'], ['Pyetje për transportin', 'Afati, porti, dokumentet'], ['Dua të vij në showroom', 'Adresa, orari, vizita']];
+    const savedN = Object.keys(s).filter((k) => /^h\d$/.test(k) && s[k]).length;
+    return {
+      saved: String(savedN),
+      heroFacts: ['3,000+ vetura të dorëzuara', 'Besim i ndërtuar që nga 2019', 'Garancion 12 muaj'],
+      fields: FIELDS.map((f, i) => ({ k: f[0], v: f[1][s.f[i]], next: () => { const a = s.f.slice(); a[i] = (a[i] + 1) % f[1].length; this.setState({ f: a }); } })),
+      results: num(Math.max(12, Math.round(results))),
+      bodies: BODIES.map((b, i) => ({ l: b, on: i === s.body, pick: () => this.setState({ body: i === s.body ? -1 : i }), st: 'flex: 1; height: 40px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 500; border: 1px solid ' + (i === s.body ? '#0E1012' : '#D9DBD6') + '; background: ' + (i === s.body ? '#0E1012' : 'transparent') + '; color: ' + (i === s.body ? '#fff' : '#0E1012') })),
+      brands: [['Hyundai', 'Kore', 38412], ['Kia', 'Kore', 31077], ['Genesis', 'Kore', 7540], ['KG Mobility', 'Kore', 3874], ['Mercedes-Benz', 'Gjermani', 12980], ['BMW', 'Gjermani', 10740], ['Audi', 'Gjermani', 2626], ['Porsche', 'Gjermani', 2190], ['Chevrolet', 'SHBA', 5202], ['Renault Korea', 'Kore', 4515], ['Land Rover', 'Britani', 1884], ['Tesla', 'SHBA', 3310]].map((b) => ({ name: b[0], origin: b[1], n: num(b[2]), mono: b[0].split(/[ -]/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() })),
+      tabs: ['Më të kërkuarat', 'Të reja'].map((l, i) => ({ l: l, on: i === s.tab, pick: () => this.setState({ tab: i }), st: 'height: 44px; padding: 0 22px; border-radius: 999px; border: 0; cursor: pointer; font-size: 14px; font-weight: 600; background: ' + (i === s.tab ? '#0E1012' : 'transparent') + '; color: ' + (i === s.tab ? '#fff' : '#0E1012') })),
+      cars: order.map((i) => { const c = CARS[i]; const on = !!s['h' + i]; return { name: c[0], trim: c[1], img: c[2], pos: c[3], km: num(c[4]), year: c[5], trans: c[6], fuel: c[7], feats: c[8], more: 20 + i * 7, rating: RAT[c[9]], bars: [1, 2, 3, 4, 5].map((n) => n <= c[9] ? '#1E9E62' : '#D9DBD6'), price: eur(c[10]), customs: eur(c[11]), total: eur(c[10] + c[11]), tag: c[13], hasTag: !!c[13], saved: on, save: () => this.setState({ ['h' + i]: !on }), heartSt: 'position: absolute; right: 22px; top: 22px; width: 42px; height: 42px; border-radius: 999px; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + (on ? '#FF5A1F' : '#fff') + '; color: ' + (on ? '#fff' : '#0E1012') }; }),
+      calcPrice: eur(s.price), calcDec: () => this.setState({ price: Math.max(5000, s.price - 1000) }), calcInc: () => this.setState({ price: Math.min(120000, s.price + 1000) }),
+      presets: [10000, 20000, 30000, 50000, 80000].map((p) => ({ l: eur(p), on: p === s.price, pick: () => this.setState({ price: p }), st: pill(p === s.price) })),
+      fuels: ['Benzinë', 'Naftë', 'Hibrid', 'Elektrike'].map((l, i) => ({ l: l, on: i === s.fuel, pick: () => this.setState({ fuel: i }), st: pill(i === s.fuel) })),
+      calcRows: [['Çmimi i veturës', 'në Kore, me faturë', eur(s.price)], ['Transporti dhe sigurimi', 'Incheon deri në Prishtinë', eur(transport)], ['Dogana 10 %', 'mbi vlerën me transport', eur(customs)], ['Akciza', s.fuel === 3 ? 'veturat elektrike lirohen' : 'sipas karburantit dhe vjetërsisë', eur(EXC[s.fuel])], ['TVSH 18 %', 'mbi vlerën e zhdoganuar', eur(vat)]].map((r) => ({ k: r[0], d: r[1], v: r[2] })),
+      calcTotal: eur(s.price + transport + customs + EXC[s.fuel] + vat),
+      stats: [['3,000+', 'vetura të dorëzuara'], ['2019', 'viti i parë i importit'], ['4.9', 'vlerësimi në Google']].map((x) => ({ v: x[0], k: x[1] })),
+      dash: (L * (1 - t)).toFixed(0) + ' ' + L, shipX: bez(1 - t, 120, 220, 480, 580).toFixed(1), shipY: bez(1 - t, 400, 80, 60, 250).toFixed(1),
+      legs: LEGS.map((l, i) => ({ d: l[0], l: l[1], on: i === s.leg, pick: () => this.setState({ leg: i }), st: 'flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 10px 14px; border-radius: 16px; border: 0; cursor: pointer; text-align: left; background: ' + (i === s.leg ? '#fff' : '#1B1F23') + '; color: ' + (i === s.leg ? '#0E1012' : '#fff') })),
+      legNote: LEGS[s.leg][2],
+      checks: ['Motori dhe transmisioni', 'Karroceria dhe boja', 'Historia e aksidenteve', 'Kilometrat e verifikuar'],
+      included: ['Inspektimi në Kore', 'Transporti detar', 'Sigurimi gjatë rrugës'],
+      trackNext: () => this.setState({ tr: (s.tr + 1) % 5 }), eta: s.tr >= 4 ? 'sot' : '28 dhjetor',
+      track: TR.map((x, i) => ({ l: x[0], d: x[1], bar: i < s.tr ? '#0E1012' : i === s.tr ? '#FF5A1F' : '#D9DBD6', color: i <= s.tr ? '#0E1012' : '#6A6F73' })),
+      trackNow: TRN[s.tr][0], trackNote: TRN[s.tr][1],
+      faq: FAQ.map((q, i) => ({ n: '0' + (i + 1), q: q[0], a: q[1], open: i === s.faq, toggle: () => this.setState({ faq: i === s.faq ? -1 : i }), ico: i === s.faq ? '−' : '+', icoSt: 'width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: ' + (i === s.faq ? '#FF5A1F' : '#ECEDEA') + '; color: ' + (i === s.faq ? '#fff' : '#0E1012') })),
+      topics: TOP.map((x, i) => ({ n: '0' + (i + 1), l: x[0], d: x[1], on: i === s.topic, pick: () => this.setState({ topic: i, called: false }), st: 'display: flex; flex-direction: column; gap: 28px; align-items: flex-start; text-align: left; padding: 24px; border-radius: 28px; border: 0; cursor: pointer; background: ' + (i === s.topic ? '#0E1012' : '#FFFFFF') + '; color: ' + (i === s.topic ? '#fff' : '#0E1012'), icoSt: 'height: 32px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; background: ' + (i === s.topic ? '#FF5A1F' : '#ECEDEA') + '; color: ' + (i === s.topic ? '#fff' : '#0E1012') })),
+      topicLabel: TOP[s.topic][0],
+      callMe: () => this.setState({ called: !s.called }), callLabel: s.called ? 'U dërgua ✓' : 'Më thirrni',
+      callSt: 'border: 0; border-radius: 999px; padding: 0 26px; cursor: pointer; font-size: 15px; font-weight: 600; color: #fff; background: ' + (s.called ? '#1E9E62' : '#FF5A1F'),
+      offices: ['Prishtinë', 'Ferizaj', 'Prizren', 'Pejë', 'Gjilan']
+    };
+  }
+}
+</script>
+
+
+</body>
+</html>

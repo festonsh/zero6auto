@@ -1,0 +1,478 @@
+<script setup lang="ts">
+import type { FuelKind } from "#shared/utils/car"
+
+useSeoMeta({
+  title: 'zero6auto · Vetura nga Korea, me transport deri në Kosovë',
+  description: 'Zgjidhni veturën në Kore. Ne e inspektojmë, e transportojmë dhe jua dorëzojmë në Kosovë.',
+})
+
+// Cached server calls: 6 cars for the active tab + the hero result count.
+const tab = ref<'newest' | 'priceAsc'>('newest')
+const { data: featured, status: featuredStatus } = await useFetch('/api/cars', {
+  query: computed(() => ({ rendit: tab.value === 'newest' ? undefined : tab.value })),
+  transform: (r) => r.cars.slice(0, 9), // nine cards, from the same answer (no extra call)
+})
+/**
+ * Hero background: a slow pass by a car's headlight in the dark (public/hero/headlight-*.mp4, 22 s loop, no sound).
+ * The still frame paints first; the video is fetched only when the browser is idle, and not at all with reduced
+ * motion or data saving. No pause button: the client asked for it to be removed (2026-12-25).
+ */
+const heroVideo = ref<HTMLVideoElement>()
+const heroPlaying = ref(false)
+onMounted(() => {
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  if (prefersLessMotion() || saveData) return
+  const start = () => {
+    const v = heroVideo.value
+    if (!v) return
+    // Phones get the 960 px file (about a quarter of the size); the box is small there.
+    v.src = window.matchMedia('(max-width: 680px)').matches ? '/hero/headlight-960.mp4' : '/hero/headlight-1600.mp4'
+    v.play().catch(() => {}) // autoplay refused: the still frame stays
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 })
+  else setTimeout(start, 1200)
+})
+
+// Hero search. Same URL keys as /vetura, so "Kërko" opens the search page with these filters.
+// No Encar call while the visitor is still choosing: one search = one call, made by /vetura.
+const search = reactive({ marka: '', modeli: '', karburanti: '', marshi: '', lloji: '', vitiNga: '', cmimiDeri: '', kmDeri: '' })
+// Models of the chosen make, from the site's catalogue (/api/models, no Encar call).
+const { data: heroModels, status: heroModelsStatus } = useLazyFetch('/api/models', {
+  query: computed(() => ({ marka: search.marka || undefined })),
+  transform: (r) => r.models, default: () => [] as string[], server: false,
+})
+watch(() => search.marka, () => { search.modeli = '' })
+// The list answers a moment after the make changes: until then the field is off, and a model that is not in the
+// new list is dropped (it would be sent as a filter the visitor cannot see).
+const heroModelsReady = computed(() => !!search.marka && heroModelsStatus.value === 'success' && heroModels.value.length > 0)
+watch(heroModels, (list) => { if (search.modeli && !list.includes(search.modeli)) search.modeli = '' })
+const opt = (value: string | number, label = String(value)) => ({ value: String(value), label })
+const HERO_MAKES = MAKES.map((m) => opt(m))
+const heroModelOptions = computed(() => heroModels.value.map((m) => opt(m)))
+const HERO_YEARS = Array.from({ length: 15 }, (_, i) => opt(new Date().getFullYear() - i))
+const HERO_PRICES = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000].map((p) => opt(p, formatEur(p)))
+const HERO_KMS = [30000, 50000, 80000, 100000, 150000, 200000].map((k) => opt(k, `${formatNum(k)} km`))
+const searchQuery = computed(() => filtersToQuery(parseFilters(search)))
+function submitSearch() {
+  navigateTo({ path: '/vetura', query: searchQuery.value })
+}
+/** Shortcuts under the search: the makes asked for most. */
+const HERO_BRANDS = ['BMW', 'Mercedes-Benz', 'Audi', 'Volkswagen', 'Hyundai', 'Kia', 'Porsche', 'Toyota']
+
+// "N vetura të disponueshme": the unfiltered total, from the same cached answer as the other pages.
+const { data: available } = await useFetch('/api/cars', {
+  // _opt: the page works without the number; it never spends the calls kept for car pages.
+  query: { _opt: '1' },
+  transform: (r) => r.total,
+})
+
+const HERO_FACTS = ['3,000+ vetura të dorëzuara', 'Besim i ndërtuar që nga 2019', 'Garancion 12 muaj']
+
+const BRANDS = [
+  ['Hyundai', 'Kore'], ['Kia', 'Kore'], ['Genesis', 'Kore'], ['KG Mobility', 'Kore'],
+  ['Mercedes-Benz', 'Gjermani'], ['BMW', 'Gjermani'], ['Audi', 'Gjermani'], ['Porsche', 'Gjermani'],
+  ['Chevrolet', 'SHBA'], ['Renault Korea', 'Kore'], ['Land Rover', 'Britani'], ['Tesla', 'SHBA'],
+].map(([name]) => ({ name: name!, mono: name!.split(/[ -]/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() }))
+
+// Cost calculator from the design: Korean price + transport + customs, excise, VAT.
+const calc = reactive({ korea: 20_000, fuel: 'petrol' as FuelKind })
+const CALC_FUELS: { kind: FuelKind; label: string }[] = [
+  { kind: 'petrol', label: 'Benzinë' }, { kind: 'diesel', label: 'Naftë' },
+  { kind: 'hybrid', label: 'Hibrid' }, { kind: 'electric', label: 'Elektrike' },
+]
+const calcSelling = computed(() => calc.korea + COSTS.calculatorTransportEur)
+const calcDuty = computed(() => estimateDuty(calcSelling.value, calc.fuel))
+const calcRows = computed(() => [
+  { k: 'Çmimi i veturës', d: 'në Kore, me faturë', v: calc.korea },
+  { k: 'Transporti dhe sigurimi', d: 'Incheon deri në Prishtinë', v: COSTS.calculatorTransportEur },
+  { k: 'Dogana 10 %', d: 'mbi vlerën me transport', v: calcDuty.value.customs },
+  { k: 'Akciza', d: calc.fuel === 'electric' ? 'veturat elektrike lirohen' : 'sipas karburantit', v: calcDuty.value.excise },
+  { k: 'TVSH 18 %', d: 'mbi vlerën e zhdoganuar', v: calcDuty.value.vat },
+])
+function step(delta: number) { calc.korea = Math.min(150_000, Math.max(3_000, calc.korea + delta)) }
+
+/** True once PRICING adds transport to every shown price; until then no copy may claim it. */
+const transportInPrice = PRICING.transportEur > 0
+
+const FAQ = [
+  ['Si bëhet porosia?', 'Zgjidhni veturën në faqe, na kontaktoni dhe na dërgoni linkun. Ne e inspektojmë në Kore dhe ju dërgojmë raportin. Pasi ta konfirmoni, e porosisim dhe nisim transportin.'],
+  ['A inspektohen veturat para porosisë?', 'Po. Çdo veturë kalon inspektim në 142 pika nga partneri ynë në Kore, me foto, video dhe matje të bojës. Raportin e merrni para se të paguani.'],
+  ['Sa zgjat transporti?', 'Zakonisht 35–50 ditë nga porti Incheon deri në Kosovë, varësisht nga anija dhe sezoni. Veturën mund ta gjurmoni gjatë gjithë rrugës.'],
+  ['Si bëhet pagesa?', '[KUSHTET E PAGESËS]'],
+  ['Çfarë mbulon garancioni?', 'Garancion 12 muaj ose 20,000 km për motor dhe transmision, në servisin tonë në Prishtinë.'],
+  ['Kush merret me dokumentet dhe regjistrimin në Kosovë?', 'Ne. Zhdoganimi, homologimi dhe përgatitja për regjistrim janë pjesë e shërbimit.'],
+  ['A dorëzoni edhe në Shqipëri dhe vende të tjera?', 'Po, dorëzojmë në Shqipëri dhe Maqedoni të Veriut. Për vende të tjera të Evropës na shkruani për ofertë.'],
+] as const
+
+</script>
+
+
+<template>
+  <div>
+    <!-- Hero: text, then the search card (the facts sit in its header on wide screens). On phones: text → search → facts → photo. -->
+    <section class="hx-sec">
+      <div class="hx">
+        <div class="hx-txt">
+          <span class="hx-count">
+            <span class="num">{{ available != null ? formatNum(available) : '…' }}</span>vetura të disponueshme sot në Kore
+          </span>
+          <h1 class="display h-xl">Korea është<br>më afër se <span class="acc">kurrë.</span></h1>
+          <p class="hx-lead">Zgjidhni veturën tuaj. Ne kujdesemi për inspektimin, transportin dhe dorëzimin në Kosovë.</p>
+        </div>
+
+        <form class="hx-search" role="search" aria-labelledby="hx-search-h" @submit.prevent="submitSearch">
+          <div class="hx-head">
+            <span class="hx-head-ico" aria-hidden="true"><AppIcon name="search" :size="20" /></span>
+            <h2 id="hx-search-h" class="hx-head-t">Gjej veturën tënde</h2>
+            <ul class="hx-facts hx-facts--desk">
+              <li v-for="f in HERO_FACTS" :key="f"><AppIcon name="check" :size="16" />{{ f }}</li>
+            </ul>
+          </div>
+          <div class="hx-fields">
+            <DropSelect v-model="search.marka" label="Marka" icon="car" :options="HERO_MAKES" placeholder="Të gjitha" logos />
+            <DropSelect
+              v-model="search.modeli" label="Modeli" icon="steering" :options="heroModelOptions"
+              :placeholder="search.marka ? 'Të gjitha' : 'Zgjidh markën'" :disabled="!heroModelsReady"
+            />
+            <DropSelect v-model="search.karburanti" label="Karburanti" icon="fuel" :options="FUELS" placeholder="Çdo karburant" />
+            <DropSelect v-model="search.marshi" label="Marshi" icon="gear" :options="TRANSMISSIONS" placeholder="Çdo marsh" />
+            <DropSelect v-model="search.lloji" label="Lloji" icon="rails" :options="BODIES" placeholder="Çdo lloj" />
+            <DropSelect v-model="search.vitiNga" label="Viti nga" icon="calendar" :options="HERO_YEARS" placeholder="Çdo vit" />
+            <DropSelect v-model="search.cmimiDeri" label="Çmimi deri" icon="tag" :options="HERO_PRICES" placeholder="Çdo çmim" />
+            <DropSelect v-model="search.kmDeri" label="Km deri" icon="gauge" :options="HERO_KMS" placeholder="Çdo km" />
+            <NuxtLink :to="{ path: '/vetura', query: searchQuery }" class="btn hx-more" data-testid="hero-advanced">
+              <AppIcon name="filter" :size="18" />Kërkim i detajuar
+            </NuxtLink>
+            <button type="submit" class="btn btn-acc hx-go" data-testid="hero-results">
+              <AppIcon name="search" :size="20" />Kërko
+            </button>
+          </div>
+          <div class="hx-chips">
+            <span class="hx-chips-label">Markat më të kërkuara</span>
+            <ul>
+              <li v-for="b in HERO_BRANDS" :key="b">
+                <NuxtLink :to="{ path: '/vetura', query: { marka: b } }" class="hx-chip">
+                  <span class="hx-chip-logo"><BrandLogo :name="b" :size="18" /></span>{{ b }}
+                </NuxtLink>
+              </li>
+            </ul>
+          </div>
+        </form>
+
+        <ul class="hx-facts hx-facts--mob">
+          <li v-for="f in HERO_FACTS" :key="f"><AppIcon name="check" :size="16" />{{ f }}</li>
+        </ul>
+
+        <div class="hx-photo">
+          <!-- The still frame is the page's main image; the video (same first frame) fades in over it once it plays. -->
+          <img
+            src="/hero/headlight-1280.webp" srcset="/hero/headlight-800.webp 800w, /hero/headlight-1280.webp 1280w"
+            sizes="(max-width: 1100px) 100vw, 66vw" alt="" class="hx-img" fetchpriority="high" width="1280" height="720"
+          >
+          <video
+            ref="heroVideo" class="hx-img hx-video" :class="{ on: heroPlaying }" muted loop playsinline preload="none"
+            aria-hidden="true" tabindex="-1" disablepictureinpicture @playing="heroPlaying = true"
+          />
+          <div class="hx-grad" aria-hidden="true" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Brands: a slider of logos. Per-brand counts would need one API call per brand (quota). -->
+    <HomeBrands :brands="BRANDS.map((b) => b.name)" />
+
+    <!-- Featured cars -->
+    <section class="section hz-after-brands">
+      <div class="section-head">
+        <h2 class="display h-lg">Zgjidhni ju.<br><span class="muted">Pjesën tjetër, ne.</span></h2>
+        <div class="hz-tools">
+          <span class="muted hz-note">Nga tregu në Kore</span>
+          <div class="seg" role="group" aria-label="Rendit veturat">
+            <button type="button" :aria-pressed="tab === 'newest'" @click="tab = 'newest'">Të rejat në listë</button>
+            <button type="button" :aria-pressed="tab === 'priceAsc'" @click="tab = 'priceAsc'">Më të lirat</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid3" role="region" aria-label="Veturat e zgjedhura" :aria-busy="featuredStatus === 'pending'">
+        <CarCard v-for="(c, i) in featured ?? []" :key="c.id" :car="c" :eager="i < 3" />
+      </div>
+      <p v-if="featuredStatus === 'error'" class="muted">Veturat nuk u ngarkuan tani. Provoni përsëri pak më vonë.</p>
+      <div class="center"><NuxtLink to="/vetura" class="btn btn-out btn-lg">Shiko të gjitha veturat <AppIcon name="arrow" /></NuxtLink></div>
+    </section>
+
+    <!-- Why us: the three promises, right after the cars -->
+    <HomeTrust :transport-in-price="transportInPrice" />
+
+    <!-- How it works -->
+    <HomeSteps :transport-in-price="transportInPrice" />
+
+    <!-- Calculator -->
+    <section id="llogaritesi" class="section section-wide">
+      <div class="calc card">
+        <div class="calc-in">
+          <h2 class="display h-lg">Sa kushton deri<br>te dera juaj?</h2>
+          <p class="muted lead">Çmimi që shihni në Kore nuk është çmimi final. Llogariteni vetë, para se të na shkruani.</p>
+          <div class="calc-group calc-group--first">
+            <span id="calc-price-l" class="muted small">Çmimi i veturës në Kore</span>
+            <div class="stepper" role="group" aria-labelledby="calc-price-l">
+              <button type="button" class="btn btn-soft btn-icon stepper-btn" aria-label="Ul çmimin" @click="step(-1000)"><AppIcon name="minus" /></button>
+              <output class="display num stepper-v" aria-live="polite">{{ formatEur(calc.korea) }}</output>
+              <button type="button" class="btn btn-soft btn-icon stepper-btn" aria-label="Rrit çmimin" @click="step(1000)"><AppIcon name="plus" /></button>
+            </div>
+            <div class="wrap">
+              <button v-for="p in [10000, 20000, 30000, 50000, 80000]" :key="p" type="button" class="pill" :aria-pressed="calc.korea === p" @click="calc.korea = p">
+                {{ formatEur(p) }}
+              </button>
+            </div>
+          </div>
+          <div class="calc-group">
+            <span class="muted small">Karburanti</span>
+            <div class="wrap">
+              <button v-for="f in CALC_FUELS" :key="f.kind" type="button" class="pill" :aria-pressed="calc.fuel === f.kind" @click="calc.fuel = f.kind">
+                {{ f.label }}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="calc-out">
+          <span class="small out-muted calc-cap">Llogaritje orientuese · Kosovë</span>
+          <div v-for="r in calcRows" :key="r.k" class="calc-row">
+            <span><span>{{ r.k }}</span><span class="small out-muted">{{ r.d }}</span></span>
+            <span class="num">{{ formatEur(r.v) }}</span>
+          </div>
+          <div class="calc-total">
+            <span>Me çelësa në dorë</span>
+            <strong class="display num">≈ {{ formatEur(calcSelling + calcDuty.total) }}</strong>
+          </div>
+          <NuxtLink to="#kontakt" class="btn btn-acc btn-lg calc-cta">Merr ofertë të saktë brenda 24 orësh <AppIcon name="arrow" /></NuxtLink>
+        </div>
+      </div>
+    </section>
+
+    <!-- About: who we are and the way from Incheon to Prishtinë -->
+    <HomeJourney />
+
+    <!-- FAQ -->
+    <section id="pyetjet" class="section">
+      <div class="faq">
+        <div class="faq-intro">
+          <h2 class="display h-lg">Përgjigje,<br><span class="muted">para se të pyesni.</span></h2>
+          <p class="muted lead">Porosia, pagesa, transporti, garancioni dhe dokumentet. Nëse s’e gjeni pyetjen, na shkruani.</p>
+          <NuxtLink to="#kontakt" class="btn btn-out">Bëni një pyetje</NuxtLink>
+        </div>
+        <div class="faq-list">
+          <details v-for="([q, a], i) in FAQ" :key="q" :open="i === 0" name="pyetjet" class="faq-item">
+            <summary><span class="num muted small">0{{ i + 1 }}</span><strong>{{ q }}</strong><span class="faq-ico" aria-hidden="true" /></summary>
+            <p class="muted">{{ a }}</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <HomeContact />
+  </div>
+</template>
+
+<style scoped>
+.acc { color: var(--accent-text); }
+.hx .acc { color: var(--accent); }
+.small { font-size: 13px; }
+.out-muted { color: var(--muted-dark); }
+.lead { font-size: 17px; max-width: 460px; margin: 0; }
+.wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+.center { display: flex; justify-content: center; margin-top: 32px; }
+.on-dark { color: var(--on-dark); }
+.section-wide { padding-left: 16px; padding-right: 16px; }
+
+/* Hero. Desktop: photo right (66 %) behind, text left, search card below the text (in flow, so the
+   card can never cover the text). ≤1100 px: one column in the order text → search → facts → photo. */
+.hx-sec { padding: 16px 16px 0; }
+/* No overflow: hidden here: the search dropdowns open past the hero's bottom edge. The photo clips itself. */
+.hx { position: relative; display: flex; flex-direction: column; padding: 56px 0 24px; background: var(--ink); border-radius: var(--r-lg); color: #fff; }
+.hx-photo { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; transform: translateZ(0); }
+/* The video fills the part above the search box (the box would hide its lower half) and fades into the hero below. */
+.hx-img { position: absolute; right: 0; top: 0; width: 66%; height: 68%; object-fit: cover; }
+.hx-grad { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(14,16,18,0) 44%, var(--ink) 68%), linear-gradient(90deg, var(--ink) 38%, rgba(14,16,18,.88) 58%, rgba(14,16,18,0) 82%); }
+/* The heading's second line reaches over the photo: the dark part of the gradient covers it for any photo colour. */
+.hx-txt { position: relative; z-index: 1; margin: 0 56px; width: min(980px, calc(100% - 112px)); display: flex; flex-direction: column; gap: 26px; }
+.hx-count {
+  align-self: flex-start; min-height: 36px; padding: 0 14px 0 6px; border-radius: var(--r-pill); background: var(--ink-2);
+  display: inline-flex; align-items: center; gap: 10px; font-size: 13px;
+}
+.hx-count .num { height: 24px; padding: 0 10px; border-radius: var(--r-pill); background: var(--accent-strong); display: inline-flex; align-items: center; font-weight: 600; }
+.hx-lead { margin: 0; font-size: 18px; color: var(--on-dark); max-width: 520px; }
+.hx-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 14px; color: var(--on-dark); }
+.hx-facts li { display: flex; align-items: center; gap: 8px; }
+.hx-facts svg { color: var(--accent); }
+.hx-facts--mob { display: none; }
+.hx-video { opacity: 0; transition: opacity .8s ease; }
+.hx-video.on { opacity: 1; }
+.hx-search {
+  position: relative; z-index: 1; margin: 40px 24px 0; background: var(--surface); color: var(--ink);
+  border-radius: var(--r-md); padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 16px;
+  box-shadow: 0 24px 60px rgba(14,16,18,.28);
+}
+.hx-head { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.hx-head-ico {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; background: var(--accent-soft); color: var(--accent-hover);
+  display: flex; align-items: center; justify-content: center;
+}
+.hx-head-t { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.hx-head .hx-facts { margin-left: auto; color: var(--ink); font-size: 13px; gap: 8px 22px; justify-content: flex-end; }
+/* Five labelled fields per row; the two buttons close the second row. */
+.hx-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 12px; align-items: end; }
+.hx-more, .hx-go { height: 52px; border-radius: 10px; font-size: 15px; padding: 0 16px; min-width: 0; white-space: nowrap; }
+.hx-more { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
+.hx-more:hover { border-color: var(--ink); }
+.hx-chips { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hx-chips-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.hx-chips ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.hx-chip {
+  height: 36px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0 14px 0 10px;
+  transition: border-color .15s, background .15s;
+}
+.hx-chip:hover { border-color: var(--ink); background: var(--surface-2); }
+.hx-chip-logo { width: 30px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* Brands */
+/* Holds the screen-reader-only name: without this it is placed against the page and widens it on phones. */
+
+/* Featured cars */
+.hz-tools { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.hz-note { font-size: 14px; }
+.seg { display: flex; padding: 5px; border-radius: var(--r-pill); background: var(--surface); }
+.seg button {
+  height: 44px; padding: 0 22px; border-radius: var(--r-pill); border: 0; background: transparent; cursor: pointer;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+/* The slim brand line sits right above: a smaller gap than between full sections */
+.hz-after-brands { padding-top: calc(var(--sec-y) * .6); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.grid3[aria-busy='true'] { opacity: .6; }
+
+/* Calculator */
+.calc { border-radius: var(--r-lg); padding: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.calc-in { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.calc-group { display: flex; flex-direction: column; gap: 10px; }
+.calc-group--first { margin-top: 8px; }
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper-btn { width: 56px; height: 56px; flex-shrink: 0; }
+.stepper-v { font-size: 56px; min-width: 240px; text-align: center; }
+.calc-out { background: var(--ink); color: #fff; border-radius: var(--r-md); padding: 36px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.calc-cap { margin-bottom: 10px; }
+.calc-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--ink-3); font-size: 16px; }
+.calc-row > span:first-child { display: flex; flex-direction: column; }
+.calc-row .num { font-weight: 600; }
+.calc-total { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 22px; margin-top: auto; font-size: 16px; }
+.calc-total strong { font-size: 72px; color: var(--accent); }
+.calc-cta { margin-top: 20px; white-space: normal; text-align: center; }
+
+/* Steps */
+.note {
+  height: 44px; padding: 0 18px; border-radius: var(--r-pill); background: var(--surface); margin-bottom: 8px;
+  display: inline-flex; align-items: center; gap: 10px; font-size: 14px;
+}
+.note svg { color: var(--accent); flex-shrink: 0; }
+
+
+/* FAQ */
+.faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 64px; align-items: start; }
+.faq-intro { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.faq-intro .lead { max-width: 360px; }
+.faq-list { display: flex; flex-direction: column; gap: 6px; }
+.faq-item { background: var(--surface); border-radius: 12px; padding: 0 24px; }
+.faq-item summary {
+  min-height: 72px; list-style: none; cursor: pointer; display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center; gap: 8px; padding: 12px 0;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary strong { font-size: 18px; font-weight: 600; }
+.faq-ico {
+  width: 40px; height: 40px; border-radius: var(--r-pill); background: var(--bg); position: relative;
+}
+.faq-ico::before, .faq-ico::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.7px; background: currentColor; transform: translate(-50%, -50%);
+}
+.faq-ico::after { transform: translate(-50%, -50%) rotate(90deg); }
+.faq-item[open] .faq-ico { background: var(--accent); color: #fff; }
+.faq-item[open] .faq-ico::after { transform: translate(-50%, -50%) rotate(0deg); }
+.faq-item p { margin: 0; padding: 0 40px 24px 48px; font-size: 16px; }
+/* Smooth open/close (Chrome 131+, Safari 18.4+); other browsers simply open as before. */
+.faq-item { interpolate-size: allow-keywords; }
+.faq-item::details-content { height: 0; overflow: clip; transition: height .3s ease, content-visibility .3s allow-discrete; }
+.faq-item[open]::details-content { height: auto; }
+.faq-ico, .faq-ico::after { transition: background .2s ease, transform .25s ease; }
+
+/* Contact */
+
+@media (max-width: 1100px) {
+  .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calc { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 40px; }
+  .faq { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+}
+@media (max-width: 680px) {
+  .hz-tools { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 0; }
+  .seg button { flex: 1; padding: 0 10px; }
+  .grid3 {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x); scroll-padding-left: var(--pad-x);
+  }
+  .grid3::-webkit-scrollbar { display: none; }
+  .grid3 > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
+  .lead { font-size: 16px; }
+  .calc { padding: 24px; gap: 32px; }
+  .calc-out { padding: 22px; }
+  .stepper-btn { width: 46px; height: 46px; }
+  .stepper-v { font-size: 32px; min-width: 0; flex: 1; }
+  .calc-total strong { font-size: 38px; }
+  .calc-cta { height: auto; min-height: 52px; padding: 10px 20px; }
+  .note { height: auto; min-height: 44px; padding: 8px 16px; margin-bottom: 0; }
+  .faq { gap: 32px; }
+  .faq-item { padding: 0 16px; }
+  .faq-item summary { grid-template-columns: 32px minmax(0, 1fr) 40px; }
+  .faq-item summary strong { font-size: 16px; }
+  .faq-item p { padding: 0 0 20px 40px; }
+}
+/* Hero only (kept as rebuilt for the client). */
+@media (max-width: 1100px) {
+  .hx { padding: 40px 0 0; }
+  .hx-txt { margin: 0; width: auto; padding: 0 40px; gap: 18px; }
+  .hx-facts--desk { display: none; }
+  .hx-search { margin: 28px 16px 0; }
+  .hx-facts--mob { display: flex; flex-direction: column; padding: 24px 40px 28px; }
+  /* Tablets and phones: the video lies behind the heading, across the top of the hero, and fades into it below. */
+  .hx-photo { inset: 0 0 auto 0; height: 460px; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .hx-img { width: 100%; height: 100%; }
+  .hx-grad { background: linear-gradient(180deg, rgba(14,16,18,.7) 0%, rgba(14,16,18,.62) 45%, var(--ink) 100%); }
+  .hx-search { box-shadow: none; }
+  .hx-fields { grid-template-columns: 1fr 1fr; }
+  /* Right column: the list opens towards the left, so it stays inside the screen. */
+  .hx-fields > .ds:nth-child(even) :deep(.ds-list) { left: auto; right: 0; }
+  .hx-chips { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (max-width: 680px) {
+  .hx-sec { padding: 12px 12px 0; }
+  .hx { border-radius: var(--r-md); padding-top: 22px; }
+  .hx-txt { padding: 0 20px; gap: 14px; }
+  .hx-lead { font-size: 16px; }
+  .hx-search { margin: 22px 8px 0; border-radius: 12px; padding: 16px 14px 14px; }
+  .hx-fields { gap: 12px 8px; }
+  .hx-more, .hx-go { grid-column: 1 / -1; }
+  /* One row that scrolls sideways; the links inside are the tab stops. */
+  .hx-chips ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .hx-chips ul::-webkit-scrollbar { display: none; }
+  .hx-chips { align-items: stretch; }
+  .hx-facts--mob { padding: 20px 20px 22px; font-size: 14px; }
+  .hx-photo { height: 400px; }
+}
+/* Low laptop screens (1366×768): a smaller title and less padding, so the whole search with "Kërko" fits on the first screen. */
+@media (min-width: 1101px) and (max-height: 840px) {
+  .hx { padding-top: 32px; }
+  .hx-txt { gap: 16px; }
+  .hx-txt .h-xl { font-size: clamp(46px, 5vw, 68px); }
+  .hx-search { margin-top: 22px; }
+}
+</style>

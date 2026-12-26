@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<title>zero6auto · Gjurmo veturën</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&amp;family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#ECEDEA}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+.lk{transition:color .15s}.lk:hover{color:#FF5A1F !important}
+.b-acc{transition:background .15s}.b-acc:hover{background:#E64A12 !important}
+.b-ink{transition:background .15s}.b-ink:hover{background:#2A2E32 !important}
+.b-out{transition:background .15s,color .15s}.b-out:hover{background:#0E1012 !important;color:#fff !important}
+.b-wout{transition:background .15s,color .15s}.b-wout:hover{background:#fff !important;color:#0E1012 !important}
+.b-soft{transition:background .15s}.b-soft:hover{background:#E2E4DF !important}
+.cc .nm{transition:color .15s}.cc:hover .nm{color:#FF5A1F}
+.tile{transition:background .15s}.tile:hover{background:#F5F6F3 !important}
+.dtile{transition:background .15s}.dtile:hover{background:#1B1F23 !important}
+.num{font-variant-numeric:tabular-nums}
+/* r:common */
+img{max-width:100%}
+.r-slide::-webkit-scrollbar{display:none}
+@media (max-width:1100px){
+.h-nav{display:none !important}
+.h-burger{display:flex !important}
+.h-bar{gap:16px !important}
+.h-drawer{position:absolute !important;left:16px;right:16px;top:calc(100% + 0px);margin-top:8px !important;z-index:60}
+[style*="font-size: 104px"]{font-size:76px !important}
+[style*="font-size: 88px"]{font-size:66px !important}
+[style*="font-size: 80px"]{font-size:62px !important}
+[style*="font-size: 72px"]{font-size:56px !important}
+[style*="font-size: 64px"]{font-size:50px !important}
+[style*="font-size: 56px"]{font-size:46px !important}
+[style*="padding: 96px 32px 0"],[style*="padding: 96px 32px 96px"]{padding-top:72px !important}
+[style*="padding: 96px 16px 0"]{padding-top:72px !important}
+[style*="padding: 120px 32px"]{padding-top:88px !important}
+[style*="grid-template-columns: repeat(6, 1fr)"],[style*="grid-template-columns: repeat(7, 1fr)"],[style*="grid-template-columns: repeat(5, 1fr)"]{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(4, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(3, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: 0.8fr 1.4fr"],[style*="grid-template-columns: 1fr 1.15fr"],[style*="grid-template-columns: 1fr 520px"],[style*="grid-template-columns: 1fr 420px"],[style*="grid-template-columns: 320px 1fr"],[style*="grid-template-columns: 300px 1fr"],[style*="grid-template-columns: 1.1fr 1fr"]{grid-template-columns:minmax(0,1fr) !important;gap:40px !important}
+[style*="grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr 1.5fr"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:32px !important}
+[style*="grid-template-columns: 1fr 1fr"][style*="gap: 64px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 56px"]{grid-template-columns:minmax(0,1fr) !important;gap:40px !important}
+[style*="padding: 56px"]{padding:40px !important}
+[style*="padding: 72px 56px"]{padding:48px 40px !important}
+[style*="grid-template-columns: 1fr auto"][style*="gap: 64px"]{grid-template-columns:minmax(0,1fr) !important;gap:32px !important}
+[style*="display: flex; gap: 8px"]{flex-wrap:wrap}
+.f-top{padding:56px 40px 40px !important}
+.f-cols{padding:40px !important}
+.f-cols>*:first-child{grid-column:1/-1}
+.f-cols>*:last-child{grid-column:1/-1}
+.f-bot{padding:20px 40px !important;flex-wrap:wrap;gap:12px}
+}
+@media (max-width:680px){
+.h-root{padding:12px 12px 0 !important}
+.h-bar{height:60px !important;padding:0 6px 0 16px !important}
+.h-lang,.h-country{display:none !important}
+.h-cta{width:48px !important;padding:0 !important;justify-content:center !important}
+.h-cta-t{display:none !important}
+.h-drawer{left:12px !important;right:12px !important}
+[style*="font-size: 104px"]{font-size:46px !important}
+[style*="font-size: 88px"]{font-size:42px !important}
+[style*="font-size: 80px"]{font-size:40px !important}
+[style*="font-size: 72px"]{font-size:38px !important}
+[style*="font-size: 64px"]{font-size:34px !important}
+[style*="font-size: 56px"]{font-size:32px !important}
+[style*="font-size: 48px"]{font-size:30px !important}
+[style*="font-size: 44px"]{font-size:28px !important}
+[style*="font-size: 40px"]{font-size:28px !important}
+[style*="font-size: 36px"]{font-size:26px !important}
+[style*="font-size: 34px"],[style*="font-size: 32px"]{font-size:24px !important}
+[style*="font-size: 30px"],[style*="font-size: 28px"]{font-size:22px !important}
+[style*="font-size: 26px"]{font-size:20px !important}
+[style*="font-size: 18px"],[style*="font-size: 17px"]{font-size:16px !important}
+[style*="padding: 96px 32px 0"]{padding:56px 16px 0 !important}
+[style*="padding: 96px 32px 96px"],[style*="padding: 96px 32px;"]{padding:56px 16px 56px !important}
+[style*="padding: 96px 16px 0"]{padding:56px 10px 0 !important}
+[style*="padding: 16px 16px 0"]{padding-left:10px !important;padding-right:10px !important}
+[style*="padding: 120px 32px 120px"],[style*="padding: 120px 32px;"]{padding:64px 16px !important}
+[style*="padding: 120px 32px 0"]{padding:64px 16px 0 !important}
+[style*="padding: 28px 32px 0"],[style*="padding: 24px 32px 0"],[style*="padding: 32px 32px 0"],[style*="padding: 40px 32px 0"],[style*="padding: 20px 32px 0"]{padding-left:16px !important;padding-right:16px !important}
+[style*="padding: 12px 32px 120px"]{padding:12px 16px 64px !important}
+[style*="padding: 56px"],[style*="padding: 40px"]{padding:24px !important}
+[style*="padding: 36px"],[style*="padding: 32px"]{padding:22px !important}
+[style*="border-radius: 36px"]{border-radius:28px !important}
+[style*="gap: 64px"]{gap:32px !important}
+[style*="grid-template-columns: repeat(6, 1fr)"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(7, 1fr)"],[style*="grid-template-columns: repeat(5, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(4, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(3, 1fr)"],[style*="grid-template-columns: 1.25fr 1fr"],[style*="grid-template-columns: 1.4fr 1fr"],[style*="grid-template-columns: 1.3fr 1fr"],[style*="grid-template-columns: 1.2fr 1fr"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 64px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 56px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 12px 40px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 0px 40px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 12px;"],[style*="grid-template-columns: 1fr auto"][style*="gap: 40px"],[style*="grid-template-columns: 1fr auto"][style*="gap: 64px"],[style*="grid-template-columns: 1.4fr 1fr auto auto"],[style*="grid-template-columns: 220px 1.2fr 1fr auto"],[style*="grid-template-columns: 120px 1fr 160px"]{grid-template-columns:minmax(0,1fr) !important}
+[style*="grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr 1.5fr"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:28px 16px !important}
+[style*="grid-template-rows: 1fr 1fr"]{grid-template-rows:auto !important}
+[style*="justify-content: space-between; align-items: flex-end"]{flex-wrap:wrap;gap:14px}
+.r-slide{display:flex !important;overflow-x:auto !important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-12px !important;margin-right:-12px !important;padding-left:12px !important;padding-right:12px !important;scroll-padding-left:12px}
+.r-slide>*{flex:0 0 84% !important;scroll-snap-align:start}
+.r-slide.r-sm>*{flex-basis:62% !important}
+[style*="margin-bottom: 48px"]{margin-bottom:22px !important}
+[style*="margin-bottom: 32px"]{margin-bottom:20px !important}
+.r-hint{display:flex !important}
+[aria-pressed][style*="height: 3"],[aria-pressed][style*="height: 4"]{white-space:nowrap}
+[style*="display: flex; gap: 6px"],[style*="display: flex; gap: 8px"],[style*="display: flex; flex-wrap: wrap"]{flex-wrap:wrap}
+input{min-width:0}
+[style*="padding: 72px 56px"]{padding:28px 20px !important}
+[style*="width: 56px; height: 56px"]{flex-shrink:0}
+[aria-label="Ul çmimin"],[aria-label="Rrit çmimin"]{width:46px !important;height:46px !important}
+[aria-label="Ul çmimin"]+*{min-width:0 !important;width:auto !important;flex:1 1 0 !important;text-align:center}
+.f-cols a{display:inline-block;padding:6px 0}
+.f-bot a{display:inline-block;padding:8px 0}
+section[style*="padding:"]{padding-left:12px !important;padding-right:12px !important}
+section[style*="padding: 96px"],section[style*="padding: 120px"]{padding-top:40px !important}
+section[style*="px 120px"],section[style*="px 96px"],section[style*="padding: 120px 32px;"],section[style*="padding: 96px 32px;"],section[style*="padding: 120px 16px;"]{padding-bottom:40px !important}
+div[style="height: 120px;"]{height:40px !important}
+[style*="justify-content: space-between"]{flex-wrap:wrap;row-gap:10px}
+[style*="display: flex; padding: 5px; border-radius: 999px"],[style*="display: flex; padding: 4px; border-radius: 999px"],[style*="display: flex; padding: 6px; border-radius: 999px"]{max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap !important}
+[style*="display: flex; padding: 5px; border-radius: 999px"]>*,[style*="display: flex; padding: 4px; border-radius: 999px"]>*{flex:0 0 auto}
+[style*="width: 380px"],[style*="width: 720px"],[style*="width: 240px"]{max-width:100%;box-sizing:border-box}
+[style*="grid-template-columns: auto 1fr auto"]{grid-template-columns:minmax(0,1fr) !important;gap:14px !important}
+[style*="grid-template-columns: auto 1fr auto"]>*{align-items:flex-start !important;justify-self:stretch}
+.f-root{padding:0 12px 12px !important}
+.f-top h2 br{display:none}
+.f-top>*{min-width:0}
+.f-top>div{align-items:stretch !important}
+div:has(> .b-acc):has(> .b-out, > .b-wout){flex-direction:column !important;align-self:stretch !important;width:100%;gap:8px !important}
+div:has(> .b-acc):has(> .b-out, > .b-wout)>*{width:100% !important;box-sizing:border-box;justify-content:center !important}
+.f-top{padding:40px 22px 32px !important;gap:24px !important}
+.f-cols{padding:32px 22px !important}
+.f-bot{padding:18px 22px !important;flex-direction:column}
+.f-bot>span{flex-wrap:wrap;gap:8px 18px !important}
+.f-cols [style*="flex-wrap: wrap"]{flex-direction:row !important}
+a.b-acc,a.b-ink,a.b-out,a.b-wout,button.b-acc,button.b-ink{white-space:normal;text-align:center}
+[style*="height: 56px"].b-acc,[style*="height: 56px"].b-ink,[style*="height: 56px"].b-out,[style*="height: 56px"].b-wout{height:50px !important;padding:0 20px !important;font-size:14px !important;white-space:nowrap !important;gap:8px !important}
+[style*="height: 64px"].b-acc,[style*="height: 64px"].b-ink{height:52px !important}
+[style*="grid-template-columns: 1fr 1fr"]>[style*="height: 56px"]{white-space:normal !important;padding:0 12px !important;line-height:1.2;min-width:0}
+[role="tab"],[aria-selected]{white-space:nowrap}
+.hc-tel{flex-wrap:wrap;height:auto !important;border-radius:22px !important;gap:6px}
+.hc-tel input{flex:1 1 150px !important;height:48px}
+.hc-tel button{flex:1 1 100% !important;height:50px !important}
+.hm-lab{display:none !important}
+.hm-c{top:auto !important;bottom:26px !important}
+}
+.r-hint{display:none}
+/* r:end */
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Geist', sans-serif; color: #0E1012; background: #ECEDEA; font-size: 15px; line-height: 1.5"><dc-import name="TplAutoHeader-j6oz" active="Gjurmo veturën" saved="{{ saved }}" hint-size="100%,100px"></dc-import>
+<section style="padding: 16px 16px 0"><div style="background: #0E1012; color: #fff; border-radius: 36px; padding: 72px 56px; display: grid; grid-template-columns: 1fr 520px; gap: 64px; align-items: center">
+  <div><span style="font-size: 14px; color: #8E9499">Gjurmo veturën</span><h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 104px; color: #fff; margin-top: 14px">Ku është<br><span style="color: #FF5A1F">vetura juaj?</span></h1><p style="margin: 22px 0 0; font-size: 18px; color: #C5CACE; max-width: 480px">Shkruani numrin e shasisë (VIN) ose kodin e porosisë dhe shihni ku është anija që e sjell veturën tuaj nga Koreja.</p></div>
+  <div style="background: #FFFFFF; color: #0E1012; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 16px"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 32px">Gjeni veturën</strong><div style="display: flex; padding: 5px; border-radius: 999px; background: #ECEDEA; align-self: flex-start"><sc-for list="{{ modes }}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.st }}">{{ t.l }}</button></sc-for></div><label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; color: #6A6F73">{{ fieldLabel }}</span><span style="display: flex; align-items: center; height: 64px; border-radius: 18px; background: #ECEDEA; padding: 0 20px"><input type="text" value="{{ fieldVal }}" style="flex: 1; border: 0; outline: none; background: transparent; font-size: 20px; font-weight: 600; letter-spacing: 0.04em; color: #0E1012"><span class="num" style="font-size: 13px; color: #6A6F73">{{ fieldCount }}</span></span><span style="font-size: 13px; color: #6A6F73">{{ fieldHint }}</span></label><button type="button" onClick="{{ track }}" class="b-acc" style="height: 60px; border-radius: 999px; border: 0; background: #FF5A1F; color: #fff; cursor: pointer; font-size: 16px; font-weight: 600">{{ trackLabel }}</button><div style="display: flex; justify-content: space-between; font-size: 13px; color: #6A6F73"><span>Pozicioni i anijes përditësohet disa herë në ditë.</span><a href="#" class="lk" style="font-weight: 600; color: #0E1012">Na shkruani në WhatsApp</a></div></div>
+</div></section>
+<sc-if value="{{ found }}" hint-placeholder-val="{{ true }}">
+<section style="padding: 12px 16px 0"><div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px">
+  <div style="position: relative; background: #0E1012; border-radius: 36px; min-height: 560px; overflow: hidden; color: #fff"><svg viewBox="0 0 900 560" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0"><defs><pattern id="tdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.200" fill="#24282C"></circle></pattern></defs><rect width="900" height="560" fill="url(#tdots)"></rect><path d="M130 250 C 220 330, 300 420, 420 440 S 640 420, 700 330 S 760 210, 790 180" fill="none" stroke="#3A4046" stroke-width="2" stroke-dasharray="4 8"></path><path d="M790 180 C 770 210, 740 280, 700 330 S 560 450, 420 440" fill="none" stroke="#FF5A1F" stroke-width="3" stroke-linecap="round"></path><circle cx="790" cy="180" r="8" fill="#FF5A1F"></circle><circle cx="130" cy="250" r="16" fill="#fff"></circle><circle cx="130" cy="250" r="6" fill="#0E1012"></circle><circle cx="420" cy="440" r="22" fill="#FF5A1F" opacity=".25"></circle><circle cx="420" cy="440" r="10" fill="#fff"></circle></svg>
+    <span style="position: absolute; left: 28px; top: 28px; height: 40px; padding: 0 16px; border-radius: 999px; background: #1B1F23; display: inline-flex; align-items: center; gap: 10px; font-size: 14px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #1E9E62"></span>Përditësuar para 2 orësh</span>
+    <span style="position: absolute; right: 44px; top: 110px; text-align: right; display: flex; flex-direction: column"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 26px; color: #fff">Incheon</strong><span class="num" style="font-size: 13px; color: #8E9499">Nisur 21.11</span></span>
+    <span style="position: absolute; left: 60px; top: 170px; display: flex; flex-direction: column"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 26px; color: #fff">Durrës</strong><span class="num" style="font-size: 13px; color: #8E9499">Mbërrin ≈ 20.12</span></span>
+    <div style="position: absolute; left: 28px; right: 28px; bottom: 28px; background: #1B1F23; border-radius: 24px; padding: 22px 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px"><sc-for list="{{ ship }}" as="x" hint-placeholder-count="4"><div style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #8E9499">{{ x.k }}</span><strong class="num" style="font-size: 17px; font-weight: 600">{{ x.v }}</strong></div></sc-for></div>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 36px; padding: 32px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center"><span style="display: block; width: 104px; height: 76px; border-radius: 16px; overflow: hidden"><img src="/_blob/809c1680d26a62a8dc37ef04d0ce514c" alt="Kia Sportage" style="width: 100%; height: 100%; object-fit: cover; object-position: center 70%; display: block"></span><span style="display: flex; flex-direction: column"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 26px">Kia Sportage 1.6T Hybrid</strong><span class="num" style="font-size: 14px; color: #6A6F73">HN-48211 · KNAPU81GBP7•••••</span></span></div>
+    <div style="display: flex; flex-direction: column"><sc-for list="{{ steps }}" as="t" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: 32px 1fr auto; gap: 14px; align-items: start; padding-bottom: 18px; position: relative"><span style="{{ t.dot }}">{{ t.ico }}</span><span style="display: flex; flex-direction: column"><strong style="font-size: 16px; font-weight: 600; color: {{ t.c }}">{{ t.l }}</strong><span style="font-size: 14px; color: #6A6F73">{{ t.d }}</span></span><span class="num" style="font-size: 14px; color: #6A6F73">{{ t.date }}</span></div></sc-for></div>
+    <div style="margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><sc-for list="{{ docs }}" as="d" hint-placeholder-count="4"><a href="#" class="tile" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #F5F6F3; font-size: 14px; color: #0E1012"><span style="display: flex; color: #6A6F73"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"></path></svg></span>{{ d }}</a></sc-for></div>
+  </div>
+</div></section>
+</sc-if>
+<section style="padding: 120px 32px 120px"><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 64px; margin-bottom: 32px">Si funksionon gjurmimi</h2><div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px"><sc-for list="{{ how }}" as="h" hint-placeholder-count="3"><div style="background: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 40px"><span class="num" style="align-self: flex-start; height: 32px; padding: 0 12px; border-radius: 999px; background: #ECEDEA; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600">{{ h.n }}</span><div><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 28px">{{ h.t }}</strong><p style="margin: 8px 0 0; color: #6A6F73">{{ h.d }}</p></div></div></sc-for></div></section>
+<dc-import name="TplAutoFooter-jsjy" hint-size="100%,860px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2750}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 0, found: true }; }
+  renderVals() {
+    const s = this.state;
+    const eur = (n) => '€' + Math.round(n).toLocaleString('en-US');
+    const num = (n) => n.toLocaleString('en-US');
+    const A = [["Genesis G80", "2.5T AWD Sport", "/_blob/6a674ba3e4f3b33cc0225d1b8117e919", "center", 48200, "03/2022", "Automatik", "Benzinë", ["Kulm panoramik", "Ulëse të ventiluara", "HUD", "Kamera 360°"], 4, 31900, 9800, "Sedan", "I ri në listë", "Genesis"], ["BMW 520d", "M Sport (G30)", "/_blob/26aa927c2224853f6d5e95e0c117d224", "center", 143600, "07/2018", "Automatik", "Naftë", ["Ulëse lëkure", "Navigacion", "Fenerë LED", "Tempomat adaptiv"], 5, 11800, 4900, "Sedan", "", "BMW"], ["Mercedes-Benz S 450", "4MATIC (W223)", "/_blob/bc01f14d3acf9fa402d917d5efc58404", "center", 28400, "11/2021", "Automatik", "Benzinë", ["Burmester", "Masazh", "Drejtim i boshtit të pasmë", "Soft-close"], 3, 79500, 21400, "Sedan", "", "Mercedes-Benz"], ["Kia EV6", "GT-Line Long Range", "/_blob/0db4e5286598860cc2375a4b19c2719a", "center", 31500, "05/2022", "Automatik", "Elektrike", ["77 kWh", "528 km WLTP", "Pompë nxehtësie", "V2L"], 4, 27400, 5200, "Elektrike", "Elektrike", "Kia"], ["Kia Sportage", "1.6T Hybrid Signature", "/_blob/809c1680d26a62a8dc37ef04d0ce514c", "center 60%", 22100, "02/2023", "Automatik", "Hibrid", ["Ekran i lakuar", "Ulëse të ngrohura", "Bagazh elektrik", "Asistent korsie"], 5, 24600, 6100, "SUV", "", "Kia"], ["Hyundai Ioniq 5", "Prestige AWD", "/_blob/d003bb1b3d1dcdff600f2467b8f9b7dc", "center 60%", 39800, "09/2021", "Automatik", "Elektrike", ["72 kWh", "Karikim 800V", "Kulm xhami", "Bose"], 4, 23900, 4700, "Elektrike", "Elektrike", "Hyundai"], ["Hyundai Tucson", "1.6T Inspiration", "/_blob/809c1680d26a62a8dc37ef04d0ce514c", "center 70%", 61200, "06/2021", "Automatik", "Benzinë", ["Kulm panoramik", "Ulëse të ngrohura", "Kamera 360°", "Fenerë LED"], 5, 17900, 5600, "SUV", "", "Hyundai"], ["BMW 530i", "xDrive Luxury (G30)", "/_blob/e321530bbc187bab81b97ea6be7ff122", "center", 78300, "10/2019", "Automatik", "Benzinë", ["Harman Kardon", "HUD", "Ulëse me memorie", "Soft-close"], 4, 21500, 7100, "Sedan", "", "BMW"], ["Genesis GV70", "2.5T AWD", "/_blob/6a674ba3e4f3b33cc0225d1b8117e919", "30% center", 35600, "08/2022", "Automatik", "Benzinë", ["Ulëse të ventiluara", "Lexicon", "Kulm panoramik", "Asistent parkimi"], 4, 33400, 10200, "SUV", "I ri në listë", "Genesis"]];
+    const RAT = ['', 'Çmim i lartë', 'Çmim i drejtë', 'Çmim i drejtë', 'Çmim i mirë', 'Çmim shumë i mirë'];
+    const mk = (i, o) => { const c = A[i]; const on = (s['h' + i] ?? (o && o.saved)) ? true : false; const tag = (o && o.tag) || c[13]; return Object.assign({ i: i, name: c[0], trim: c[1], img: c[2], pos: c[3], km: num(c[4]), kmN: c[4], year: c[5], trans: c[6], fuel: c[7], feats: c[8].slice(0, 3), rating: RAT[c[9]], bars: [1, 2, 3, 4, 5].map((n) => n <= c[9] ? '#1E9E62' : '#D9DBD6'), price: eur(c[10]), priceN: c[10], customs: eur(c[11]), final: eur(c[10] + c[11]), body: c[12], brand: c[14], tag: tag, hasTag: !!tag, tagSt: (o && o.tagSt) || 'background: #fff; color: #0E1012', hasOld: false, old: '', saved: on, save: () => this.setState({ ['h' + i]: !on }), heartSt: 'position: absolute; right: 22px; top: 22px; width: 42px; height: 42px; border-radius: 999px; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + (on ? '#FF5A1F' : '#fff') + '; color: ' + (on ? '#fff' : '#0E1012') }, o || {}); };
+    const savedN = (base) => String(A.filter((c, i) => s['h' + i] ?? (base || []).includes(i)).length);
+    const pill = (on) => 'height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; border: 0; background: ' + (on ? '#0E1012' : '#ECEDEA') + '; color: ' + (on ? '#fff' : '#0E1012');
+    const wpill = (on) => 'height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; border: 0; background: ' + (on ? '#0E1012' : '#FFFFFF') + '; color: ' + (on ? '#fff' : '#0E1012');
+    const vin = s.mode === 0;
+    const ST = [['Blerë në ankand', 'Encar, Seul', '12.11'], ['Inspektuar në 142 pika', 'Raporti u dërgua me email', '14.11'], ['Ngarkuar në anije', 'Porti Incheon, kuverta 4', '21.11'], ['Në det', 'Deti i Kuq, drejt kanalit të Suezit', 'tani'], ['Dogana në Kosovë', 'Terminali doganor, Prishtinë', '≈ 24.12'], ['Dorëzimi', 'Showroom Prishtinë–Ferizaj', '≈ 28.12']];
+    return {
+      saved: savedN(),
+      modes: ['Numri i shasisë (VIN)', 'Kodi i porosisë'].map((l, i) => ({ l: l, on: i === s.mode, pick: () => this.setState({ mode: i }), st: 'height: 40px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; font-size: 14px; font-weight: 600; background: ' + (i === s.mode ? '#0E1012' : 'transparent') + '; color: ' + (i === s.mode ? '#fff' : '#0E1012') })),
+      fieldLabel: vin ? 'Numri i shasisë (VIN)' : 'Kodi i porosisë', fieldVal: vin ? 'KNAPU81GBP7123456' : 'HN-48211', fieldCount: vin ? '17/17' : '8/8', fieldHint: vin ? 'Shembull: KMHD841CBMU123456' : 'E gjeni në kontratë dhe në SMS-in e konfirmimit',
+      track: () => this.setState({ found: !s.found }), trackLabel: s.found ? 'Fshih rezultatin' : 'Gjurmo veturën', found: s.found,
+      ship: [['Anija', 'MV Morning Carina'], ['Pozicioni', '18.4°N 39.9°E'], ['Shpejtësia', '16.2 nyje'], ['Mbërrin në Durrës', '≈ 20 dhjetor']].map((x) => ({ k: x[0], v: x[1] })),
+      steps: ST.map((x, i) => ({ l: x[0], d: x[1], date: x[2], ico: i < 3 ? '✓' : i === 3 ? '' : '', c: i <= 3 ? '#0E1012' : '#6A6F73', dot: 'width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (i < 3 ? 'background: #0E1012; color: #fff' : i === 3 ? 'background: #FF5A1F; box-shadow: 0 0 0 6px #FFE8DF' : 'background: #ECEDEA; border: 1px dashed #6A6F73') })),
+      docs: ['Kontrata e blerjes', 'Raporti i inspektimit', 'Bill of Lading', 'Fatura (Invoice)'],
+      how: [['01', 'Merrni kodin', 'Pas porosisë ju dërgojmë VIN-in dhe kodin HN me SMS dhe email.'], ['02', 'Ndiqni anijen', 'Pozicionin e marrim nga sistemi AIS i anijes, disa herë në ditë.'], ['03', 'Ju njoftojmë ne', 'Në çdo etapë merrni mesazh: nisja, Suezi, Durrësi, dogana, dorëzimi.']].map((h) => ({ n: h[0], t: h[1], d: h[2] }))
+    };
+  }
+}
+</script>
+
+
+</body>
+</html>

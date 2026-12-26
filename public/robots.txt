@@ -1,0 +1,8 @@
+# Every filter combination and every data request costs one call of a small daily quota:
+# crawlers may read the pages, not walk the filters.
+User-agent: *
+Disallow: /api/
+Disallow: /vetura?
+Disallow: /vetura/?
+Disallow: /te-ruajturat
+Disallow: /demo/

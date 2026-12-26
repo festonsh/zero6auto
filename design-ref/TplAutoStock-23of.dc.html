@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<title>zero6auto · Në stok</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&amp;family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#ECEDEA}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+.lk{transition:color .15s}.lk:hover{color:#FF5A1F !important}
+.b-acc{transition:background .15s}.b-acc:hover{background:#E64A12 !important}
+.b-ink{transition:background .15s}.b-ink:hover{background:#2A2E32 !important}
+.b-out{transition:background .15s,color .15s}.b-out:hover{background:#0E1012 !important;color:#fff !important}
+.b-wout{transition:background .15s,color .15s}.b-wout:hover{background:#fff !important;color:#0E1012 !important}
+.b-soft{transition:background .15s}.b-soft:hover{background:#E2E4DF !important}
+.cc .nm{transition:color .15s}.cc:hover .nm{color:#FF5A1F}
+.tile{transition:background .15s}.tile:hover{background:#F5F6F3 !important}
+.dtile{transition:background .15s}.dtile:hover{background:#1B1F23 !important}
+.num{font-variant-numeric:tabular-nums}
+/* r:common */
+img{max-width:100%}
+.r-slide::-webkit-scrollbar{display:none}
+@media (max-width:1100px){
+.h-nav{display:none !important}
+.h-burger{display:flex !important}
+.h-bar{gap:16px !important}
+.h-drawer{position:absolute !important;left:16px;right:16px;top:calc(100% + 0px);margin-top:8px !important;z-index:60}
+[style*="font-size: 104px"]{font-size:76px !important}
+[style*="font-size: 88px"]{font-size:66px !important}
+[style*="font-size: 80px"]{font-size:62px !important}
+[style*="font-size: 72px"]{font-size:56px !important}
+[style*="font-size: 64px"]{font-size:50px !important}
+[style*="font-size: 56px"]{font-size:46px !important}
+[style*="padding: 96px 32px 0"],[style*="padding: 96px 32px 96px"]{padding-top:72px !important}
+[style*="padding: 96px 16px 0"]{padding-top:72px !important}
+[style*="padding: 120px 32px"]{padding-top:88px !important}
+[style*="grid-template-columns: repeat(6, 1fr)"],[style*="grid-template-columns: repeat(7, 1fr)"],[style*="grid-template-columns: repeat(5, 1fr)"]{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(4, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(3, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: 0.8fr 1.4fr"],[style*="grid-template-columns: 1fr 1.15fr"],[style*="grid-template-columns: 1fr 520px"],[style*="grid-template-columns: 1fr 420px"],[style*="grid-template-columns: 320px 1fr"],[style*="grid-template-columns: 300px 1fr"],[style*="grid-template-columns: 1.1fr 1fr"]{grid-template-columns:minmax(0,1fr) !important;gap:40px !important}
+[style*="grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr 1.5fr"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:32px !important}
+[style*="grid-template-columns: 1fr 1fr"][style*="gap: 64px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 56px"]{grid-template-columns:minmax(0,1fr) !important;gap:40px !important}
+[style*="padding: 56px"]{padding:40px !important}
+[style*="padding: 72px 56px"]{padding:48px 40px !important}
+[style*="grid-template-columns: 1fr auto"][style*="gap: 64px"]{grid-template-columns:minmax(0,1fr) !important;gap:32px !important}
+[style*="display: flex; gap: 8px"]{flex-wrap:wrap}
+.f-top{padding:56px 40px 40px !important}
+.f-cols{padding:40px !important}
+.f-cols>*:first-child{grid-column:1/-1}
+.f-cols>*:last-child{grid-column:1/-1}
+.f-bot{padding:20px 40px !important;flex-wrap:wrap;gap:12px}
+}
+@media (max-width:680px){
+.h-root{padding:12px 12px 0 !important}
+.h-bar{height:60px !important;padding:0 6px 0 16px !important}
+.h-lang,.h-country{display:none !important}
+.h-cta{width:48px !important;padding:0 !important;justify-content:center !important}
+.h-cta-t{display:none !important}
+.h-drawer{left:12px !important;right:12px !important}
+[style*="font-size: 104px"]{font-size:46px !important}
+[style*="font-size: 88px"]{font-size:42px !important}
+[style*="font-size: 80px"]{font-size:40px !important}
+[style*="font-size: 72px"]{font-size:38px !important}
+[style*="font-size: 64px"]{font-size:34px !important}
+[style*="font-size: 56px"]{font-size:32px !important}
+[style*="font-size: 48px"]{font-size:30px !important}
+[style*="font-size: 44px"]{font-size:28px !important}
+[style*="font-size: 40px"]{font-size:28px !important}
+[style*="font-size: 36px"]{font-size:26px !important}
+[style*="font-size: 34px"],[style*="font-size: 32px"]{font-size:24px !important}
+[style*="font-size: 30px"],[style*="font-size: 28px"]{font-size:22px !important}
+[style*="font-size: 26px"]{font-size:20px !important}
+[style*="font-size: 18px"],[style*="font-size: 17px"]{font-size:16px !important}
+[style*="padding: 96px 32px 0"]{padding:56px 16px 0 !important}
+[style*="padding: 96px 32px 96px"],[style*="padding: 96px 32px;"]{padding:56px 16px 56px !important}
+[style*="padding: 96px 16px 0"]{padding:56px 10px 0 !important}
+[style*="padding: 16px 16px 0"]{padding-left:10px !important;padding-right:10px !important}
+[style*="padding: 120px 32px 120px"],[style*="padding: 120px 32px;"]{padding:64px 16px !important}
+[style*="padding: 120px 32px 0"]{padding:64px 16px 0 !important}
+[style*="padding: 28px 32px 0"],[style*="padding: 24px 32px 0"],[style*="padding: 32px 32px 0"],[style*="padding: 40px 32px 0"],[style*="padding: 20px 32px 0"]{padding-left:16px !important;padding-right:16px !important}
+[style*="padding: 12px 32px 120px"]{padding:12px 16px 64px !important}
+[style*="padding: 56px"],[style*="padding: 40px"]{padding:24px !important}
+[style*="padding: 36px"],[style*="padding: 32px"]{padding:22px !important}
+[style*="border-radius: 36px"]{border-radius:28px !important}
+[style*="gap: 64px"]{gap:32px !important}
+[style*="grid-template-columns: repeat(6, 1fr)"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(7, 1fr)"],[style*="grid-template-columns: repeat(5, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(4, 1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+[style*="grid-template-columns: repeat(3, 1fr)"],[style*="grid-template-columns: 1.25fr 1fr"],[style*="grid-template-columns: 1.4fr 1fr"],[style*="grid-template-columns: 1.3fr 1fr"],[style*="grid-template-columns: 1.2fr 1fr"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 64px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 56px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 12px 40px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 0px 40px"],[style*="grid-template-columns: 1fr 1fr"][style*="gap: 12px;"],[style*="grid-template-columns: 1fr auto"][style*="gap: 40px"],[style*="grid-template-columns: 1fr auto"][style*="gap: 64px"],[style*="grid-template-columns: 1.4fr 1fr auto auto"],[style*="grid-template-columns: 220px 1.2fr 1fr auto"],[style*="grid-template-columns: 120px 1fr 160px"]{grid-template-columns:minmax(0,1fr) !important}
+[style*="grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr 1.5fr"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:28px 16px !important}
+[style*="grid-template-rows: 1fr 1fr"]{grid-template-rows:auto !important}
+[style*="justify-content: space-between; align-items: flex-end"]{flex-wrap:wrap;gap:14px}
+.r-slide{display:flex !important;overflow-x:auto !important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-12px !important;margin-right:-12px !important;padding-left:12px !important;padding-right:12px !important;scroll-padding-left:12px}
+.r-slide>*{flex:0 0 84% !important;scroll-snap-align:start}
+.r-slide.r-sm>*{flex-basis:62% !important}
+[style*="margin-bottom: 48px"]{margin-bottom:22px !important}
+[style*="margin-bottom: 32px"]{margin-bottom:20px !important}
+.r-hint{display:flex !important}
+[aria-pressed][style*="height: 3"],[aria-pressed][style*="height: 4"]{white-space:nowrap}
+[style*="display: flex; gap: 6px"],[style*="display: flex; gap: 8px"],[style*="display: flex; flex-wrap: wrap"]{flex-wrap:wrap}
+input{min-width:0}
+[style*="padding: 72px 56px"]{padding:28px 20px !important}
+[style*="width: 56px; height: 56px"]{flex-shrink:0}
+[aria-label="Ul çmimin"],[aria-label="Rrit çmimin"]{width:46px !important;height:46px !important}
+[aria-label="Ul çmimin"]+*{min-width:0 !important;width:auto !important;flex:1 1 0 !important;text-align:center}
+.f-cols a{display:inline-block;padding:6px 0}
+.f-bot a{display:inline-block;padding:8px 0}
+section[style*="padding:"]{padding-left:12px !important;padding-right:12px !important}
+section[style*="padding: 96px"],section[style*="padding: 120px"]{padding-top:40px !important}
+section[style*="px 120px"],section[style*="px 96px"],section[style*="padding: 120px 32px;"],section[style*="padding: 96px 32px;"],section[style*="padding: 120px 16px;"]{padding-bottom:40px !important}
+div[style="height: 120px;"]{height:40px !important}
+[style*="justify-content: space-between"]{flex-wrap:wrap;row-gap:10px}
+[style*="display: flex; padding: 5px; border-radius: 999px"],[style*="display: flex; padding: 4px; border-radius: 999px"],[style*="display: flex; padding: 6px; border-radius: 999px"]{max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap !important}
+[style*="display: flex; padding: 5px; border-radius: 999px"]>*,[style*="display: flex; padding: 4px; border-radius: 999px"]>*{flex:0 0 auto}
+[style*="width: 380px"],[style*="width: 720px"],[style*="width: 240px"]{max-width:100%;box-sizing:border-box}
+[style*="grid-template-columns: auto 1fr auto"]{grid-template-columns:minmax(0,1fr) !important;gap:14px !important}
+[style*="grid-template-columns: auto 1fr auto"]>*{align-items:flex-start !important;justify-self:stretch}
+.f-root{padding:0 12px 12px !important}
+.f-top h2 br{display:none}
+.f-top>*{min-width:0}
+.f-top>div{align-items:stretch !important}
+div:has(> .b-acc):has(> .b-out, > .b-wout){flex-direction:column !important;align-self:stretch !important;width:100%;gap:8px !important}
+div:has(> .b-acc):has(> .b-out, > .b-wout)>*{width:100% !important;box-sizing:border-box;justify-content:center !important}
+.f-top{padding:40px 22px 32px !important;gap:24px !important}
+.f-cols{padding:32px 22px !important}
+.f-bot{padding:18px 22px !important;flex-direction:column}
+.f-bot>span{flex-wrap:wrap;gap:8px 18px !important}
+.f-cols [style*="flex-wrap: wrap"]{flex-direction:row !important}
+a.b-acc,a.b-ink,a.b-out,a.b-wout,button.b-acc,button.b-ink{white-space:normal;text-align:center}
+[style*="height: 56px"].b-acc,[style*="height: 56px"].b-ink,[style*="height: 56px"].b-out,[style*="height: 56px"].b-wout{height:50px !important;padding:0 20px !important;font-size:14px !important;white-space:nowrap !important;gap:8px !important}
+[style*="height: 64px"].b-acc,[style*="height: 64px"].b-ink{height:52px !important}
+[style*="grid-template-columns: 1fr 1fr"]>[style*="height: 56px"]{white-space:normal !important;padding:0 12px !important;line-height:1.2;min-width:0}
+[role="tab"],[aria-selected]{white-space:nowrap}
+.hc-tel{flex-wrap:wrap;height:auto !important;border-radius:22px !important;gap:6px}
+.hc-tel input{flex:1 1 150px !important;height:48px}
+.hc-tel button{flex:1 1 100% !important;height:50px !important}
+.hm-lab{display:none !important}
+.hm-c{top:auto !important;bottom:26px !important}
+}
+.r-hint{display:none}
+/* r:end */
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Geist', sans-serif; color: #0E1012; background: #ECEDEA; font-size: 15px; line-height: 1.5"><dc-import name="TplAutoHeader-j6oz" active="Në stok" saved="{{ saved }}" hint-size="100%,100px"></dc-import>
+<section style="padding: 28px 32px 0"><nav aria-label="Vendndodhja" style="display: flex; gap: 8px; align-items: center; font-size: 14px; color: #6A6F73"><a href="#" class="lk">Ballina</a><span>/</span><span style="color: #0E1012">Në stok</span></nav></section>
+<section style="padding: 24px 32px 0; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end"><h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 88px"><span class="num">{{ total }}</span> <span style="color: #6A6F73">vetura në stok</span></h1><p style="margin: 0 0 12px; max-width: 380px; color: #6A6F73">Të zhdoganuara, të regjistrueshme sot. Ejani, shihni dhe provojeni para se të vendosni.</p></section>
+<section style="padding: 32px 32px 0"><div style="background: #FFFFFF; border-radius: 28px; padding: 20px 24px; display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: center"><div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; color: #6A6F73">Showroomi</span><div style="display: flex; gap: 6px"><sc-for list="{{ rooms }}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="{{ p.st }}">{{ p.l }}<sc-if value="{{ p.hasN }}" hint-placeholder-val="{{ true }}"><span class="num" style="opacity: .6; font-size: 13px">{{ p.n }}</span></sc-if></button></sc-for></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; color: #6A6F73">Marka</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ brands }}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="{{ p.st }}">{{ p.l }}<sc-if value="{{ p.hasN }}" hint-placeholder-val="{{ true }}"><span class="num" style="opacity: .6; font-size: 13px">{{ p.n }}</span></sc-if></button></sc-for></div></div><div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end"><span style="font-size: 13px; color: #6A6F73">Rendit</span><button type="button" onClick="{{ nextSort }}" class="b-soft" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #ECEDEA; cursor: pointer; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; color: #0E1012">{{ sortLabel }} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div></div></section>
+<section style="padding: 12px 32px 0"><div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px"><sc-for list="{{ cars }}" as="c" hint-placeholder-count="6"><article class="cc" style="position: relative; background: #FFFFFF; border-radius: 28px; padding: 10px; display: flex; flex-direction: column">
+    <a href="TplAutoCar.dc.html" style="position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: #ECEDEA"><img src="{{ c.img }}" alt="{{ c.name }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{ c.pos }}"><sc-if value="{{ c.hasTag }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 12px; top: 12px; height: 28px; padding: 0 12px; border-radius: 999px; {{ c.tagSt }}; display: inline-flex; align-items: center; font-size: 12px; font-weight: 600">{{ c.tag }}</span></sc-if></a>
+    <button type="button" onClick="{{ c.save }}" aria-label="Ruaj veturën" aria-pressed="{{ c.saved }}" style="{{ c.heartSt }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+    <div style="padding: 18px 12px 10px; display: flex; flex-direction: column; gap: 14px; flex: 1">
+      <div><a href="TplAutoCar.dc.html" class="nm" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 26px; display: block">{{ c.name }}</a><span style="font-size: 14px; color: #6A6F73">{{ c.trim }}</span></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 14px"><span style="display: flex; align-items: center; gap: 8px"><span style="color: #6A6F73; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L8 4M20 20L16 4M12 6v3M12 12v3M12 18v2"></path></svg></span><span class="num">{{ c.km }} km</span></span><span style="display: flex; align-items: center; gap: 8px"><span style="color: #6A6F73; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"></rect><path d="M4 10h16M8 3v4M16 3v4"></path></svg></span><span class="num">{{ c.year }}</span></span><span style="display: flex; align-items: center; gap: 8px"><span style="color: #6A6F73; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="12" cy="6" r="2"></circle><circle cx="18" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="12" cy="18" r="2"></circle><path d="M6 8v8M12 8v8M18 8v4H6"></path></svg></span>{{ c.trans }}</span><span style="display: flex; align-items: center; gap: 8px"><span style="color: #6A6F73; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 10h2.500a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9l-3-3M8 8h3"></path></svg></span>{{ c.fuel }}</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: auto"><sc-for list="{{ c.feats }}" as="f" hint-placeholder-count="3"><span style="height: 26px; padding: 0 10px; border-radius: 999px; background: #ECEDEA; display: inline-flex; align-items: center; font-size: 12px">{{ f }}</span></sc-for></div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #D9DBD6; padding-top: 14px"><span style="font-size: 13px; color: #6A6F73; max-width: 130px">Çmimi përfundimtar në Kosovë</span><span style="display: flex; flex-direction: column; align-items: flex-end"><sc-if value="{{ c.hasOld }}" hint-placeholder-val="{{ false }}"><s class="num" style="font-size: 14px; color: #6A6F73">{{ c.old }}</s></sc-if><strong class="num" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 34px">{{ c.final }}</strong></span></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><button type="button" onClick="{{ c.test }}" class="b-out" style="{{ c.testSt }}">{{ c.testLabel }}</button><a href="TplAutoCar.dc.html" class="b-ink" style="height: 50px; border-radius: 999px; background: #0E1012; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600">Shiko <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+    </div>
+  </article></sc-for></div><sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="background: #FFFFFF; border-radius: 28px; padding: 64px; text-align: center"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 36px">Asnjë veturë me këta filtra.</strong></div></sc-if></section>
+<section style="padding: 12px 32px 120px"><div style="background: #0E1012; color: #fff; border-radius: 36px; padding: 48px 56px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center"><div><h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 0; font-size: 56px; color: #fff">Nuk e gjetët këtu?<br><span style="color: #FF5A1F">Në Kore janë 135,888 të tjera.</span></h2><p style="margin: 14px 0 0; color: #8E9499; max-width: 520px">Stoku është vetëm ajo që kemi sjellë tashmë. Çdo veturë tjetër e porosisim për ju dhe mbërrin për 35–50 ditë.</p></div><a href="TplAutoSearch.dc.html" class="b-acc" style="height: 60px; padding: 0 28px; border-radius: 999px; background: #FF5A1F; color: #fff; display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600">Kërko në Kore <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></section>
+<dc-import name="TplAutoFooter-jsjy" hint-size="100%,860px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { room: 0, brand: 0, sort: 0 }; }
+  renderVals() {
+    const s = this.state;
+    const eur = (n) => '€' + Math.round(n).toLocaleString('en-US');
+    const num = (n) => n.toLocaleString('en-US');
+    const A = [["Genesis G80", "2.5T AWD Sport", "/_blob/6a674ba3e4f3b33cc0225d1b8117e919", "center", 48200, "03/2022", "Automatik", "Benzinë", ["Kulm panoramik", "Ulëse të ventiluara", "HUD", "Kamera 360°"], 4, 31900, 9800, "Sedan", "I ri në listë", "Genesis"], ["BMW 520d", "M Sport (G30)", "/_blob/26aa927c2224853f6d5e95e0c117d224", "center", 143600, "07/2018", "Automatik", "Naftë", ["Ulëse lëkure", "Navigacion", "Fenerë LED", "Tempomat adaptiv"], 5, 11800, 4900, "Sedan", "", "BMW"], ["Mercedes-Benz S 450", "4MATIC (W223)", "/_blob/bc01f14d3acf9fa402d917d5efc58404", "center", 28400, "11/2021", "Automatik", "Benzinë", ["Burmester", "Masazh", "Drejtim i boshtit të pasmë", "Soft-close"], 3, 79500, 21400, "Sedan", "", "Mercedes-Benz"], ["Kia EV6", "GT-Line Long Range", "/_blob/0db4e5286598860cc2375a4b19c2719a", "center", 31500, "05/2022", "Automatik", "Elektrike", ["77 kWh", "528 km WLTP", "Pompë nxehtësie", "V2L"], 4, 27400, 5200, "Elektrike", "Elektrike", "Kia"], ["Kia Sportage", "1.6T Hybrid Signature", "/_blob/809c1680d26a62a8dc37ef04d0ce514c", "center 60%", 22100, "02/2023", "Automatik", "Hibrid", ["Ekran i lakuar", "Ulëse të ngrohura", "Bagazh elektrik", "Asistent korsie"], 5, 24600, 6100, "SUV", "", "Kia"], ["Hyundai Ioniq 5", "Prestige AWD", "/_blob/d003bb1b3d1dcdff600f2467b8f9b7dc", "center 60%", 39800, "09/2021", "Automatik", "Elektrike", ["72 kWh", "Karikim 800V", "Kulm xhami", "Bose"], 4, 23900, 4700, "Elektrike", "Elektrike", "Hyundai"], ["Hyundai Tucson", "1.6T Inspiration", "/_blob/809c1680d26a62a8dc37ef04d0ce514c", "center 70%", 61200, "06/2021", "Automatik", "Benzinë", ["Kulm panoramik", "Ulëse të ngrohura", "Kamera 360°", "Fenerë LED"], 5, 17900, 5600, "SUV", "", "Hyundai"], ["BMW 530i", "xDrive Luxury (G30)", "/_blob/e321530bbc187bab81b97ea6be7ff122", "center", 78300, "10/2019", "Automatik", "Benzinë", ["Harman Kardon", "HUD", "Ulëse me memorie", "Soft-close"], 4, 21500, 7100, "Sedan", "", "BMW"], ["Genesis GV70", "2.5T AWD", "/_blob/6a674ba3e4f3b33cc0225d1b8117e919", "30% center", 35600, "08/2022", "Automatik", "Benzinë", ["Ulëse të ventiluara", "Lexicon", "Kulm panoramik", "Asistent parkimi"], 4, 33400, 10200, "SUV", "I ri në listë", "Genesis"]];
+    const RAT = ['', 'Çmim i lartë', 'Çmim i drejtë', 'Çmim i drejtë', 'Çmim i mirë', 'Çmim shumë i mirë'];
+    const mk = (i, o) => { const c = A[i]; const on = (s['h' + i] ?? (o && o.saved)) ? true : false; const tag = (o && o.tag) || c[13]; return Object.assign({ i: i, name: c[0], trim: c[1], img: c[2], pos: c[3], km: num(c[4]), kmN: c[4], year: c[5], trans: c[6], fuel: c[7], feats: c[8].slice(0, 3), rating: RAT[c[9]], bars: [1, 2, 3, 4, 5].map((n) => n <= c[9] ? '#1E9E62' : '#D9DBD6'), price: eur(c[10]), priceN: c[10], customs: eur(c[11]), final: eur(c[10] + c[11]), body: c[12], brand: c[14], tag: tag, hasTag: !!tag, tagSt: (o && o.tagSt) || 'background: #fff; color: #0E1012', hasOld: false, old: '', saved: on, save: () => this.setState({ ['h' + i]: !on }), heartSt: 'position: absolute; right: 22px; top: 22px; width: 42px; height: 42px; border-radius: 999px; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + (on ? '#FF5A1F' : '#fff') + '; color: ' + (on ? '#fff' : '#0E1012') }, o || {}); };
+    const savedN = (base) => String(A.filter((c, i) => s['h' + i] ?? (base || []).includes(i)).length);
+    const pill = (on) => 'height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; border: 0; background: ' + (on ? '#0E1012' : '#ECEDEA') + '; color: ' + (on ? '#fff' : '#0E1012');
+    const wpill = (on) => 'height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; border: 0; background: ' + (on ? '#0E1012' : '#FFFFFF') + '; color: ' + (on ? '#fff' : '#0E1012');
+    const ROOMS = [['Të gjitha', 48], ['Prishtinë–Ferizaj', 40], ['Prizren', 5], ['Në ardhje', 3]];
+    const SR = [1, 1, 1, 2, 1, 3, 1, 2, 1];
+    const BRN = ['Të gjitha', 'Genesis', 'BMW', 'Kia', 'Hyundai', 'Mercedes-Benz'];
+    const SORTS = ['Më të rejat në stok', 'Çmimi: më i ulët', 'Kilometrat: më pak'];
+    let cars = A.map((c, i) => { const on = !!s['t' + i]; const r = SR[i]; return mk(i, { tag: r === 3 ? 'Mbërrin 19 dhjetor' : 'Në showroom · ' + ROOMS[r][0], tagSt: r === 3 ? 'background: #0E1012; color: #fff' : 'background: #E3F4EC; color: #1E9E62', room: r, test: () => this.setState({ ['t' + i]: !on }), testLabel: on ? 'Rezervuar ✓' : 'Provë drejtimi', testSt: 'height: 50px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 600; border: 1px solid #0E1012; background: ' + (on ? '#1E9E62' : 'transparent') + '; color: ' + (on ? '#fff' : '#0E1012') + (on ? '; border-color: #1E9E62' : '') }); });
+    cars = cars.filter((c) => (s.room === 0 || c.room === s.room) && (s.brand === 0 || c.brand === BRN[s.brand]));
+    if (s.sort === 1) cars.sort((a, b) => a.priceN - b.priceN); if (s.sort === 2) cars.sort((a, b) => a.kmN - b.kmN);
+    return {
+      saved: savedN(), total: String(s.room === 0 && s.brand === 0 ? 48 : cars.length),
+      rooms: ROOMS.map((r, i) => ({ l: r[0], n: r[1], hasN: true, on: i === s.room, pick: () => this.setState({ room: i }), st: pill(i === s.room) })),
+      brands: BRN.map((b, i) => ({ l: b, n: '', hasN: false, on: i === s.brand, pick: () => this.setState({ brand: i }), st: pill(i === s.brand) })),
+      nextSort: () => this.setState({ sort: (s.sort + 1) % 3 }), sortLabel: SORTS[s.sort],
+      cars: cars.slice(0, 6), empty: cars.length === 0
+    };
+  }
+}
+</script>
+
+
+</body>
+</html>

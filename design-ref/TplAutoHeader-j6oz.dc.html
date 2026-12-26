@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<title>zero6auto · Header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&amp;family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#ECEDEA}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+.lk{transition:color .15s}.lk:hover{color:#FF5A1F !important}
+.b-acc{transition:background .15s}.b-acc:hover{background:#E64A12 !important}
+.b-ink{transition:background .15s}.b-ink:hover{background:#2A2E32 !important}
+.b-out{transition:background .15s,color .15s}.b-out:hover{background:#0E1012 !important;color:#fff !important}
+.b-wout{transition:background .15s,color .15s}.b-wout:hover{background:#fff !important;color:#0E1012 !important}
+.b-soft{transition:background .15s}.b-soft:hover{background:#E2E4DF !important}
+.cc .nm{transition:color .15s}.cc:hover .nm{color:#FF5A1F}
+.tile{transition:background .15s}.tile:hover{background:#F5F6F3 !important}
+.dtile{transition:background .15s}.dtile:hover{background:#1B1F23 !important}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Geist', sans-serif; color: #0E1012; background: #ECEDEA; font-size: 15px; line-height: 1.5">
+<header class="h-root" style="padding: 16px 16px 0; position: relative; z-index: 20">
+  <div class="h-bar" style="height: 68px; background: #FFFFFF; border-radius: 999px; padding: 0 10px 0 26px; display: flex; align-items: center; gap: 36px">
+    <a href="TplAutoHome.dc.html" style="color: #0E1012"><span style="display: inline-flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 10px; background: #FF5A1F; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; color: #fff; letter-spacing: -0.04em">z</span><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.04em">zero6<span style="font-weight: 400; opacity: .6">auto</span></span></span></a>
+    <nav class="h-nav" aria-label="Navigimi kryesor" style="display: flex; align-items: center; gap: 4px">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5"><a href="{{ n.href }}" class="lk" style="{{ n.st }}">{{ n.l }}<sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="num" style="min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #FF5A1F; color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{ n.badge }}</span></sc-if></a></sc-for>
+    </nav>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+      <a href="TplAutoFavourites.dc.html" class="b-soft" aria-label="Të ruajturat" style="position: relative; width: 48px; height: 48px; border-radius: 999px; background: #ECEDEA; display: flex; align-items: center; justify-content: center; color: #0E1012"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg><span class="num" style="position: absolute; right: 4px; top: 4px; min-width: 18px; height: 18px; border-radius: 999px; background: #0E1012; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ saved }}</span></a>
+      <div class="h-lang" style="position: relative"><button type="button" onClick="{{ toggleLang }}" aria-expanded="{{ langOpen }}" class="b-soft" style="height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: #ECEDEA; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: #0E1012"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3.5 3 14.500 0 18M12 3c-3 3.5-3 14.500 0 18"></path></svg>{{ lang }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><sc-if value="{{ langOpen }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 0; top: 56px; width: 180px; background: #FFFFFF; border-radius: 18px; padding: 6px; display: flex; flex-direction: column; border: 1px solid #D9DBD6"><sc-for list="{{ langs }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" class="tile" style="{{ o.st }}">{{ o.l }}</button></sc-for></div></sc-if></div>
+      <button type="button" onClick="{{ toggleCountry }}" class="b-soft h-country" style="height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: #ECEDEA; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: #0E1012"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle></svg>{{ country }}</button>
+      <a href="TplAutoContact.dc.html" class="b-acc h-cta" style="height: 48px; padding: 0 22px; border-radius: 999px; background: #FF5A1F; color: #fff; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"></path></svg><span class="h-cta-t">Na kontaktoni</span></a>
+      <button type="button" onClick="{{ toggleMenu }}" aria-expanded="{{ menuOpen }}" aria-label="{{ menuLabel }}" class="b-soft h-burger" style="display: none; width: 48px; height: 48px; border-radius: 999px; border: 0; background: #ECEDEA; align-items: center; justify-content: center; cursor: pointer; color: #0E1012"><sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if><sc-if value="{{ menuClosed }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if></button>
+    </div>
+  </div>
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}"><div class="h-drawer" style="margin-top: 8px; background: #FFFFFF; border-radius: 28px; padding: 10px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 20px 40px rgba(14,16,18,.12)">
+    <nav aria-label="Navigimi në celular" style="display: flex; flex-direction: column"><sc-for list="{{ nav }}" as="n" hint-placeholder-count="5"><a href="{{ n.href }}" style="{{ n.mst }}"><span>{{ n.l }}</span><sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="num" style="min-width: 24px; height: 24px; padding: 0 8px; border-radius: 999px; background: #FF5A1F; color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{ n.badge }}</span></sc-if></a></sc-for></nav>
+    <div style="display: flex; gap: 6px; padding: 8px 6px 4px; flex-wrap: wrap"><sc-for list="{{ langs }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" style="{{ o.chip }}">{{ o.code }}</button></sc-for><button type="button" onClick="{{ toggleCountry }}" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: #ECEDEA; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: #0E1012; margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle></svg>{{ country }}</button></div>
+    <a href="TplAutoContact.dc.html" class="b-acc" style="margin: 4px 6px 6px; height: 52px; border-radius: 999px; background: #FF5A1F; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"></path></svg>Na kontaktoni</a>
+  </div></sc-if>
+</header>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active": {"editor": "text", "default": "Ballina"}, "saved": {"editor": null, "default": "0"}, "$preview": {"width": 1440, "height": 100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: 0, langOpen: false, country: 0, menuOpen: false }; }
+  renderVals() {
+    const s = this.state;
+    const active = this.props.active ?? 'Ballina';
+    const NAV = [['Ballina', '', 'TplAutoHome'], ['Vetura', '', 'TplAutoSearch'], ['Në stok', '48', 'TplAutoStock'], ['Ofertat', '', 'TplAutoOffers'], ['Gjurmo veturën', '', 'TplAutoTracking']];
+    const LANGS = [['SQ', 'Shqip'], ['EN', 'English'], ['DE', 'Deutsch']];
+    const COUNTRIES = ['Kosovë', 'Shqipëri', 'Maqedoni e V.'];
+    return {
+      saved: this.props.saved ?? '0',
+      nav: NAV.map((n) => ({ l: n[0], href: n[2] + '.dc.html', badge: n[1], hasBadge: !!n[1], st: 'height: 44px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #0E1012; background: ' + (n[0] === active ? '#ECEDEA' : 'transparent'), mst: 'min-height: 52px; padding: 0 16px; border-radius: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 17px; font-weight: 500; color: #0E1012; background: ' + (n[0] === active ? '#ECEDEA' : 'transparent') })),
+      lang: LANGS[s.lang][0], langOpen: s.langOpen, toggleLang: () => this.setState({ langOpen: !s.langOpen }),
+      langs: LANGS.map((l, i) => ({ l: l[1], pick: () => this.setState({ lang: i, langOpen: false }), code: l[0], chip: 'height: 44px; min-width: 52px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 600; color: ' + (i === s.lang ? '#fff' : '#0E1012') + '; border: 0; background: ' + (i === s.lang ? '#0E1012' : '#ECEDEA'), st: 'height: 42px; padding: 0 14px; border: 0; border-radius: 12px; text-align: left; cursor: pointer; font-size: 14px; color: #0E1012; font-weight: ' + (i === s.lang ? '600' : '400') + '; background: ' + (i === s.lang ? '#ECEDEA' : 'transparent') })),
+      menuOpen: s.menuOpen, menuClosed: !s.menuOpen, menuLabel: s.menuOpen ? 'Mbyll menynë' : 'Hap menynë', toggleMenu: () => this.setState({ menuOpen: !s.menuOpen, langOpen: false }),
+      country: COUNTRIES[s.country], toggleCountry: () => this.setState({ country: (s.country + 1) % 3 })
+    };
+  }
+}
+</script>
+
+
+</body>
+</html>
