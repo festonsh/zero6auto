@@ -523,7 +523,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .thumb[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .c-tabs {
-  position: sticky; top: 12px; z-index: 5; background: var(--ink); border-radius: var(--r-pill); padding: 6px;
+  position: sticky; top: calc(var(--header-height) + 12px); z-index: 5; background: var(--ink); border-radius: var(--r-pill); padding: 6px;
   display: flex; gap: 2px; margin-top: 12px; overflow-x: auto; scrollbar-width: none;
 }
 .c-tabs a {
@@ -534,11 +534,11 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .c-tabs a[aria-current] { background: var(--accent-strong); }
 .sample-wrap { position: relative; width: 100%; border: 1.5px dashed var(--line); border-radius: 12px; padding: 44px 20px 20px; }
 .sample-badge {
-  position: absolute; left: 16px; top: 12px; height: 26px; padding: 0 12px; border-radius: 999px;
+  position: absolute; left: 16px; top: 12px; height: 26px; padding: 0 12px; border-radius: var(--r-pill);
   background: var(--accent-soft); color: #B23A0C; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center;
 }
 
-.panel { padding: 32px; scroll-margin-top: 96px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+.panel { padding: 32px; scroll-margin-top: calc(var(--header-height) + 96px); display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
 .panel-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .seg-sm { display: flex; padding: 4px; border-radius: var(--r-pill); background: var(--bg); }
 .seg-sm button { height: 34px; padding: 0 14px; border-radius: var(--r-pill); border: 0; background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; }
@@ -558,7 +558,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .sp-vin dd { display: flex; align-items: center; gap: 10px; white-space: normal; min-width: 0; }
 .sp-vin-v { letter-spacing: .04em; overflow-wrap: anywhere; }
 .sp-copy {
-  flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  flex: none; height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface);
   color: #B23A0C; font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
 }
 .sp-copy:hover { border-color: #B23A0C; }
@@ -567,7 +567,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .eq-sum { margin: 0; font-size: 15px; }
 .eq-sum strong { font-size: 18px; }
 .eq-toggle {
-  height: 40px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  height: 40px; padding: 0 14px 0 8px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface);
   font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
 }
 .eq-toggle:hover { border-color: var(--ink); }
@@ -624,7 +624,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .opts li { min-height: 42px; padding: 6px 16px 6px 10px; border-radius: var(--r-pill); background: var(--bg); display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
 .opt-ok { width: 24px; height: 24px; border-radius: var(--r-pill); background: #fff; display: flex; align-items: center; justify-content: center; color: var(--ok); flex-shrink: 0; }
 
-.c-aside { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.c-aside { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--header-height) + 12px); display: flex; flex-direction: column; gap: 8px; }
 .buy { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
 .buy-h { font-size: clamp(30px, 3vw, 44px); margin-top: 4px; overflow-wrap: anywhere; }
 .buy-trim { font-size: 16px; display: block; overflow-wrap: anywhere; }
@@ -673,7 +673,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 @media (max-width: 680px) {
   .c-wrap { gap: 12px; }
   .c-thumbs { grid-auto-columns: 76px; gap: 6px; }
-  .c-tabs { top: 6px; }
+  .c-tabs { top: calc(var(--header-height) + 6px); }
   .panel { padding: 22px; }
   .specs { grid-template-columns: minmax(0, 1fr); }
   .buy { padding: 22px; }

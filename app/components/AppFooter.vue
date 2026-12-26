@@ -136,16 +136,17 @@ const OFFICES = ['Prishtinë', 'Ferizaj', 'Prizren', 'Pejë']
   .f-bot { padding: 20px 40px; flex-wrap: wrap; }
 }
 @media (max-width: 680px) {
-  .f-top { padding: 40px 22px 32px; gap: 24px; }
+  .f-top { padding: 24px 14px 20px; gap: 14px; }
+  .f-brand, .f-cta { gap: 12px; }
   .f-title br { display: none; }
   .f-cta p { font-size: 16px; }
   .f-cta { align-items: stretch; }
   .f-btns { width: 100%; flex-direction: column; gap: 8px; }
   .f-btns .btn { width: 100%; height: 50px; padding: 0 20px; font-size: 14px; }
-  .f-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 32px 22px; gap: 28px 16px; }
+  .f-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 20px 14px; gap: 18px 12px; }
   .f-col a, .f-plain { padding: 6px 0; }
   .f-col--places { gap: 12px; }
-  .f-bot { padding: 18px 22px; flex-direction: column; }
+  .f-bot { padding: 14px; flex-direction: column; }
   .f-legal { flex-wrap: wrap; gap: 8px 18px; }
 }
 </style>

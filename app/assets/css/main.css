@@ -22,10 +22,11 @@
   --ok-soft: #E3F4EC;
   --display: 'Bricolage Grotesque', system-ui, sans-serif;
   --body: 'Geist', system-ui, sans-serif;
-  --r-pill: 999px;
-  --r-lg: 16px;
-  --r-md: 14px;
-  --r-sm: 10px;
+  --header-height: 84px;
+  --r-pill: 10px;
+  --r-lg: 14px;
+  --r-md: 12px;
+  --r-sm: 8px;
   --pad-x: 32px;
   /* Full-width coloured boxes (hero, bands, footer) sit closer to the edge than content. */
   --pad-edge: 16px;
@@ -137,7 +138,7 @@ img { max-width: 100%; display: block; }
   :root { --sec-y: 72px; }
 }
 @media (max-width: 680px) {
-  :root { --pad-x: 12px; --pad-edge: 12px; --sec-y: 48px; --r-lg: 14px; }
+  :root { --pad-x: 12px; --pad-edge: 12px; --sec-y: 48px; --header-height: 72px; --r-lg: 12px; }
   .section-head { margin-bottom: 20px; }
 }
 

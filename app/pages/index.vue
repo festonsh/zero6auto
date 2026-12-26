@@ -417,7 +417,9 @@ const FAQ = [
   .hz-tools { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 0; }
   .seg button { flex: 1; padding: 0 10px; }
   .grid3 {
-    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    display: flex; overflow-x: auto; overflow-y: hidden;
+    /* Keep vertical gestures available to the page, including in Safari. */
+    overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
     margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x); scroll-padding-left: var(--pad-x);
   }
   .grid3::-webkit-scrollbar { display: none; }

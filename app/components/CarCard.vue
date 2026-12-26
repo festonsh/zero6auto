@@ -155,7 +155,7 @@ onBeforeUnmount(() => seen?.disconnect())
         <div class="cc-price-top">
           <!-- A rating only when there is one: an empty scale says nothing about the car -->
           <PriceRating v-if="car.rating" :rating="car.rating" />
-          <span v-else class="cc-price-k">Çmimi<br>në Kore</span>
+          <span v-else class="cc-price-k">Çmimi në Kore</span>
           <span class="cc-price-v">
             <s v-if="wasEur" class="num cc-was"><span class="sr-only">Ishte </span>{{ formatEur(wasEur) }}</s>
             <strong class="num display cc-amount">{{ formatEur(car.priceEur) }}</strong>
@@ -220,7 +220,7 @@ onBeforeUnmount(() => seen?.disconnect())
 @keyframes cc-fade { from { opacity: 0; } }
 @keyframes cc-pop { 40% { transform: scale(1.25); } }
 .cc-media {
-  position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: var(--bg);
+  position: relative; display: block; aspect-ratio: 16 / 10; border-radius: var(--r-sm); overflow: hidden; background: var(--bg);
 }
 .cc-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
 .cc-tag {
@@ -246,7 +246,7 @@ onBeforeUnmount(() => seen?.disconnect())
 .cc-price { margin-top: auto; border-radius: var(--r-sm); background: var(--surface-2); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .cc-price-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
 .cc-amount { font-size: 34px; }
-.cc-price-k { font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--muted); }
+.cc-price-k { align-self: flex-start; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--muted); }
 .cc-price-v { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; }
 .cc-was { font-size: 14px; color: var(--muted); }
 .cc-marks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
@@ -262,8 +262,8 @@ onBeforeUnmount(() => seen?.disconnect())
 .cc-total { color: var(--ink); font-weight: 600; padding-top: 4px; }
 
 /* List row: image · name · facts · price, as in the design's "Listë" view */
-.cc--list { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: center; border-radius: 12px; }
-.cc--list .cc-media { border-radius: 12px; }
+.cc--list { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: center; border-radius: var(--r-sm); }
+.cc--list .cc-media { border-radius: var(--r-sm); }
 .cc--list .cc-body { padding: 4px 16px 4px 0; display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 24px; align-items: center; }
 .cc--list .cc-facts { margin: 0; }
 .cc--list .cc-price { background: transparent; padding: 0; align-items: flex-end; text-align: right; }
@@ -275,9 +275,11 @@ onBeforeUnmount(() => seen?.disconnect())
   .cc--list .cc-price { align-items: flex-start; text-align: left; }
 }
 @media (max-width: 680px) {
+  .cc-body { padding: 14px 0 0; }
   .cc-name { font-size: 22px; }
+  .cc-price { padding: 12px; }
   .cc-amount { font-size: 28px; }
   .cc--list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .cc--list .cc-body { padding: 0 8px 8px; }
+  .cc--list .cc-body { padding: 0; }
 }
 </style>

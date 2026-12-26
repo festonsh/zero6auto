@@ -140,7 +140,7 @@ watch(() => route.fullPath, () => { open.value = false; menu.value = null })
 </template>
 
 <style scoped>
-.h-root { padding: 16px 16px 0; position: relative; z-index: 20; }
+.h-root { padding: 16px 16px 0; position: sticky; top: 0; z-index: 50; }
 .h-bar {
   height: 68px; background: var(--surface); border-radius: var(--r-md);
   padding: 0 10px 0 26px; display: flex; align-items: center; gap: 36px;
@@ -164,11 +164,11 @@ watch(() => route.fullPath, () => { open.value = false; menu.value = null })
 .h-fav { color: var(--ink); transition: background .15s; }
 .h-fav:hover, .h-pill:hover { background: #E2E4DF; }
 .h-badge {
-  min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--accent-strong); color: #fff;
+  min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--r-pill); background: var(--accent-strong); color: #fff;
   font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; margin-left: 8px;
 }
 .h-pill {
-  height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--bg); display: flex; align-items: center;
+  height: 48px; padding: 0 16px; border-radius: var(--r-pill); border: 0; background: var(--bg); display: flex; align-items: center;
   gap: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: background .15s;
 }
 .h-pill svg:last-child { transition: transform .2s ease; }
@@ -186,14 +186,15 @@ button.h-lang-o:hover { background: var(--bg); }
 .h-lang-o.on { background: var(--bg); font-weight: 600; }
 .h-lang-o small { font-size: 12px; }
 .h-mtools { display: flex; gap: 6px; padding: 8px 6px 4px; flex-wrap: wrap; }
-.h-chip { height: 44px; min-width: 52px; padding: 0 14px; border-radius: 999px; background: var(--bg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.h-chip { height: 44px; min-width: 52px; padding: 0 14px; border-radius: var(--r-pill); background: var(--bg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
 .h-chip.on { background: var(--ink); color: #fff; }
-.h-mcountry { height: 44px; margin-left: auto; padding-right: 10px; }
+.h-mcountry { height: 44px; padding-right: 10px; }
 .h-mcountry select { border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
 .h-cta { height: 48px; }
 .h-burger { display: none; }
 .h-drawer {
   position: absolute; left: 16px; right: 16px; top: calc(100% + 8px); z-index: 60;
+  max-height: calc(100dvh - var(--header-height) - 20px); overflow-y: auto;
   background: var(--surface); border-radius: var(--r-md); padding: 10px;
   display: flex; flex-direction: column; gap: 8px; box-shadow: 0 20px 40px rgba(14,16,18,.12);
 }
@@ -210,7 +211,7 @@ button.h-lang-o:hover { background: var(--bg); }
 }
 @media (max-width: 680px) {
   .h-root { padding: 12px 12px 0; }
-  .h-bar { height: 60px; padding: 0 6px 0 16px; }
+  .h-bar { height: 60px; padding: 0 6px 0 12px; }
   .h-cta { width: 48px; padding: 0; }
   .h-cta-t { display: none; }
   .h-drawer { left: 12px; right: 12px; }
