@@ -17,7 +17,7 @@ const mono = computed(() => props.name.split(/[ -]/).map((w) => w[0]).join('').s
 
 <template>
   <img v-if="colour" class="bl-img" :src="`/brands/${id}.webp`" alt="" :width="dims[0]" :height="dims[1]" loading="lazy" decoding="async">
-  <svg v-else-if="id" :width="size" :height="size" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use :href="`/brand-logos.svg?v=3#${id}`" /></svg>
+  <svg v-else-if="id" :width="size" :height="size" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use :href="`/brand-logos.svg?v=4#${id}`" /></svg>
   <span v-else class="bl-mono" :style="{ width: `${size}px`, height: `${size}px` }" aria-hidden="true">{{ mono }}</span>
 </template>
 

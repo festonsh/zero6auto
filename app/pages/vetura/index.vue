@@ -358,7 +358,67 @@ const errorText = computed(() =>
         </div>
         <p v-if="data?.partial && !error" class="s-part muted" role="status">{{ $tr('Lista e plotë nuk është e disponueshme për momentin. Po shfaqen') }} {{ formatNum(total) }} {{ $tr('vetura nga kërkimet e fundit.') }}</p>
         <p v-if="error" class="s-msg card" role="alert">{{ $tr(errorText) }}</p>
-        <div v-else-if="data && !data.cars.length" class="s-msg card">
+        <div v-else-if="status === 'success' && data && !data.cars.length" class="s-msg card no-matches">
+          <div class="car-search" aria-hidden="true">
+            <svg class="hills" viewBox="0 0 720 130" preserveAspectRatio="none">
+              <circle cx="537" cy="44" r="32" fill="var(--accent-soft)" />
+              <path fill="var(--surface-2)" d="M0 109 107 54Q128 42 147 51L207 78 335 21Q358 11 383 26L470 75 516 55Q536 47 557 58L720 113V130H0Z" />
+              <path fill="var(--bg)" d="M0 122Q100 79 182 100T390 95Q475 63 558 91T720 96V130H0Z" />
+              <path stroke="var(--line)" stroke-width="3" stroke-linecap="round" d="M54 34h46m-18-9h34m314 7h39m149 18h49m-32-9h14" />
+            </svg>
+            <svg class="road-sign" viewBox="0 0 44 88">
+              <path stroke="var(--muted)" stroke-width="4" d="M22 22v66" />
+              <path fill="var(--golf-red)" stroke="var(--surface)" stroke-width="2" d="M13 1h18l12 12v18L31 43H13L1 31V13Z" />
+              <text x="22" y="27" fill="var(--surface)" text-anchor="middle" font-size="13" font-weight="800">STOP</text>
+            </svg>
+            <span class="stop-message">0 {{ $tr('vetura') }}</span>
+            <svg class="golf" viewBox="0 0 200 84" fill="var(--ink)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round">
+              <ellipse cx="101" cy="79" rx="94" ry="4" opacity=".15" stroke="none" />
+              <g class="chassis">
+                <path fill="var(--golf-red)" d="M9 63V36L20 9Q56 4 105 7L140 34 187 39 192 43V63L177 68H20Z" />
+                <path d="M16 7 39 6 35 9 17 11Z" />
+                <path fill="var(--golf-shadow)" stroke="none" d="M10 51h181v12H10Z" />
+                <path stroke="var(--surface)" opacity=".45" stroke-width="1.4" d="M23 37h112l50 5" />
+                <path fill="var(--ink-3)" d="M22 34 31 12H67V34ZM74 12H105L132 34H74Z" />
+                <path stroke="var(--on-dark)" stroke-width="1.5" d="M43 15 30 30m20-15L37 30" />
+                <clipPath id="golf-window">
+                  <path d="M75 13H105L115 22V33H75Z" />
+                </clipPath>
+                <g clip-path="url(#golf-window)">
+                  <g class="window-glass">
+                    <rect x="74" y="12" width="42" height="22" fill="var(--muted-dark)" stroke="none" />
+                    <path stroke="var(--surface)" stroke-width="1.6" d="M74 13H116M96 15 82 30m22-15L90 30" />
+                  </g>
+                </g>
+                <path fill="none" stroke-width="1.4" d="M70 9v54h61l4-26M116 21v13" />
+                <path d="M10 48h180v3H10ZM76 39h10v2H76ZM123 30h10v7h-10ZM5 55h19v11H5ZM175 55h22v11h-22ZM60 63h77v4H60Z" />
+                <path fill="var(--surface)" d="M183 42h8v10h-8Z" />
+                <path fill="var(--golf-shadow)" d="M9 39h10v13H9Z" />
+                <path stroke="var(--golf-red)" stroke-width="1.4" d="M6 58h17m154 0h19" />
+                <path stroke="var(--accent)" stroke-width="2" d="M11 42h6m168 18h7" />
+                <path fill="none" stroke-width="1" d="M28 40h9v5h-9Z" />
+                <path d="M23 67a20 20 0 0 1 40 0h-4a16 16 0 0 0-32 0Zm112 0a20 20 0 0 1 40 0h-4a16 16 0 0 0-32 0Z" />
+              </g>
+              <g class="driver" stroke-width="1.8" stroke-linecap="round" fill="var(--driver-skin)">
+                <path fill="var(--surface)" d="M77 35q2-11 17-11t17 11Z" />
+                <path d="M89 22v6q5 6 10 0v-6Z" />
+                <path d="M81 12q0-13 14-13t14 13v4q5-1 3 4l-4 2q-3 7-13 7t-13-7q-6-1-5-6l4-1Z" />
+                <path fill="var(--ink)" d="M81 17Q73 3 86 0q7-9 22 0l4-1q0 7-6 9l2 8-4-8q-8 4-19 1Z" />
+                <path fill="none" d="M87 13l4-1m9 0 4 1" />
+                <path stroke-width="3" d="M90 17v.5m11-.5v.5" />
+                <ellipse class="talk" cx="96" cy="23" rx="3.5" ry="2.5" fill="var(--ink)" stroke="none" />
+                <path d="M79 34q0-5 5-4t5 5v3q-5 3-10 0Zm24 0q0-5 5-4t5 5v3q-5 3-10 0Z" />
+              </g>
+              <g v-for="x in [43,155]" :key="x" :transform="`translate(${x} 65)`">
+                <circle r="15" />
+                <g class="rim">
+                  <circle r="10" fill="var(--surface)" />
+                  <path v-for="n in 8" :key="n" :transform="`rotate(${n * 45})`" stroke-width="1.2" fill="none" d="M-2-8 0-3 2-8" />
+                  <circle r="3" fill="var(--surface)" />
+                </g>
+              </g>
+            </svg>
+          </div>
           <strong class="display h-md">{{ $tr(data.group ? 'Asnjë përputhje në këtë grup.' : 'Asnjë veturë me këta filtra.') }}</strong>
           <p class="muted">{{ $tr('Provoni një çmim më të lartë ose hiqni një filtër.') }}</p>
           <NuxtLink to="/vetura" class="btn btn-out">{{ $tr('Pastro filtrat') }}</NuxtLink>
@@ -466,6 +526,66 @@ const errorText = computed(() =>
 @keyframes s-wait { to { opacity: .8; } }
 .s-msg { margin-top: 12px; padding: 40px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .s-msg p { margin: 0; }
+.no-matches { align-items: center; text-align: center; }
+.no-matches .btn { margin-top: 6px; }
+.car-search {
+  --golf-red: hsl(356 83% 46%);
+  --trip: 10s linear infinite;
+  position: relative; width: min(100%, 790px); height: clamp(154px, 16vw, 175px);
+  overflow: hidden; container-type: inline-size;
+  mask-image: linear-gradient(to right, transparent, black 7% 93%, transparent);
+}
+.car-search::before, .car-search::after { content: ''; position: absolute; inset-inline: 0; }
+.car-search::before { bottom: 0; height: 18px; background: var(--line); border-top: 2px solid var(--muted); }
+.car-search::after { bottom: 6px; height: 3px; background: repeating-linear-gradient(90deg, var(--surface) 0 24px, transparent 24px 46px); }
+.hills { position: absolute; inset: 0 0 20px; width: 100%; height: calc(100% - 20px); }
+.road-sign { position: absolute; bottom: 20px; left: 75%; height: 66%; }
+.golf { overflow: visible; --driver-skin: hsl(28 90% 76%); --golf-shadow: hsl(355 85% 32%); position: absolute; width: clamp(110px, 25cqw, 190px); bottom: 13px; left: 0; transform: translateX(calc(73cqw - 100%)); }
+.stop-message {
+  position: absolute; bottom: clamp(73px, 22cqw, 105px); right: 27%; min-width: clamp(110px, 25cqw, 190px);
+  padding: 7px 12px; border-radius: var(--r-pill); background: var(--ink); color: var(--surface);
+  font-size: clamp(14px, 3cqw, 17px); font-weight: 700; white-space: nowrap;
+}
+.stop-message::after {
+  content: ''; position: absolute; left: 48%; bottom: -5px; width: 10px; height: 10px;
+  background: inherit; transform: translateX(-50%) rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .golf { animation: golf-drive var(--trip); }
+  .window-glass { animation: roll-window var(--trip); }
+  .driver { transform-origin: 95px 34px; animation: lean-out var(--trip); }
+  .talk { transform-origin: 96px 23px; animation: speak var(--trip); }
+  .stop-message { animation: stop-notice var(--trip); }
+  .rim { transform-box: fill-box; transform-origin: center; animation: wheel-turn var(--trip); }
+}
+@keyframes golf-drive {
+  from { transform: translateX(-100%); animation-timing-function: ease-out; }
+  39%, 81% { transform: translateX(calc(73cqw - 100%)); animation-timing-function: ease-in; }
+  to { transform: translateX(100cqw); }
+}
+@keyframes wheel-turn {
+  from { transform: rotate(0); animation-timing-function: ease-out; }
+  39%, 81% { transform: rotate(3turn); animation-timing-function: ease-in; }
+  to { transform: rotate(5turn); }
+}
+@keyframes roll-window {
+  0%, 40%, 80%, 100% { transform: translateY(0); animation-timing-function: ease-in-out; }
+  47%, 74% { transform: translateY(23px); animation-timing-function: ease-in-out; }
+}
+@keyframes stop-notice {
+  0%, 51%, 69%, 100% { opacity: 0; transform: translateY(8px) scale(.85); }
+  54% { opacity: 1; transform: translateY(-2px) scale(1.05); }
+  56%, 66% { opacity: 1; transform: none; }
+}
+@keyframes lean-out {
+  0%, 48%, 73%, 100% { opacity: 0; transform: scale(.28) translateY(-20px); }
+  52%, 68% { opacity: 1; transform: rotate(5deg); }
+  60% { opacity: 1; transform: rotate(-5deg); }
+}
+@keyframes speak {
+  0%, 52%, 56%, 60%, 64%, 68%, 100% { transform: scaleY(.33); }
+  54%, 58%, 62%, 66% { transform: scaleY(1); }
+}
 .s-pages { margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 16px; font-size: 14px; }
 .pg {
   min-width: 46px; height: 46px; padding: 0 12px; border-radius: var(--r-pill); border: 0; background: var(--surface);

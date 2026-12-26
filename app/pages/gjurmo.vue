@@ -222,15 +222,19 @@ const HOW = [
             <li v-for="([l, d, date], i) in SAMPLE.steps" :key="l" class="step" :aria-current="i === SAMPLE.now ? 'step' : undefined">
               <span class="sdot" :class="i < SAMPLE.now ? 'is-done' : i === SAMPLE.now ? 'is-now' : 'is-next'" aria-hidden="true">
                 <AppIcon v-if="i < SAMPLE.now" name="check" :size="16" />
+                <svg v-else-if="i === SAMPLE.now" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M12 3v3M6 11V6h12v5M6 17l-3-5 9-3 9 3-3 5M12 9v7M3 20q2 1 4.5-1 4.5 3 9 0 2.5 2 4.5 1" />
+                </svg>
               </span>
               <span class="stxt">
-                <strong :class="{ 'is-future': i > SAMPLE.now }">{{ $tr(l) }}<span class="visually-hidden"> ({{ STATE_LABEL(i) }})</span></strong>
+                <strong :class="{ 'is-future': i > SAMPLE.now }">{{ $tr(l) }}<span class="visually-hidden"> ({{ $tr(STATE_LABEL(i)) }})</span></strong>
                 <span class="muted sm">{{ $tr(d) }}</span>
               </span>
-              <span class="num muted sm sdate">{{ date }}</span>
+              <span class="num muted sm sdate">{{ $tr(date) }}</span>
             </li>
           </ol>
 
+          <h3 class="docs-title">{{ $tr('Dokumentet') }}</h3>
           <ul class="docs" :aria-label="$tr('Dokumentet e porosisë (shembull)')">
             <li v-for="d in SAMPLE.docs" :key="d" class="doc">
               <AppIcon name="doc" :size="18" class="doc-ico" />{{ $tr(d) }}
@@ -356,23 +360,31 @@ dl.ship dt { font-size: 13px; color: var(--muted-dark); }
 dl.ship dd { margin: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 
 .sum { background: var(--surface); border-radius: var(--r-lg); padding: 32px; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-.sum-head { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; }
-.thumb {
-  width: 104px; height: 76px; border-radius: 12px; background: var(--surface-2); color: var(--muted);
-  display: flex; align-items: center; justify-content: center;
+.sum-head { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 16px; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.thumb { height: 68px; border-radius: var(--r-md); background: var(--ink); color: var(--surface); display: grid; place-items: center; }
+.thumb svg { width: 72%; }
+.sum-id { display: flex; flex-direction: column; align-items: start; gap: 4px; overflow-wrap: anywhere; }
+.sum-name { font-size: 24px; line-height: 1.1; }
+.steps { list-style: none; margin: -10px 0; padding: 0; }
+.step { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; }
+.step:where(:not(:last-child))::before {
+  content: ''; position: absolute; left: 15px; top: 50%; height: 100%;
+  border-left: 2px solid var(--ink);
 }
-.sum-id { display: flex; flex-direction: column; min-width: 0; }
-.sum-name { font-size: 26px; }
-.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.step { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding-bottom: 18px; }
-.sdot { width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
-.sdot.is-done { background: var(--ink); color: #fff; }
-.sdot.is-now { background: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
-.sdot.is-next { background: var(--bg); border: 1px dashed var(--muted); }
+.step[aria-current]::before, .step[aria-current] ~ .step::before { border-color: var(--line); border-style: none none none dashed; }
+.step[aria-current] { background: var(--accent-soft); border-radius: var(--r-sm); margin-inline: -10px; padding-inline: 10px; }
+.step[aria-current]::before { left: 25px; }
+.sdot { position: relative; width: 28px; height: 28px; border-radius: 50%; justify-self: center; display: grid; place-items: center; color: var(--surface); }
+.sdot.is-done { background: var(--ink); }
+.sdot.is-now { background: var(--accent-strong); width: 32px; height: 32px; }
+.sdot.is-next { background: var(--surface); border: 2px solid var(--line); width: 14px; height: 14px; }
 .stxt { display: flex; flex-direction: column; min-width: 0; }
 .stxt strong { font-size: 16px; font-weight: 600; }
 .stxt strong.is-future { color: var(--muted); }
-.docs { list-style: none; margin: auto 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.sdate { white-space: nowrap; font-weight: 500; }
+.step[aria-current] .sdate { background: var(--surface); color: var(--accent-text); padding: 3px 9px; border-radius: var(--r-sm); font-weight: 700; }
+.docs-title { margin: auto 0 -10px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 16px; }
+.docs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .doc { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
 .doc-ico { color: var(--muted); }
 
@@ -415,9 +427,10 @@ dl.ship dd { margin: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhe
   dl.ship { padding: 18px; gap: 14px; border-radius: 12px; }
   dl.ship dd { font-size: 16px; }
   .sum { padding: 22px; border-radius: 14px; }
-  .sum-head { grid-template-columns: 80px minmax(0, 1fr); }
-  .thumb { width: 80px; height: 60px; }
-  .sum-name { font-size: 22px; }
+  .sum-head { grid-template-columns: 50px minmax(0, 1fr); gap: 12px; }
+  .thumb { height: 50px; }
+  .step { gap: 8px; }
+  .sum-name { font-size: 20px; }
   .docs { grid-template-columns: minmax(0, 1fr); }
   .sec-how { padding: 40px var(--pad-x) 0; }
   .how-h { font-size: 34px; margin-bottom: 20px; }

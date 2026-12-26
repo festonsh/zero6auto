@@ -1,3 +1,4 @@
+import { catalogueModels } from './modelCatalogue'
 import type { CarSummary } from '#shared/utils/car'
 import type { MarketSample } from '#shared/utils/priceRating'
 
@@ -94,10 +95,10 @@ async function learnModels(cars: CarSummary[]): Promise<void> {
   if (changed) saveModelsSoon()
 }
 
-/** Model names seen for a filter make, A–Z. Empty when none were seen yet. */
+/** Include the starter catalogue even on a cold server. */
 export async function modelsOf(make: string): Promise<string[]> {
   await loadModels()
-  return [...(models.get(make)?.values() ?? [])].map((m) => m.name).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+  return catalogueModels(make, [...(models.get(make)?.values() ?? [])].map(m => m.name))
 }
 
 /** Remember these cars' prices. Safe to call with the same cars again. */

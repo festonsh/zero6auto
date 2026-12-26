@@ -31,6 +31,11 @@ export const BRAND_LOGOS: Record<string, string> = {
   "Honda": "honda",
   "Nissan": "nissan",
   "Peugeot": "peugeot",
+  // Simplified monochrome drawings for small sizes.
+  "BYD": "byd",
+  "Lincoln": "lincoln",
+  "Subaru": "subaru",
+  "Chrysler": "chrysler",
 }
 
 /** Pixel size of each colour file, so the browser reserves the logo's real shape. */
