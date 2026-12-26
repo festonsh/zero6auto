@@ -35,7 +35,13 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+/* touch-action: a double tap does not zoom the page (scrolling and two-finger zoom still work). */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; touch-action: manipulation; }
+/* Touch screens: iOS Safari zooms the page into any field whose text is smaller than 16 px when it gets focus, and
+   stays zoomed. 16 px text in every field stops that; !important because the fields set their size in scoped styles. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { font-size: 16px !important; }
+}
 
 /* A section reached through an anchor gets a short highlight, so the eye finds where it landed. */
 @keyframes arrive {

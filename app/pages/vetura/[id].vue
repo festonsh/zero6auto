@@ -701,5 +701,9 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
   .buy-2 .btn:active { border-color: currentColor; }
   .sim { grid-template-columns: minmax(0, 1fr); }
   .g-nav { width: 40px; height: 40px; margin-top: -20px; }
+  /* Phones: a smaller save button, so it covers less of the photo (36 px is still a comfortable tap target). */
+  .g-fav { right: 12px; top: 12px; width: 36px; height: 36px; }
+  .g-fav svg { width: 16px; height: 16px; }
+  .g-count { left: 12px; top: 13px; }
 }
 </style>

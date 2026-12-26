@@ -258,7 +258,7 @@ const FAQ = [
         </div>
       </div>
       <div :key="tab" ref="featuredRail" class="grid3" role="region" :aria-label="$tr('Veturat e zgjedhura')" :aria-busy="featuredStatus === 'pending'">
-        <CarCard v-for="(c, i) in featured ?? []" :key="c.id" :car="c" :eager="i < 3" />
+        <CarCard v-for="(c, i) in featured ?? []" :key="c.id" :car="c" :eager="i < 3" still />
       </div>
       <p v-if="featuredStatus === 'error'" class="muted">{{ $tr('Veturat nuk u ngarkuan tani. Provoni përsëri pak më vonë.') }}</p>
       <div class="featured-actions">
@@ -421,7 +421,10 @@ const FAQ = [
 .seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 /* The slim brand line sits right above: a smaller gap than between full sections */
 .hz-after-brands { padding-top: calc(var(--sec-y) * .6); }
-.featured-arrows { display: none; }
+/* Below the cars: the link to all cars on the left, the slider's two arrows on the right. */
+.featured-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; }
+.featured-actions .center { margin: 0; min-width: 0; }
+.featured-arrows { display: flex; flex: none; gap: 8px; }
 .featured-arrows button {
   display: grid; place-items: center; width: 46px; height: 46px;
   border: 1px solid var(--ink); border-radius: var(--r-md); color: var(--ink); background: transparent; cursor: pointer;
@@ -430,7 +433,17 @@ const FAQ = [
 .featured-arrows button:hover { color: var(--surface); background: var(--ink); }
 .featured-arrows button:active { transform: scale(.94); }
 .featured-arrows button:first-child svg { transform: rotate(180deg); }
-.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* Featured cars: one row that slides sideways at every width (three cards on screen, two on tablets, one and a
+   part of the next on phones). The cards have no entrance animation here (CarCard "still"): only the row moves. */
+.grid3 {
+  --per: 3; display: flex; gap: 12px; min-width: 0;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.grid3::-webkit-scrollbar { display: none; }
+.grid3 > * { flex: 0 0 calc((100% - 12px * (var(--per) - 1)) / var(--per)); min-width: 0; scroll-snap-align: start; }
+/* The row clips what lies outside it, so the hover frame is drawn inside the card. */
+.grid3 > .cc:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .grid3[aria-busy='true'] { opacity: .6; }
 
 /* Calculator */
@@ -506,31 +519,19 @@ const FAQ = [
 /* Contact */
 
 @media (max-width: 1100px) {
-  .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid3 { --per: 2; }
   .calc { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 40px; }
   .faq { grid-template-columns: minmax(0, 1fr); gap: 40px; }
 }
 @media (max-width: 680px) {
   .hz-tools { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 0; }
   .seg button { flex: 1; padding: 0 10px; }
-  .featured-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 20px; }
-  .featured-actions .center { margin: 0; min-width: 0; }
+  .featured-actions { gap: 8px; margin-top: 20px; }
   .featured-actions .btn { min-height: 46px; height: auto; padding: 8px 12px; gap: 6px; white-space: normal; text-align: center; font-size: 14px; }
-  .featured-arrows { display: flex; flex: none; gap: 8px; }
-  .grid3 {
-    display: flex; gap: 10px; min-width: 0;
-    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory; scrollbar-width: none;
-  }
-  .grid3::-webkit-scrollbar { display: none; }
-  .grid3 > * { flex: 0 0 calc(80% - 10px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .grid3 { gap: 10px; }
+  .grid3 > * { flex-basis: calc(80% - 10px); scroll-snap-stop: always; }
   .grid3 > :last-child { scroll-snap-align: end; }
   .grid3 > :only-child { flex-basis: 100%; }
-
-  /* Keep cards visible as they enter horizontally, including after resizing. */
-  .grid3 > .is-wait { opacity: 1; transform: none; }
-  .grid3 > .is-in { transition-delay: 0ms; }
-  .grid3 > .cc:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
   .lead { font-size: 16px; }
   .calc { padding: 16px; gap: 20px; }
   .calc-in { gap: 14px; }

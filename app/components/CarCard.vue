@@ -6,7 +6,8 @@ import type { CarSummary } from '#shared/utils/car'
  * shared/utils/car.ts: while showBreakdown is off, only the Korean price is shown.
  */
 /** eager: in the first screen, load at once. priority: the page's main image (LCP), fetched first. */
-const props = withDefaults(defineProps<{ car: CarSummary; eager?: boolean; priority?: boolean; layout?: 'grid' | 'list' }>(), { layout: 'grid' })
+// still: no entrance animation (cards inside a slider: they must not rise from below while the row is moved sideways).
+const props = withDefaults(defineProps<{ car: CarSummary; eager?: boolean; priority?: boolean; layout?: 'grid' | 'list'; still?: boolean }>(), { layout: 'grid' })
 const fav = useFavourites()
 const saved = computed(() => fav.has(props.car.id))
 const name = computed(() => `${props.car.make} ${props.car.model}`.trim())
@@ -94,7 +95,7 @@ const delay = ref(0)
 let seen: IntersectionObserver | null = null
 onMounted(() => {
   const el = root.value
-  if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (props.still || !el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const box = el.getBoundingClientRect()
   if (useNuxtApp().isHydrating && box.top < window.innerHeight) return
   // Cards of one row come in one after the other, left to right.
