@@ -94,9 +94,9 @@ onBeforeUnmount(() => { io?.disconnect(); ro?.disconnect() })
 @media (min-width: 1101px) and (min-height: 760px) {
   /* No own padding: the centred content already leaves room above and below on the pinned screen */
   .st { padding-block: 0; }
-  /* The centred content leaves (100vh - its height) / 2 empty under it: pull the next section up to 40px.
+  /* The centred content leaves (100vh - its height) / 2 empty under it: let the calculator set the gap.
      --st-h is the measured height; 680px until the script has run. */
-  .st-pin { height: 220vh; margin-bottom: min(0px, calc(40px - (100vh - var(--st-h, 680px)) / 2)); }
+  .st-pin { height: 220vh; margin-bottom: calc((var(--st-h, 680px) - 100vh) / 2); }
   .st-stick { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
   .st-stick > .st-grid { width: 100%; }
   .st-mark { display: block; position: absolute; left: 0; width: 1px; pointer-events: none; }

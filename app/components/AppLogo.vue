@@ -4,11 +4,12 @@
  * The same mark is public/favicon.svg; change both together.
  * Decorative: the link around it carries the name.
  */
+defineProps<{ textOnly?: boolean }>()
 </script>
 
 <template>
   <span class="logo">
-    <svg class="mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+    <svg v-if="!textOnly" class="mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
       <rect width="32" height="32" rx="9" fill="var(--accent)" />
       <circle cx="16" cy="19.5" r="6" fill="none" stroke="#fff" stroke-width="3.6"/><circle cx="16" cy="19.5" r="1.7" fill="#fff"/><path d="M10 19.5C10 12.5 13.5 8 20.5 7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
     </svg>

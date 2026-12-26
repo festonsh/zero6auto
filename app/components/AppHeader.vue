@@ -65,7 +65,7 @@ watch(() => route.fullPath, () => { open.value = false; menu.value = null })
 <template>
   <header class="h-root">
     <div class="h-bar">
-      <NuxtLink to="/" aria-label="zero6auto, ballina"><AppLogo /></NuxtLink>
+      <NuxtLink to="/" aria-label="zero6auto, ballina"><AppLogo text-only /></NuxtLink>
       <nav class="h-nav" aria-label="Navigimi kryesor">
         <NuxtLink v-for="n in NAV" :key="n.to" :to="n.to" class="h-link" :aria-current="isActive(n.to) ? 'page' : undefined">
           {{ n.label }}<span v-if="n.badge" class="num h-badge">{{ n.badge }}</span>
@@ -140,7 +140,7 @@ watch(() => route.fullPath, () => { open.value = false; menu.value = null })
 </template>
 
 <style scoped>
-.h-root { padding: 16px 16px 0; position: sticky; top: 0; z-index: 50; }
+.h-root { padding: 16px 16px 0; position: relative; z-index: 20; }
 .h-bar {
   height: 68px; background: var(--surface); border-radius: var(--r-md);
   padding: 0 10px 0 26px; display: flex; align-items: center; gap: 36px;
@@ -221,8 +221,6 @@ button.h-lang-o:hover { background: var(--bg); }
   .h-bar { padding: 0 4px 0 12px; gap: 8px; }
   .h-tools { gap: 6px; }
   .h-fav, .h-cta, .h-burger { width: 44px; height: 44px; }
-  .h-bar :deep(.mark) { width: 30px; height: 30px; }
   .h-bar :deep(.word) { font-size: 19px; }
-  .h-bar :deep(.logo) { gap: 8px; }
 }
 </style>

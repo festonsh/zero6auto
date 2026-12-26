@@ -210,8 +210,8 @@ const FAQ = [
     <section id="llogaritesi" class="section section-wide">
       <div class="calc card">
         <div class="calc-in">
-          <h2 class="display h-lg">Sa kushton deri<br>te dera juaj?</h2>
-          <p class="muted lead">Çmimi që shihni në Kore nuk është çmimi final. Llogariteni vetë, para se të na shkruani.</p>
+          <h2 class="display h-lg">Sa kushton importi?</h2>
+          <p class="muted lead">Zgjidhni çmimin dhe karburantin për të parë koston deri në Kosovë.</p>
           <div class="calc-group calc-group--first">
             <span id="calc-price-l" class="muted small">Çmimi i veturës në Kore</span>
             <div class="stepper" role="group" aria-labelledby="calc-price-l">
@@ -219,6 +219,8 @@ const FAQ = [
               <output class="display num stepper-v" aria-live="polite">{{ formatEur(calc.korea) }}</output>
               <button type="button" class="btn btn-soft btn-icon stepper-btn" aria-label="Rrit çmimin" @click="step(1000)"><AppIcon name="plus" /></button>
             </div>
+            <input v-model.number="calc.korea" class="calc-range" type="range" min="3000" max="150000" step="1000"
+              aria-labelledby="calc-price-l" :aria-valuetext="formatEur(calc.korea)">
             <div class="wrap">
               <button v-for="p in [10000, 20000, 30000, 50000, 80000]" :key="p" type="button" class="pill" :aria-pressed="calc.korea === p" @click="calc.korea = p">
                 {{ formatEur(p) }}
@@ -228,23 +230,22 @@ const FAQ = [
           <div class="calc-group">
             <span class="muted small">Karburanti</span>
             <div class="wrap">
-              <button v-for="f in CALC_FUELS" :key="f.kind" type="button" class="pill" :aria-pressed="calc.fuel === f.kind" @click="calc.fuel = f.kind">
-                {{ f.label }}
+              <button v-for="f in CALC_FUELS" :key="f.kind" type="button" class="pill calc-fuel" :aria-pressed="calc.fuel === f.kind" @click="calc.fuel = f.kind">
+                <AppIcon v-if="calc.fuel === f.kind" name="check" :size="16" />{{ f.label }}
               </button>
             </div>
           </div>
         </div>
         <div class="calc-out">
-          <span class="small out-muted calc-cap">Llogaritje orientuese · Kosovë</span>
-          <div v-for="r in calcRows" :key="r.k" class="calc-row">
-            <span><span>{{ r.k }}</span><span class="small out-muted">{{ r.d }}</span></span>
-            <span class="num">{{ formatEur(r.v) }}</span>
-          </div>
           <div class="calc-total">
-            <span>Me çelësa në dorë</span>
-            <strong class="display num">≈ {{ formatEur(calcSelling + calcDuty.total) }}</strong>
+            <span>Totali i përafërt në Kosovë</span>
+            <strong class="display num" aria-live="polite">≈ {{ formatEur(calcSelling + calcDuty.total) }}</strong>
           </div>
-          <NuxtLink to="#kontakt" class="btn btn-acc btn-lg calc-cta">Merr ofertë të saktë brenda 24 orësh <AppIcon name="arrow" /></NuxtLink>
+          <div v-for="r in calcRows" :key="r.k" class="calc-row">
+            <span>{{ r.k }}<small class="muted">{{ r.d }}</small></span>
+            <strong class="num">{{ formatEur(r.v) }}</strong>
+          </div>
+          <NuxtLink to="#kontakt" class="btn btn-acc btn-lg calc-cta">Kërko ofertë të saktë <AppIcon name="arrow" /></NuxtLink>
         </div>
       </div>
     </section>
@@ -354,21 +355,38 @@ const FAQ = [
 .grid3[aria-busy='true'] { opacity: .6; }
 
 /* Calculator */
-.calc { border-radius: var(--r-lg); padding: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
-.calc-in { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-.calc-group { display: flex; flex-direction: column; gap: 10px; }
-.calc-group--first { margin-top: 8px; }
-.stepper { display: flex; align-items: center; gap: 10px; }
-.stepper-btn { width: 56px; height: 56px; flex-shrink: 0; }
-.stepper-v { font-size: 56px; min-width: 240px; text-align: center; }
-.calc-out { background: var(--ink); color: #fff; border-radius: var(--r-md); padding: 36px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.calc-cap { margin-bottom: 10px; }
-.calc-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--ink-3); font-size: 16px; }
-.calc-row > span:first-child { display: flex; flex-direction: column; }
-.calc-row .num { font-weight: 600; }
-.calc-total { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 22px; margin-top: auto; font-size: 16px; }
-.calc-total strong { font-size: 72px; color: var(--accent); }
-.calc-cta { margin-top: 20px; white-space: normal; text-align: center; }
+#llogaritesi { padding-top: 20px; }
+.calc {
+  display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 5%;
+  padding: clamp(24px, 3vw, 48px); max-width: 1380px; margin-inline: auto;
+}
+.calc-in, .calc-out, .calc-group { display: flex; flex-direction: column; min-width: 0; }
+.calc-in { gap: 18px; }
+.calc-in h2 { font-size: clamp(32px, 3.4vw, 52px); }
+.calc-in .lead { margin: -6px 0 4px; font-size: 16px; }
+.calc-group { gap: 8px; }
+.calc-group .small { font-weight: 600; font-size: 14px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; }
+.stepper-btn { width: 44px; height: 44px; }
+.stepper-v { font-size: clamp(32px, 3vw, 46px); }
+.calc-range { width: 100%; margin: 0; height: 32px; accent-color: var(--accent-strong); cursor: pointer; }
+.calc-group .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.calc-group--first .wrap { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.calc-group .pill { justify-content: center; font-weight: 600; padding: 0 4px; font-size: 14px; height: 44px; }
+.calc-group .calc-fuel {
+  background: var(--surface); border: 1px solid var(--line); gap: 6px;
+}
+.calc-fuel:hover { border-color: var(--accent-text); }
+.calc-fuel[aria-pressed='true'] {
+  color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-strong);
+}
+.calc-out { padding: 24px 28px; background: var(--surface-2); border-radius: var(--r-md); }
+.calc-total { display: flex; flex-direction: column; gap: 4px; padding-bottom: 16px; border-bottom: 1px dashed var(--muted-dark); font-size: 15px; font-weight: 600; }
+.calc-total strong { font-size: clamp(36px, 4vw, 56px); color: var(--accent-text); }
+.calc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; font-size: 15px; }
+.calc-row + .calc-row { border-top: 1px solid var(--line); }
+.calc-row small { display: block; font-size: 12px; }
+.calc-cta { margin-top: 12px; }
 
 /* Steps */
 .note {
@@ -425,12 +443,16 @@ const FAQ = [
   .grid3::-webkit-scrollbar { display: none; }
   .grid3 > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
   .lead { font-size: 16px; }
-  .calc { padding: 24px; gap: 32px; }
-  .calc-out { padding: 22px; }
-  .stepper-btn { width: 46px; height: 46px; }
-  .stepper-v { font-size: 32px; min-width: 0; flex: 1; }
-  .calc-total strong { font-size: 38px; }
-  .calc-cta { height: auto; min-height: 52px; padding: 10px 20px; }
+  .calc { padding: 16px; gap: 20px; }
+  .calc-in { gap: 14px; }
+  .calc-group .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calc-group--first .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calc-group .pill { font-size: 13px; }
+  .calc-out { padding: 16px; }
+  .calc-total { align-items: center; text-align: center; gap: 8px; padding: 4px 0 16px; }
+  .calc-total strong { font-size: clamp(30px, 9vw, 40px); }
+  .calc-row { font-size: 14px; }
+  .calc-cta { font-size: 14px; padding: 0 8px; }
   .note { height: auto; min-height: 44px; padding: 8px 16px; margin-bottom: 0; }
   .faq { gap: 32px; }
   .faq-item { padding: 0 16px; }
