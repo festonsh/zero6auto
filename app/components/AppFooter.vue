@@ -16,11 +16,11 @@ const OFFICES = ['Prishtinë', 'Ferizaj', 'Prizren', 'Pejë']
   <footer class="f-root">
     <div class="f-box">
       <div class="f-top">
-        <h2 class="display f-title">Thoni çfarë doni.<br> <span>Ne e gjejmë.</span></h2>
+        <h2 class="display f-title">{{ $tr('Thoni çfarë doni.') }}<br> <span>{{ $tr('Ne e gjejmë.') }}</span></h2>
         <div class="f-cta">
-          <p>Marka, buxheti dhe viti mjaftojnë. Ju kthehemi me veturat që përputhen, secila me raport inspektimi dhe çmimin deri në Kosovë.</p>
+          <p>{{ $tr('Marka, buxheti dhe viti mjaftojnë. Ju kthehemi me veturat që përputhen, secila me raport inspektimi dhe çmimin deri në Kosovë.') }}</p>
           <div class="f-btns">
-            <NuxtLink to="/kontakt" class="btn btn-acc btn-lg">Kërko ofertë <AppIcon name="arrow" /></NuxtLink>
+            <NuxtLink to="/kontakt" class="btn btn-acc btn-lg">{{ $tr('Kërko ofertë') }} <AppIcon name="arrow" /></NuxtLink>
             <a :href="whatsappHref()" class="btn btn-wout btn-lg" rel="noopener"><AppIcon name="chat" /> WhatsApp</a>
           </div>
         </div>
@@ -28,40 +28,40 @@ const OFFICES = ['Prishtinë', 'Ferizaj', 'Prizren', 'Pejë']
       <div class="f-cols">
         <div class="f-brand">
           <AppLogo />
-          <p>Vetura nga Korea e Jugut, të inspektuara para blerjes, të transportuara deri te dera juaj dhe të dorëzuara me garancion.</p>
-          <ul class="f-social" aria-label="Rrjetet sociale">
+          <p>{{ $tr('Vetura nga Korea e Jugut, të inspektuara para blerjes, të transportuara deri te dera juaj dhe të dorëzuara me garancion.') }}</p>
+          <ul class="f-social" :aria-label="$tr('Rrjetet sociale')">
             <li v-for="s in SOCIAL" :key="s">{{ s }}</li>
           </ul>
         </div>
-        <nav aria-label="Veturat" class="f-col">
-          <span class="f-h">Veturat</span>
-          <NuxtLink to="/vetura">Të gjitha veturat</NuxtLink>
-          <NuxtLink to="/markat">Markat</NuxtLink>
-          <NuxtLink to="/ne-stok">Vetura në stok</NuxtLink>
-          <NuxtLink to="/ofertat">Ofertat</NuxtLink>
-          <NuxtLink to="/gjurmo">Gjurmo veturën</NuxtLink>
+        <nav :aria-label="$tr('Veturat')" class="f-col">
+          <span class="f-h">{{ $tr('Veturat') }}</span>
+          <NuxtLink to="/vetura">{{ $tr('Të gjitha veturat') }}</NuxtLink>
+          <NuxtLink to="/markat">{{ $tr('Markat') }}</NuxtLink>
+          <NuxtLink to="/ne-stok">{{ $tr('Vetura në stok') }}</NuxtLink>
+          <NuxtLink to="/ofertat">{{ $tr('Ofertat') }}</NuxtLink>
+          <NuxtLink to="/gjurmo">{{ $tr('Gjurmo veturën') }}</NuxtLink>
         </nav>
-        <nav aria-label="Kompania" class="f-col">
-          <span class="f-h">Kompania</span>
-          <NuxtLink to="/#rreth-nesh">Rreth nesh</NuxtLink>
-          <NuxtLink to="/#hapat">Si funksionon</NuxtLink>
-          <NuxtLink to="/#pyetjet">Pyetjet e shpeshta</NuxtLink>
-          <NuxtLink to="/kontakt">Kontakti</NuxtLink>
-          <span class="f-plain">Karriera</span>
+        <nav :aria-label="$tr('Kompania')" class="f-col">
+          <span class="f-h">{{ $tr('Kompania') }}</span>
+          <NuxtLink to="/#rreth-nesh">{{ $tr('Rreth nesh') }}</NuxtLink>
+          <NuxtLink to="/#hapat">{{ $tr('Si funksionon') }}</NuxtLink>
+          <NuxtLink to="/#pyetjet">{{ $tr('Pyetjet e shpeshta') }}</NuxtLink>
+          <NuxtLink to="/kontakt">{{ $tr('Kontakti') }}</NuxtLink>
+          <span class="f-plain">{{ $tr('Karriera') }}</span>
         </nav>
         <div class="f-col f-col--places">
-          <span class="f-h f-h--tight">Showroomet</span>
+          <span class="f-h f-h--tight">{{ $tr('Showroomet') }}</span>
           <span v-for="s in SHOWROOMS" :key="s.city" class="f-place">
             <AppIcon name="pin" />
             <span><strong>{{ s.city }}</strong><span class="f-sub">{{ s.address }}</span></span>
           </span>
-          <NuxtLink to="/kontakt" class="f-under">Të gjitha lokacionet</NuxtLink>
-          <span class="f-sub f-hours">Hën–Sht 09:00–19:00</span>
+          <NuxtLink to="/kontakt" class="f-under">{{ $tr('Të gjitha lokacionet') }}</NuxtLink>
+          <span class="f-sub f-hours">{{ $tr('Hën–Sht 09:00–19:00') }}</span>
         </div>
         <div class="f-col f-col--offices">
-          <span class="f-h f-h--tight">Zyret e shitjes</span>
+          <span class="f-h f-h--tight">{{ $tr('Zyret e shitjes') }}</span>
           <div v-for="o in OFFICES" :key="o" class="f-office">
-            <span><strong>{{ o }}</strong><span class="f-sub">[EMRI]</span></span>
+            <span><strong>{{ $tr(o) }}</strong><span class="f-sub">[EMRI]</span></span>
             <span class="num">[TELEFONI]</span>
           </div>
         </div>
@@ -69,8 +69,8 @@ const OFFICES = ['Prishtinë', 'Ferizaj', 'Prizren', 'Pejë']
       <div class="f-bot">
         <span>© 2026 zero6auto SH.P.K. · NUI [NUI]</span>
         <span class="f-legal">
-          <span>Politika e privatësisë</span>
-          <span>Kushtet e shitjes</span>
+          <span>{{ $tr('Politika e privatësisë') }}</span>
+          <span>{{ $tr('Kushtet e shitjes') }}</span>
           <span>Cookies</span>
         </span>
       </div>

@@ -85,14 +85,14 @@ const notified = ref(false)
     <section class="of-hero-wrap">
       <div class="of-hero">
         <div class="of-hero-text">
-          <span class="kicker kicker--dark">Ofertat</span>
-          <h1 class="display of-h1">Shitësi e uli çmimin.<br><span class="of-acc">Diferenca mbetet te ju.</span></h1>
-          <p class="of-lead">Këtu janë veturat që shitësit në Kore i kanë lirësuar së fundi. Për secilën shihni çmimin e vjetër, të riun dhe sa u ul.</p>
+          <span class="kicker kicker--dark">{{ $tr('Ofertat') }}</span>
+          <h1 class="display of-h1">{{ $tr('Shitësi e uli çmimin.') }}<br><span class="of-acc">{{ $tr('Diferenca mbetet te ju.') }}</span></h1>
+          <p class="of-lead">{{ $tr('Këtu janë veturat që shitësit në Kore i kanë lirësuar së fundi. Për secilën shihni çmimin e vjetër, të riun dhe sa u ul.') }}</p>
         </div>
-        <ul v-if="offers.length" class="of-stats" aria-label="Ofertat me numra">
+        <ul v-if="offers.length" class="of-stats" :aria-label="$tr('Ofertat me numra')">
           <li v-for="s in stats" :key="s.k">
-            <strong class="num display">{{ s.v }}</strong>
-            <span>{{ s.k }}</span>
+            <strong class="num display">{{ $tr(s.v) }}</strong>
+            <span>{{ $tr(s.k) }}</span>
           </li>
         </ul>
       </div>
@@ -105,41 +105,41 @@ const notified = ref(false)
             <img v-if="feat.image" :key="feat.id" :src="photoAt(feat.image, 960, 600)" :srcset="photoSrcset(feat.image, [640, 960, 1280])" sizes="(max-width: 1100px) 92vw, 55vw" fetchpriority="high" alt="" referrerpolicy="no-referrer" width="960" height="600">
           </NuxtLink>
           <div class="of-feat-body">
-            <span class="visually-hidden" aria-live="polite">Oferta {{ fi + 1 }} nga {{ byDrop.length }}: {{ name(feat) }}</span>
+            <span class="visually-hidden" aria-live="polite">{{ $tr('Oferta') }} {{ fi + 1 }} {{ $tr('nga') }} {{ byDrop.length }}: {{ name(feat) }}</span>
             <div class="of-feat-top">
-              <span class="of-eyebrow">{{ fi === 0 ? 'Ulja më e madhe e çmimit' : 'Çmimi u ul në Kore' }}</span>
+              <span class="of-eyebrow">{{ $tr(fi === 0 ? 'Ulja më e madhe e çmimit' : 'Çmimi u ul në Kore') }}</span>
               <div class="of-nav">
                 <span class="num of-count">{{ featLabel }}</span>
-                <button type="button" class="of-arrow of-arrow--prev" aria-label="Oferta e mëparshme" :disabled="byDrop.length < 2" @click="step(-1)">
+                <button type="button" class="of-arrow of-arrow--prev" :aria-label="$tr('Oferta e mëparshme')" :disabled="byDrop.length < 2" @click="step(-1)">
                   <AppIcon name="arrow" :size="16" />
                 </button>
-                <button type="button" class="of-arrow" aria-label="Oferta tjetër" :disabled="byDrop.length < 2" @click="step(1)">
+                <button type="button" class="of-arrow" :aria-label="$tr('Oferta tjetër')" :disabled="byDrop.length < 2" @click="step(1)">
                   <AppIcon name="arrow" :size="16" />
                 </button>
               </div>
             </div>
             <div>
               <h2 class="display of-feat-name">{{ name(feat) }}</h2>
-              <span class="muted of-feat-meta">{{ [feat.trim, feat.firstReg || feat.modelYear, `${formatNum(feat.km)} km`, feat.fuel].filter(Boolean).join(' · ') }}</span>
+              <span class="muted of-feat-meta">{{ $tr([feat.trim, feat.firstReg || feat.modelYear, `${formatNum(feat.km)} km`, feat.fuel].filter(Boolean).join(' · ')) }}</span>
             </div>
             <!-- The price as a small slip, like the ticket on the home page: was, minus the cut, equals now -->
             <dl class="of-slip">
               <div class="of-slip-row">
-                <dt>Çmimi i mëparshëm</dt>
+                <dt>{{ $tr('Çmimi i mëparshëm') }}</dt>
                 <dd><s class="num">{{ formatEur(was(feat)) }}</s></dd>
               </div>
               <div class="of-slip-row of-slip-cut">
-                <dt>Ulja në Kore <span class="num of-slip-pct">−{{ pct(feat) }}%</span></dt>
+                <dt>{{ $tr('Ulja në Kore') }} <span class="num of-slip-pct">−{{ pct(feat) }}%</span></dt>
                 <dd class="num">−{{ formatEur(feat.priceDropEur) }}</dd>
               </div>
               <div class="of-slip-row of-slip-now">
-                <dt>Çmimi tani<span class="of-slip-note">{{ priceNote }}</span></dt>
+                <dt>{{ $tr('Çmimi tani') }}<span class="of-slip-note">{{ priceNote }}</span></dt>
                 <dd class="num display"><span aria-hidden="true">{{ formatEur(shown) }}</span><span class="visually-hidden">{{ formatEur(feat.priceEur) }}</span></dd>
               </div>
             </dl>
             <div class="of-feat-actions">
-              <NuxtLink :to="carUrl(feat)" class="btn btn-ink btn-lg">Shiko veturën <AppIcon name="arrow" :size="16" /></NuxtLink>
-              <NuxtLink to="/#kontakt" class="btn btn-out btn-lg">Pyet për këtë veturë</NuxtLink>
+              <NuxtLink :to="carUrl(feat)" class="btn btn-ink btn-lg">{{ $tr('Shiko veturën') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
+              <NuxtLink to="/#kontakt" class="btn btn-out btn-lg">{{ $tr('Pyet për këtë veturë') }}</NuxtLink>
             </div>
           </div>
         </div>
@@ -148,11 +148,11 @@ const notified = ref(false)
       <section class="section of-list">
         <div class="of-list-head">
           <div class="of-list-title">
-            <span class="kicker">Të gjitha ofertat</span>
-            <h2 class="display h-lg">Të gjitha uljet,<br><span class="muted">në një listë.</span></h2>
+            <span class="kicker">{{ $tr('Të gjitha ofertat') }}</span>
+            <h2 class="display h-lg">{{ $tr('Të gjitha uljet,') }}<br><span class="muted">{{ $tr('në një listë.') }}</span></h2>
           </div>
-          <div class="of-seg" role="group" aria-label="Rendit ofertat">
-            <button v-for="s in SORTS" :key="s.value" type="button" :aria-pressed="sort === s.value" @click="sort = s.value">{{ s.label }}</button>
+          <div class="of-seg" role="group" :aria-label="$tr('Rendit ofertat')">
+            <button v-for="s in SORTS" :key="s.value" type="button" :aria-pressed="sort === s.value" @click="sort = s.value">{{ $tr(s.label) }}</button>
           </div>
         </div>
         <div class="of-grid">
@@ -164,29 +164,29 @@ const notified = ref(false)
     <section v-else class="of-empty-wrap">
       <div class="of-empty card">
         <span class="of-empty-ico" aria-hidden="true"><AppIcon name="tag" :size="26" /></span>
-        <h2 class="display of-empty-title">{{ error ? 'Ofertat nuk u ngarkuan tani.' : 'Sot nuk ka oferta të reja.' }}</h2>
+        <h2 class="display of-empty-title">{{ $tr(error ? 'Ofertat nuk u ngarkuan tani.' : 'Sot nuk ka oferta të reja.') }}</h2>
         <p class="muted of-empty-text">
-          {{ error
+          {{ $tr(error
             ? 'Provoni përsëri pak më vonë. Ndërkohë mund t’i shihni të gjitha veturat në Kore.'
-            : 'Kur një shitës në Kore e ul çmimin, vetura shfaqet këtu. Ndërkohë mund t’i shihni të gjitha veturat në Kore.' }}
+            : 'Kur një shitës në Kore e ul çmimin, vetura shfaqet këtu. Ndërkohë mund t’i shihni të gjitha veturat në Kore.') }}
         </p>
-        <NuxtLink to="/vetura" class="btn btn-ink btn-lg">Shiko veturat në Kore <AppIcon name="arrow" :size="16" /></NuxtLink>
+        <NuxtLink to="/vetura" class="btn btn-ink btn-lg">{{ $tr('Shiko veturat në Kore') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
       </div>
     </section>
 
     <section class="of-band-wrap">
       <div class="of-band">
-        <h2 class="display h-lg of-band-title">Ulja e radhës,<br>në telefonin tuaj.</h2>
+        <h2 class="display h-lg of-band-title">{{ $tr('Ulja e radhës,') }}<br>{{ $tr('në telefonin tuaj.') }}</h2>
         <div class="of-band-body">
-          <p class="of-band-text">Kur një shitës e ul çmimin, ju shkruajmë në WhatsApp. Më së shumti dy mesazhe në muaj.</p>
+          <p class="of-band-text">{{ $tr('Kur një shitës e ul çmimin, ju shkruajmë në WhatsApp. Më së shumti dy mesazhe në muaj.') }}</p>
           <form class="of-tel" @submit.prevent="notified = true">
-            <label for="of-phone" class="visually-hidden">Numri i telefonit në WhatsApp</label>
+            <label for="of-phone" class="visually-hidden">{{ $tr('Numri i telefonit në WhatsApp') }}</label>
             <span class="of-tel-cc" aria-hidden="true">+383</span>
             <input id="of-phone" v-model="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="44 123 456" aria-describedby="of-tel-note">
-            <button type="submit" class="btn btn-ink">Më njoftoni</button>
+            <button type="submit" class="btn btn-ink">{{ $tr('Më njoftoni') }}</button>
           </form>
           <p id="of-tel-note" class="of-tel-note" role="status">
-            <template v-if="notified">Njoftimet në WhatsApp aktivizohen së shpejti. Numri juaj nuk u ruajt.</template>
+            <template v-if="notified">{{ $tr('Njoftimet në WhatsApp aktivizohen së shpejti. Numri juaj nuk u ruajt.') }}</template>
           </p>
         </div>
       </div>

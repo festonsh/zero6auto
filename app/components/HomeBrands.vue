@@ -14,9 +14,9 @@ const hasColourLogo = (name: string) => BRAND_COLOUR.has(BRAND_LOGOS[name] ?? ''
 <template>
   <section class="section hbr" aria-labelledby="hbr-h">
     <div class="hbr-head">
-      <h2 id="hbr-h" class="hbr-h">Markat në dispozicion</h2>
+      <h2 id="hbr-h" class="hbr-h">{{ $tr('Markat në dispozicion') }}</h2>
       <span class="hbr-tools">
-        <NuxtLink to="/markat" class="link hbr-all">Të gjitha markat <AppIcon name="arrow" :size="16" /></NuxtLink>
+        <NuxtLink to="/markat" class="link hbr-all">{{ $tr('Të gjitha markat') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
       </span>
     </div>
     <div class="hbr-line">
@@ -24,9 +24,9 @@ const hasColourLogo = (name: string) => BRAND_COLOUR.has(BRAND_LOGOS[name] ?? ''
         <!-- The list twice, so the line has no end; the copy is hidden from screen readers and the keyboard. -->
         <ul v-for="copy in 2" :key="copy" class="hbr-set" :aria-hidden="copy === 2 ? 'true' : undefined">
           <li v-for="b in props.brands" :key="b">
-            <NuxtLink :to="{ path: '/vetura', query: { marka: b } }" class="hbr-item" :tabindex="copy === 2 ? -1 : undefined" :aria-label="`Veturat ${b}`">
+            <NuxtLink :to="{ path: '/vetura', query: { marka: b } }" class="hbr-item" :tabindex="copy === 2 ? -1 : undefined" :aria-label="$tr(`Veturat ${b}`)">
               <span class="hbr-logo" :class="{ 'hbr-logo--mark': !hasColourLogo(b) }"><BrandLogo :name="b" :size="40" /></span>
-              <span v-if="!hasColourLogo(b)" class="hbr-name">{{ b }}</span>
+              <span v-if="!hasColourLogo(b)" class="hbr-name">{{ $tr(b) }}</span>
             </NuxtLink>
           </li>
         </ul>

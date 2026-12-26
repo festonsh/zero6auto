@@ -27,37 +27,37 @@ const playing = computed(() => seen.value && motion.value)
 <template>
   <section class="section section-wide tr" aria-labelledby="tr-h">
     <div class="tr-head">
-      <span class="kicker">Pse ne</span>
-      <h2 id="tr-h" class="display h-lg">Tri garanci,<br><span class="muted">para se të jepni një euro.</span></h2>
+      <span class="kicker">{{ $tr('Pse ne') }}</span>
+      <h2 id="tr-h" class="display h-lg">{{ $tr('Tri garanci,') }}<br><span class="muted">{{ $tr('para se të jepni një euro.') }}</span></h2>
     </div>
     <div ref="root" class="tr-grid" :class="{ waiting, playing }">
       <article class="tr-main">
         <div class="tr-main-txt">
           <span class="num tr-n">01</span>
-          <h3 class="display tr-title">Raporti i inspektimit,<br>para se të paguani.</h3>
-          <p>E inspektojmë veturën në Kore në 142 pika dhe ju dërgojmë raportin. Vendosni vetëm pasi ta keni parë.</p>
-          <NuxtLink to="/demo/karroceria" class="btn btn-wout">Shiko një raport shembull <AppIcon name="arrow" :size="16" /></NuxtLink>
+          <h3 class="display tr-title">{{ $tr('Raporti i inspektimit,') }}<br>{{ $tr('para se të paguani.') }}</h3>
+          <p>{{ $tr('E inspektojmë veturën në Kore në 142 pika dhe ju dërgojmë raportin. Vendosni vetëm pasi ta keni parë.') }}</p>
+          <NuxtLink to="/demo/karroceria" class="btn btn-wout">{{ $tr('Shiko një raport shembull') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
         </div>
         <div class="tr-stage">
           <div class="tr-chat">
             <span class="tr-chat-top">
-              <span>zero6auto · Kore</span>
+              <span>{{ $tr('zero6auto · Kore') }}</span>
               <span class="tr-chat-tools">
-                <span class="tr-sample">Shembull</span>
+                <span class="tr-sample">{{ $tr('Shembull') }}</span>
               </span>
             </span>
             <div class="tr-msg tr-msg--us tr-a0">
               <span class="tr-file">
                 <span class="tr-file-ico"><AppIcon name="doc" :size="20" /></span>
-                <span class="tr-file-txt"><strong>Raporti i inspektimit</strong><span>142 pika · foto · video</span></span>
+                <span class="tr-file-txt"><strong>{{ $tr('Raporti i inspektimit') }}</strong><span>{{ $tr('142 pika · foto · video') }}</span></span>
               </span>
-              <span>Vetura juaj u kontrollua. Ja raporti i plotë.</span>
+              <span>{{ $tr('Vetura juaj u kontrollua. Ja raporti i plotë.') }}</span>
             </div>
-            <div class="tr-msg tr-msg--us tr-a1">A ta porosisim?</div>
-            <div class="tr-msg tr-msg--you tr-a2">Po, e dua.</div>
+            <div class="tr-msg tr-msg--us tr-a1">{{ $tr('A ta porosisim?') }}</div>
+            <div class="tr-msg tr-msg--you tr-a2">{{ $tr('Po, e dua.') }}</div>
             <div class="tr-pay tr-a3">
               <span class="tr-pay-ico"><AppIcon name="lock" :size="18" /></span>
-              <span class="tr-pay-txt"><strong>Pagesa hapet vetëm tani</strong><span>Deri te “Po”-ja juaj keni paguar <b class="num">0 €</b></span></span>
+              <span class="tr-pay-txt"><strong>{{ $tr('Pagesa hapet vetëm tani') }}</strong><span>{{ $tr('Deri te “Po”-ja juaj keni paguar') }} <b class="num">0 €</b></span></span>
             </div>
           </div>
         </div>
@@ -65,22 +65,22 @@ const playing = computed(() => seen.value && motion.value)
 
       <article class="tr-card tr-warranty">
         <span class="num tr-n">02</span>
-        <h3 class="display h-md">Kontroll para dorëzimit</h3>
-        <p class="muted">Sapo vetura mbërrin, e kalojmë edhe një herë në servisin tonë. Garancion 12 muaj për motor dhe transmision.</p>
+        <h3 class="display h-md">{{ $tr('Kontroll para dorëzimit') }}</h3>
+        <p class="muted">{{ $tr('Sapo vetura mbërrin, e kalojmë edhe një herë në servisin tonë. Garancion 12 muaj për motor dhe transmision.') }}</p>
         <div class="tr-months">
           <span class="tr-bars" aria-hidden="true"><span v-for="m in 12" :key="m" :style="{ '--i': m }" /></span>
-          <span class="tr-months-l"><strong class="display num">12</strong> muaj garancion</span>
+          <span class="tr-months-l"><strong class="display num">12</strong> {{ $tr('muaj garancion') }}</span>
         </div>
       </article>
 
       <article class="tr-card tr-transport">
         <span class="num tr-n">03</span>
-        <h3 class="display h-md">{{ props.transportInPrice ? 'Transporti është në çmim' : 'Transporti, i organizuar nga ne' }}</h3>
-        <p v-if="props.transportInPrice">Çmimi që shihni përfshin transportin deri në Kosovë dhe Shqipëri. Pa surpriza në fund.</p>
-        <p v-else>E sjellim veturën deri në Kosovë dhe Shqipëri. Koston e plotë e shihni në llogaritës, pa surpriza në fund.</p>
+        <h3 class="display h-md">{{ $tr(props.transportInPrice ? 'Transporti është në çmim' : 'Transporti, i organizuar nga ne') }}</h3>
+        <p v-if="props.transportInPrice">{{ $tr('Çmimi që shihni përfshin transportin deri në Kosovë dhe Shqipëri. Pa surpriza në fund.') }}</p>
+        <p v-else>{{ $tr('E sjellim veturën deri në Kosovë dhe Shqipëri. Koston e plotë e shihni në llogaritës, pa surpriza në fund.') }}</p>
         <ul class="tr-rows">
           <li v-for="(k, i) in INCLUDED" :key="k" :style="{ '--i': i }">
-            <span>{{ k }}</span><span class="tr-yes"><AppIcon name="check" :size="14" /> {{ props.transportInPrice ? 'përfshirë' : 'nga ne' }}</span>
+            <span>{{ $tr(k) }}</span><span class="tr-yes"><AppIcon name="check" :size="14" /> {{ $tr(props.transportInPrice ? 'përfshirë' : 'nga ne') }}</span>
           </li>
         </ul>
       </article>

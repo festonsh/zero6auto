@@ -19,11 +19,11 @@ const hint = computed(() => {
 </script>
 
 <template>
-  <span class="pr" :class="[`pr--${align}`, `pr--${size}`, { good: level >= 4, none: !rating }]" :title="hint">
+  <span class="pr" :class="[`pr--${align}`, `pr--${size}`, { good: level >= 4, none: !rating }]" :title="$tr(hint)">
     <span class="pr-bars" aria-hidden="true">
       <span v-for="n in 5" :key="n" class="pr-bar" :class="{ on: n <= level }" :style="`--n: ${n}`" />
     </span>
-    <span class="pr-label">{{ label }}<span class="sr-only">, {{ hint }}</span></span>
+    <span class="pr-label">{{ $tr(label) }}<span class="sr-only">, {{ $tr(hint) }}</span></span>
   </span>
 </template>
 

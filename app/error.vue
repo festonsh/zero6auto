@@ -23,10 +23,10 @@ useSeoMeta({ title: () => `${title.value} · zero6auto`, robots: 'noindex' })
   <NuxtLayout>
     <section class="section err">
       <span class="muted num">{{ error.statusCode }}</span>
-      <h1 class="display h-lg">{{ title }}</h1>
-      <p class="muted">{{ text }}</p>
+      <h1 class="display h-lg">{{ $tr(title) }}</h1>
+      <p class="muted">{{ $tr(text) }}</p>
       <button type="button" class="btn btn-ink btn-lg" @click="clearError({ redirect: '/vetura' })">
-        Shiko veturat <AppIcon name="arrow" />
+        {{ $tr('Shiko veturat') }} <AppIcon name="arrow" />
       </button>
     </section>
   </NuxtLayout>

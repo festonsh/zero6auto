@@ -106,30 +106,30 @@ const ROOMS = [
 <template>
   <div>
     <section class="sec-crumb">
-      <nav aria-label="Vendndodhja" class="crumb">
-        <NuxtLink to="/" class="crumb-a">Ballina</NuxtLink>
+      <nav :aria-label="$tr('Vendndodhja')" class="crumb">
+        <NuxtLink to="/" class="crumb-a">{{ $tr('Ballina') }}</NuxtLink>
         <span aria-hidden="true">/</span>
-        <span aria-current="page" class="crumb-here">Kontakti</span>
+        <span aria-current="page" class="crumb-here">{{ $tr('Kontakti') }}</span>
       </nav>
     </section>
 
     <section class="sec-hero">
       <div class="pg-title">
-        <span class="kicker">Kontakt</span>
-        <h1 class="display hero-h">Zgjidhni me kë<br><span class="muted">doni të flisni.</span></h1>
+        <span class="kicker">{{ $tr('Kontakt') }}</span>
+        <h1 class="display hero-h">{{ $tr('Zgjidhni me kë') }}<br><span class="muted">{{ $tr('doni të flisni.') }}</span></h1>
       </div>
-      <p class="muted hero-lead">Gjashtë këshilltarë në dy showroome dhe katër zyra. Zgjidhni atë që e keni më afër.</p>
+      <p class="muted hero-lead">{{ $tr('Gjashtë këshilltarë në dy showroome dhe katër zyra. Zgjidhni atë që e keni më afër.') }}</p>
     </section>
 
     <!-- People and places -->
-    <section class="sec-team" aria-label="Showroomet dhe zyrat">
+    <section class="sec-team" :aria-label="$tr('Showroomet dhe zyrat')">
       <ul class="team">
         <li v-for="p in PLACES" :key="p.city" class="card person">
           <div class="person-top">
             <span class="av" :class="{ 'av-dark': p.kind === 'Showroom' }" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
             </span>
-            <span class="kind" :class="{ 'kind-show': p.kind === 'Showroom' }">{{ p.kind }}</span>
+            <span class="kind" :class="{ 'kind-show': p.kind === 'Showroom' }">{{ $tr(p.kind) }}</span>
           </div>
           <div>
             <span class="muted xs">{{ p.city }}</span>
@@ -137,12 +137,12 @@ const ROOMS = [
             <span class="muted sm">{{ p.addr }}</span>
           </div>
           <div class="person-cta">
-            <a :href="telHref(p.tel)" class="btn btn-soft tel" :aria-label="`Telefono ${p.city}: ${p.tel}`">
+            <a :href="telHref(p.tel)" class="btn btn-soft tel" :aria-label="$tr(`Telefono ${p.city}: ${p.tel}`)">
               <AppIcon name="phone" :size="16" /><span class="num tel-t">{{ p.tel }}</span>
             </a>
             <a
               :href="waHref(p.whatsapp)" class="btn btn-ink" rel="noopener" target="_blank"
-              :aria-label="`WhatsApp ${p.city}${waHref(p.whatsapp) ? '' : `: ${p.whatsapp}`}`"
+              :aria-label="$tr(`WhatsApp ${p.city}${waHref(p.whatsapp) ? '' : `: ${p.whatsapp}`}`)"
             ><AppIcon name="chat" :size="16" /> WhatsApp</a>
           </div>
         </li>
@@ -151,34 +151,34 @@ const ROOMS = [
 
     <!-- Topics + callback -->
     <section class="sec-topics">
-      <h2 class="display topics-h">Për çfarë ju duhemi?</h2>
-      <div class="topics" role="group" aria-label="Tema">
+      <h2 class="display topics-h">{{ $tr('Për çfarë ju duhemi?') }}</h2>
+      <div class="topics" role="group" :aria-label="$tr('Tema')">
         <button
           v-for="([l, d], i) in TOPICS" :key="l" type="button" class="topic"
           :aria-pressed="topic === i" @click="pickTopic(i)"
         >
           <span class="num topic-n" aria-hidden="true">0{{ i + 1 }}</span>
-          <span class="topic-txt"><strong>{{ l }}</strong><span class="topic-d">{{ d }}</span></span>
+          <span class="topic-txt"><strong>{{ $tr(l) }}</strong><span class="topic-d">{{ $tr(d) }}</span></span>
         </button>
       </div>
 
       <div class="call">
         <div>
-          <h3 class="display call-h">Lini numrin.<br>Telefonatën e bëjmë ne.</h3>
-          <p class="call-p">Shkruani emrin dhe numrin, dhe një këshilltar ju telefonon. Tema: <strong>{{ TOPICS[topic]![0] }}</strong>.</p>
+          <h3 class="display call-h">{{ $tr('Lini numrin.') }}<br>{{ $tr('Telefonatën e bëjmë ne.') }}</h3>
+          <p class="call-p">{{ $tr('Shkruani emrin dhe numrin, dhe një këshilltar ju telefonon. Tema:') }} <strong>{{ $tr(TOPICS[topic]![0]) }}</strong>.</p>
         </div>
-        <form class="call-form" novalidate aria-label="Na thirrni" @submit.prevent="submit">
+        <form class="call-form" novalidate :aria-label="$tr('Na thirrni')" @submit.prevent="submit">
           <div class="f">
-            <label for="cb-name" class="f-lab">Emri</label>
+            <label for="cb-name" class="f-lab">{{ $tr('Emri') }}</label>
             <input
               id="cb-name" ref="nameEl" v-model="form.name" type="text" autocomplete="name" class="f-in"
-              placeholder="Emri dhe mbiemri" :aria-invalid="errors.name ? 'true' : undefined"
+              :placeholder="$tr('Emri dhe mbiemri')" :aria-invalid="errors.name ? 'true' : undefined"
               :aria-describedby="errors.name ? 'cb-name-err' : undefined" @input="edited('name')"
             >
             <span v-if="errors.name" id="cb-name-err" class="f-err">{{ errors.name }}</span>
           </div>
           <div class="f">
-            <label for="cb-phone" class="f-lab">Numri i telefonit</label>
+            <label for="cb-phone" class="f-lab">{{ $tr('Numri i telefonit') }}</label>
             <span class="f-in f-tel" :class="{ 'is-bad': errors.phone }">
               <span class="f-pre" aria-hidden="true">+383</span>
               <input
@@ -187,30 +187,30 @@ const ROOMS = [
                 :aria-describedby="errors.phone ? 'cb-pre cb-phone-err' : 'cb-pre'" @input="edited('phone')"
               >
             </span>
-            <span id="cb-pre" class="visually-hidden">Prefiksi +383</span>
+            <span id="cb-pre" class="visually-hidden">{{ $tr('Prefiksi +383') }}</span>
             <span v-if="errors.phone" id="cb-phone-err" class="f-err">{{ errors.phone }}</span>
           </div>
           <div class="f">
-            <label for="cb-code" class="f-lab">Kodi i veturës (opsional)</label>
+            <label for="cb-code" class="f-lab">{{ $tr('Kodi i veturës (opsional)') }}</label>
             <input
               id="cb-code" v-model="form.code" type="text" autocomplete="off" class="f-in"
-              placeholder="p.sh. HN-48211" @input="edited('code')"
+              :placeholder="$tr('p.sh. HN-48211')" @input="edited('code')"
             >
           </div>
-          <button type="submit" class="btn btn-acc call-go">Më thirrni</button>
+          <button type="submit" class="btn btn-acc call-go">{{ $tr('Më thirrni') }}</button>
           <div role="status" aria-live="polite" class="call-status-slot">
             <p v-if="status" class="call-status">
-              Formulari ende nuk është i lidhur. Na shkruani në WhatsApp ose telefononi
+              {{ $tr('Formulari ende nuk është i lidhur. Na shkruani në WhatsApp ose telefononi') }}
               <a v-if="telHref(PHONE)" :href="telHref(PHONE)" class="num">{{ PHONE }}</a><span v-else class="num">{{ PHONE }}</span>.
             </p>
           </div>
-          <span class="call-note">Duke dërguar formularin pranoni politikën e privatësisë.</span>
+          <span class="call-note">{{ $tr('Duke dërguar formularin pranoni politikën e privatësisë.') }}</span>
         </form>
       </div>
     </section>
 
     <!-- Showrooms -->
-    <section class="sec-rooms" aria-label="Showroomet">
+    <section class="sec-rooms" :aria-label="$tr('Showroomet')">
       <div class="rooms">
         <article v-for="r in ROOMS" :key="r.name" class="card room">
           <div class="room-map">
@@ -222,8 +222,8 @@ const ROOMS = [
               <circle cx="120" cy="150" r="26" class="map-acc" opacity=".25" />
               <circle cx="120" cy="150" r="10" class="map-acc" />
             </svg>
-            <a :href="r.map" class="map-open" target="_blank" rel="noopener" :aria-label="`Hap në hartë: ${r.name} (dritare e re)`">
-              <AppIcon name="pin" :size="16" /> Hap në hartë
+            <a :href="r.map" class="map-open" target="_blank" rel="noopener" :aria-label="$tr(`Hap në hartë: ${r.name} (dritare e re)`)">
+              <AppIcon name="pin" :size="16" /> {{ $tr('Hap në hartë') }}
             </a>
           </div>
           <div class="room-body">
@@ -234,11 +234,11 @@ const ROOMS = [
             </div>
             <dl class="hours">
               <div v-for="[k, v] in r.hours" :key="k" class="hour">
-                <dt class="muted">{{ k }}</dt>
-                <dd class="num">{{ v }}</dd>
+                <dt class="muted">{{ $tr(k) }}</dt>
+                <dd class="num">{{ $tr(v) }}</dd>
               </div>
             </dl>
-            <span class="room-n sm"><strong class="num">[N] vetura</strong> <span class="muted">në këtë showroom</span></span>
+            <span class="room-n sm"><strong class="num">{{ $tr('[N] vetura') }}</strong> <span class="muted">{{ $tr('në këtë showroom') }}</span></span>
           </div>
         </article>
       </div>

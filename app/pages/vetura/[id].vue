@@ -182,20 +182,20 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 <template>
   <div v-if="car">
     <section class="c-top">
-      <nav class="crumbs" aria-label="Vendndodhja">
-        <NuxtLink to="/" class="link">Ballina</NuxtLink><span aria-hidden="true">/</span>
-        <NuxtLink to="/vetura" class="link">Vetura</NuxtLink><span aria-hidden="true">/</span>
+      <nav class="crumbs" :aria-label="$tr('Vendndodhja')">
+        <NuxtLink to="/" class="link">{{ $tr('Ballina') }}</NuxtLink><span aria-hidden="true">/</span>
+        <NuxtLink to="/vetura" class="link">{{ $tr('Vetura') }}</NuxtLink><span aria-hidden="true">/</span>
         <NuxtLink :to="{ path: '/vetura', query: { marka: car.make } }" class="link">{{ car.make }}</NuxtLink><span aria-hidden="true">/</span>
         <span aria-current="page">{{ car.model }}</span>
       </nav>
-      <span class="muted code">Kodi i veturës <strong class="num">{{ car.id }}</strong></span>
+      <span class="muted code">{{ $tr('Kodi i veturës') }} <strong class="num">{{ car.id }}</strong></span>
     </section>
 
     <section class="c-wrap">
       <!-- DOM order = phone order (photos, price, details), so a slow connection paints top to bottom. -->
       <div class="c-media">
         <!-- Gallery -->
-        <div class="c-gallery" aria-roledescription="galeri" :aria-label="`Fotot e ${name}`">
+        <div class="c-gallery" aria-roledescription="galeri" :aria-label="$tr(`Fotot e ${name}`)">
           <!--
             While only the card is known, show the card's photo (already in the browser cache); the
             sharp sizes come with the details and replace it in place. The thumbnail behind the
@@ -212,31 +212,31 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
             >
           </picture>
           <!-- The whole photo opens the full-screen viewer; the buttons after it stay on top. -->
-          <button v-if="photo" type="button" class="g-open" aria-haspopup="dialog" :aria-label="`Hap fotot e ${name} në ekran të plotë`" @click="viewer = true">
+          <button v-if="photo" type="button" class="g-open" aria-haspopup="dialog" :aria-label="$tr(`Hap fotot e ${name} në ekran të plotë`)" @click="viewer = true">
             <span class="g-zoom" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
-              Zmadho
+              {{ $tr('Zmadho') }}
             </span>
           </button>
           <span v-if="!loading" class="num g-count" aria-live="polite">{{ img + 1 }} / {{ photos.length }}</span>
           <ClientOnly>
-            <button type="button" class="g-fav" :aria-pressed="saved" :aria-label="`Ruaj ${name}`" @click="fav.toggle(car.id)">
+            <button type="button" class="g-fav" :aria-pressed="saved" :aria-label="$tr(`Ruaj ${name}`)" @click="fav.toggle(car.id)">
               <AppIcon name="heart" />
             </button>
           </ClientOnly>
           <template v-if="photos.length > 1">
-            <button type="button" class="btn btn-soft btn-icon g-nav g-prev" aria-label="Foto e mëparshme" @click="go(-1)">
+            <button type="button" class="btn btn-soft btn-icon g-nav g-prev" :aria-label="$tr('Foto e mëparshme')" @click="go(-1)">
               <AppIcon name="arrow" style="transform: scaleX(-1)" />
             </button>
-            <button type="button" class="btn btn-soft btn-icon g-nav g-next" aria-label="Foto tjetër" @click="go(1)">
+            <button type="button" class="btn btn-soft btn-icon g-nav g-next" :aria-label="$tr('Foto tjetër')" @click="go(1)">
               <AppIcon name="arrow" />
             </button>
           </template>
         </div>
-        <div v-if="photos.length > 1" class="c-thumbs" role="group" aria-label="Zgjidh foton">
+        <div v-if="photos.length > 1" class="c-thumbs" role="group" :aria-label="$tr('Zgjidh foton')">
           <button
             v-for="(p, i) in photos" :key="p" type="button" class="thumb" :aria-pressed="i === img"
-            :aria-label="`Foto ${i + 1}`" @click="img = i"
+            :aria-label="$tr(`Foto ${i + 1}`)" @click="img = i"
           >
             <img :src="mainReady ? photoAt(p, 320, 240) : undefined" alt="" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer" width="160" height="120">
           </button>
@@ -247,7 +247,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
       </div>
 
       <!-- Price aside -->
-      <aside class="c-aside" aria-label="Çmimi dhe blerja">
+      <aside class="c-aside" :aria-label="$tr('Çmimi dhe blerja')">
         <div class="card buy">
           <div>
             <span class="muted">{{ car.make }} · {{ car.modelYear }}</span>
@@ -258,73 +258,72 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
             <li><AppIcon name="calendar" :size="16" /><span class="num">{{ car.firstReg }}</span></li>
             <li><AppIcon name="road" :size="16" /><span class="num">{{ formatNum(car.km) }} km</span></li>
             <li v-if="car.transmission"><AppIcon name="gear" :size="16" />{{ car.transmission }}</li>
-            <li><AppIcon name="fuel" :size="16" />{{ car.fuel }}</li>
+            <li><AppIcon name="fuel" :size="16" />{{ $tr(car.fuel) }}</li>
           </ul>
           <div>
             <div class="buy-top">
               <strong class="display num buy-price">{{ formatEur(car.priceEur) }}</strong>
               <PriceRating :rating="car.rating" align="end" size="sm" data-testid="price-rating" />
             </div>
-            <span class="muted small">{{ breakdown ? 'Çmimi i veturës me transport deri në Kosovë' : 'Çmimi në Kore, i konvertuar në EUR, pa transport dhe doganë' }}</span>
+            <span class="muted small">{{ $tr(breakdown ? 'Çmimi i veturës me transport deri në Kosovë' : 'Çmimi në Kore, i konvertuar në EUR, pa transport dhe doganë') }}</span>
             <span v-if="car.rating" class="muted small rate-note">
-              Krahasuar me {{ car.rating.peers }} vetura të ngjashme në Kore ({{ car.rating.basis === 'engine' ? 'model, karburant dhe motor i njëjtë' : 'model dhe karburant i njëjtë, çdo motor' }}, sipas vitit dhe kilometrave):
-              çmimi i pritur rreth <span class="num">{{ formatEur(sellingPriceEur(car.rating.expectedEur)) }}</span>.
+              {{ $tr('Krahasuar me') }} {{ car.rating.peers }} {{ $tr('vetura të ngjashme në Kore (') }}{{ $tr(car.rating.basis === 'engine' ? 'model, karburant dhe motor i njëjtë' : 'model dhe karburant i njëjtë, çdo motor') }}{{ $tr(', sipas vitit dhe kilometrave): çmimi i pritur rreth') }} <span class="num">{{ formatEur(sellingPriceEur(car.rating.expectedEur)) }}</span>.
             </span>
-            <span v-if="car.priceDropEur" class="drop small">Çmimi u ul për {{ formatEur(car.priceDropEur) }} në Kore</span>
+            <span v-if="car.priceDropEur" class="drop small">{{ $tr('Çmimi u ul për') }} {{ formatEur(car.priceDropEur) }} {{ $tr('në Kore') }}</span>
           </div>
           <div v-if="breakdown" class="rows">
-            <span><span>+ Transporti deri në Kosovë</span><strong class="ok">i përfshirë</strong></span>
+            <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><strong class="ok">{{ $tr('i përfshirë') }}</strong></span>
             <button type="button" class="duty-btn" :aria-expanded="showDuty" aria-controls="duty" @click="showDuty = !showDuty">
-              <span>+ Dogana (përafërsisht) <AppIcon name="chevron" :size="14" :style="showDuty ? 'transform: rotate(180deg)' : ''" /></span>
+              <span>{{ $tr('+ Dogana (përafërsisht)') }} <AppIcon name="chevron" :size="14" :style="showDuty ? 'transform: rotate(180deg)' : ''" /></span>
               <strong class="num">≈ {{ formatEur(car.duty.total) }}</strong>
             </button>
             <Transition name="open">
             <div v-show="showDuty" id="duty" class="duty">
-              <span><span>Dogana 10 %</span><span class="num">{{ formatEur(car.duty.customs) }}</span></span>
-              <span><span>Akciza</span><span class="num">{{ formatEur(car.duty.excise) }}</span></span>
-              <span><span>TVSH 18 %</span><span class="num">{{ formatEur(car.duty.vat) }}</span></span>
+              <span><span>{{ $tr('Dogana 10 %') }}</span><span class="num">{{ formatEur(car.duty.customs) }}</span></span>
+              <span><span>{{ $tr('Akciza') }}</span><span class="num">{{ formatEur(car.duty.excise) }}</span></span>
+              <span><span>{{ $tr('TVSH 18 %') }}</span><span class="num">{{ formatEur(car.duty.vat) }}</span></span>
             </div>
             </Transition>
-            <span class="total"><span>Me çelësa në dorë</span><span class="num">≈ {{ formatEur(car.priceEur + car.duty.total) }}</span></span>
-            <span class="muted tiny">Dogana është e përafërt; shumën e saktë e cakton dogana.</span>
+            <span class="total"><span>{{ $tr('Me çelësa në dorë') }}</span><span class="num">≈ {{ $tr(formatEur(car.priceEur + car.duty.total)) }}</span></span>
+            <span class="muted tiny">{{ $tr('Dogana është e përafërt; shumën e saktë e cakton dogana.') }}</span>
           </div>
           <NuxtLink v-else to="/#llogaritesi" class="calc-link">
-            <span><strong>Sa kushton deri në Kosovë?</strong><span class="muted small">Llogarisni transportin dhe doganën</span></span>
+            <span><strong>{{ $tr('Sa kushton deri në Kosovë?') }}</strong><span class="muted small">{{ $tr('Llogarisni transportin dhe doganën') }}</span></span>
             <AppIcon name="arrow" />
           </NuxtLink>
-          <p v-if="car.reserved" class="reserved">Kjo veturë është e rezervuar në Kore.</p>
-          <a :href="whatsappHref(contactText)" class="btn btn-acc btn-lg buy-cta" rel="noopener">Dua këtë veturë</a>
+          <p v-if="car.reserved" class="reserved">{{ $tr('Kjo veturë është e rezervuar në Kore.') }}</p>
+          <a :href="whatsappHref(contactText)" class="btn btn-acc btn-lg buy-cta" rel="noopener">{{ $tr('Dua këtë veturë') }}</a>
           <div class="buy-2">
-            <a :href="phoneHref()" class="btn btn-out"><AppIcon name="phone" :size="16" /> Telefono</a>
+            <a :href="phoneHref()" class="btn btn-out"><AppIcon name="phone" :size="16" /> {{ $tr('Telefono') }}</a>
             <a :href="whatsappHref(contactText)" class="btn btn-out" rel="noopener"><AppIcon name="chat" :size="16" /> WhatsApp</a>
           </div>
         </div>
         <div v-if="car.warranty" class="card warranty">
           <AppIcon name="shield" :size="20" />
-          <span>Garancion i prodhuesit në Kore: <strong>{{ car.warranty.months }} muaj</strong> / {{ formatNum(car.warranty.km) }} km nga regjistrimi i parë.</span>
+          <span>{{ $tr('Garancion i prodhuesit në Kore:') }} <strong>{{ car.warranty.months }} {{ $tr('muaj') }}</strong> / {{ formatNum(car.warranty.km) }} {{ $tr('km nga regjistrimi i parë.') }}</span>
         </div>
         <div class="code-box">
-          <span>Përmendni këtë kod kur na kontaktoni</span>
+          <span>{{ $tr('Përmendni këtë kod kur na kontaktoni') }}</span>
           <strong class="display num">{{ car.id }}</strong>
-          <span v-if="!loading">Disponueshmëria u kontrollua tani në Encar.</span>
+          <span v-if="!loading">{{ $tr('Disponueshmëria u kontrollua tani në Encar.') }}</span>
         </div>
       </aside>
 
       <div class="c-main">
-        <nav class="c-tabs" aria-label="Seksionet e veturës">
+        <nav class="c-tabs" :aria-label="$tr('Seksionet e veturës')">
           <a
             v-for="t in tabs" :key="t.id" :href="`#${t.id}`"
             :aria-current="activeTab === t.id ? 'location' : undefined" @click="activeTab = t.id"
-          >{{ t.l }}</a>
+          >{{ $tr(t.l) }}</a>
         </nav>
 
         <div v-if="loading && basics" class="card panel panel-later" role="status">
-          <strong class="display h-md">Detajet e plota nuk janë të disponueshme për momentin.</strong>
-          <p class="muted">Historia, kontrolli dhe pajisjet e kësaj veture shfaqen sapo të jenë të qasshme. Provoni përsëri më vonë ose na shkruani për këtë veturë.</p>
-          <NuxtLink to="/kontakt" class="btn btn-out">Na kontaktoni</NuxtLink>
+          <strong class="display h-md">{{ $tr('Detajet e plota nuk janë të disponueshme për momentin.') }}</strong>
+          <p class="muted">{{ $tr('Historia, kontrolli dhe pajisjet e kësaj veture shfaqen sapo të jenë të qasshme. Provoni përsëri më vonë ose na shkruani për këtë veturë.') }}</p>
+          <NuxtLink to="/kontakt" class="btn btn-out">{{ $tr('Na kontaktoni') }}</NuxtLink>
         </div>
         <div v-else-if="loading" class="panel-wait" role="status" aria-live="polite">
-          <span class="sr-only">Po ngarkohen të dhënat e veturës…</span>
+          <span class="sr-only">{{ $tr('Po ngarkohen të dhënat e veturës…') }}</span>
           <div v-for="n in 3" :key="n" class="card panel sk-panel" aria-hidden="true">
             <span class="sk-line sk-h" /><span class="sk-line" /><span class="sk-line" /><span class="sk-line sk-short" />
           </div>
@@ -333,23 +332,23 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 
         <section id="te-dhenat" class="panel card" aria-labelledby="h-specs">
           <div class="panel-head">
-            <h2 id="h-specs" class="display h-md">Të dhënat teknike</h2>
-            <div v-if="car.powerHp || car.powerKw" class="seg-sm" role="group" aria-label="Njësia e fuqisë">
-              <button type="button" :aria-pressed="unit === 'hp'" @click="unit = 'hp'">hp</button>
+            <h2 id="h-specs" class="display h-md">{{ $tr('Të dhënat teknike') }}</h2>
+            <div v-if="car.powerHp || car.powerKw" class="seg-sm" role="group" :aria-label="$tr('Njësia e fuqisë')">
+              <button type="button" :aria-pressed="unit === 'hp'" @click="unit = 'hp'">{{ $tr('hp') }}</button>
               <button type="button" :aria-pressed="unit === 'kW'" @click="unit = 'kW'">kW</button>
             </div>
           </div>
           <dl class="sp">
             <div v-for="[k, v, ic] in specs" :key="k" class="sp-t">
-              <dt><AppIcon :name="ic" :size="20" class="sp-ico" />{{ k }}</dt><dd class="num">{{ v }}</dd>
+              <dt><AppIcon :name="ic" :size="20" class="sp-ico" />{{ $tr(k) }}</dt><dd class="num">{{ $tr(v) }}</dd>
             </div>
             <div v-if="car.vin" class="sp-t sp-vin">
-              <dt><AppIcon name="hash" :size="20" class="sp-ico" />Numri VIN</dt>
+              <dt><AppIcon name="hash" :size="20" class="sp-ico" />{{ $tr('Numri VIN') }}</dt>
               <dd class="num"><span class="sp-vin-v">{{ car.vin }}</span>
                 <button type="button" class="sp-copy" @click="copyVin">
-                  <AppIcon :name="vinCopied ? 'check' : 'copy'" :size="15" />{{ vinCopied ? 'U kopjua' : 'Kopjo' }}
+                  <AppIcon :name="vinCopied ? 'check' : 'copy'" :size="15" />{{ $tr(vinCopied ? 'U kopjua' : 'Kopjo') }}
                 </button>
-                <span class="sr-only" aria-live="polite">{{ vinCopied ? 'VIN u kopjua' : '' }}</span>
+                <span class="sr-only" aria-live="polite">{{ $tr(vinCopied ? 'VIN u kopjua' : '') }}</span>
               </dd>
             </div>
           </dl>
@@ -357,9 +356,9 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 
         <section id="kontrolli" class="panel card" aria-labelledby="h-body">
           <div class="panel-head">
-            <h2 id="h-body" class="display h-md">Kontrolli i karrocerisë</h2>
+            <h2 id="h-body" class="display h-md">{{ $tr('Kontrolli i karrocerisë') }}</h2>
             <span v-if="car.inspection" class="status" :class="car.inspection.accident ? 'warn' : 'good'">
-              <AppIcon name="shield" :size="16" />{{ car.inspection.accident ? 'Me dëmtim strukturor' : 'Pa dëmtim strukturor' }}
+              <AppIcon name="shield" :size="16" />{{ $tr(car.inspection.accident ? 'Me dëmtim strukturor' : 'Pa dëmtim strukturor') }}
             </span>
           </div>
           <!-- The map only for cars with a real panel report; others show the inspection answers only. -->
@@ -367,73 +366,73 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
           <p v-else class="note muted">
             <AppIcon name="doc" />
             <span>
-              Inspektimi në Kore: {{ car.inspection ? (car.inspection.accident ? 'ka dëm strukturor' : 'pa dëm strukturor') : 'pa të dhëna' }}<template v-if="car.inspection">, {{ car.inspection.simpleRepair ? 'me riparime të thjeshta' : 'pa riparime të thjeshta' }}</template>.
+              {{ $tr('Inspektimi në Kore:') }} {{ $tr(car.inspection ? (car.inspection.accident ? 'ka dëm strukturor' : 'pa dëm strukturor') : 'pa të dhëna') }}<template v-if="car.inspection">, {{ $tr(car.inspection.simpleRepair ? 'me riparime të thjeshta' : 'pa riparime të thjeshta') }}</template>.
             </span>
           </p>
         </section>
 
         <section id="aksidentet" class="panel card" aria-labelledby="h-hist">
           <div class="panel-head">
-            <h2 id="h-hist" class="display h-md">Historia e veturës</h2>
+            <h2 id="h-hist" class="display h-md">{{ $tr('Historia e veturës') }}</h2>
             <span
               v-if="car.history" class="status"
               :class="car.history.ownAccidents + car.history.otherAccidents ? 'warn' : 'good'"
             >
               <AppIcon name="shield" :size="16" />
-              {{ car.history.ownAccidents + car.history.otherAccidents
+              {{ $tr(car.history.ownAccidents + car.history.otherAccidents
                 ? `${car.history.ownAccidents + car.history.otherAccidents} ngjarje të regjistruara`
-                : 'Pa aksidente të regjistruara' }}
+                : 'Pa aksidente të regjistruara') }}
             </span>
           </div>
           <template v-if="car.history">
             <div class="stats">
-              <div><span class="muted">Dëme në këtë veturë</span><strong class="display num">{{ car.history.ownAccidents }}</strong><span class="muted num">≈ {{ formatEur(car.history.ownAccidentCostEur) }} riparime</span></div>
-              <div><span class="muted">Dëme ndaj të tjerëve</span><strong class="display num">{{ car.history.otherAccidents }}</strong><span class="muted num">≈ {{ formatEur(car.history.otherAccidentCostEur) }}</span></div>
-              <div><span class="muted">Ndërrime pronari</span><strong class="display num">{{ car.history.ownerChanges }}</strong><span class="muted">sipas regjistrit</span></div>
-              <div><span class="muted">Regjistrimi i parë</span><strong class="display num">{{ car.firstReg }}</strong><span class="muted">në Kore</span></div>
+              <div><span class="muted">{{ $tr('Dëme në këtë veturë') }}</span><strong class="display num">{{ car.history.ownAccidents }}</strong><span class="muted num">≈ {{ formatEur(car.history.ownAccidentCostEur) }} {{ $tr('riparime') }}</span></div>
+              <div><span class="muted">{{ $tr('Dëme ndaj të tjerëve') }}</span><strong class="display num">{{ car.history.otherAccidents }}</strong><span class="muted num">≈ {{ formatEur(car.history.otherAccidentCostEur) }}</span></div>
+              <div><span class="muted">{{ $tr('Ndërrime pronari') }}</span><strong class="display num">{{ car.history.ownerChanges }}</strong><span class="muted">{{ $tr('sipas regjistrit') }}</span></div>
+              <div><span class="muted">{{ $tr('Regjistrimi i parë') }}</span><strong class="display num">{{ car.firstReg }}</strong><span class="muted">{{ $tr('në Kore') }}</span></div>
             </div>
             <dl class="specs hist">
-              <div v-for="r in historyRows" :key="r.k"><dt class="muted">{{ r.k }}</dt><dd :class="{ bad: r.bad, good: !r.bad && r.v === 'Jo' }">{{ r.v }}</dd></div>
-              <div v-if="car.inspection"><dt class="muted">Inspektimi: dëm strukturor</dt><dd :class="car.inspection.accident ? 'bad' : 'good'">{{ car.inspection.accident ? 'Po' : 'Jo' }}</dd></div>
-              <div v-if="car.inspection"><dt class="muted">Inspektimi: riparim i thjeshtë</dt><dd>{{ car.inspection.simpleRepair ? 'Po' : 'Jo' }}</dd></div>
-              <div v-if="car.liens"><dt class="muted">Sekuestrime / pengje</dt><dd :class="car.liens.seizures + car.liens.pledges ? 'bad' : 'good'">{{ car.liens.seizures }} / {{ car.liens.pledges }}</dd></div>
+              <div v-for="r in historyRows" :key="r.k"><dt class="muted">{{ $tr(r.k) }}</dt><dd :class="{ bad: r.bad, good: !r.bad && r.v === 'Jo' }">{{ $tr(r.v) }}</dd></div>
+              <div v-if="car.inspection"><dt class="muted">{{ $tr('Inspektimi: dëm strukturor') }}</dt><dd :class="car.inspection.accident ? 'bad' : 'good'">{{ car.inspection.accident ? 'Po' : 'Jo' }}</dd></div>
+              <div v-if="car.inspection"><dt class="muted">{{ $tr('Inspektimi: riparim i thjeshtë') }}</dt><dd>{{ $tr(car.inspection.simpleRepair ? 'Po' : 'Jo') }}</dd></div>
+              <div v-if="car.liens"><dt class="muted">{{ $tr('Sekuestrime / pengje') }}</dt><dd :class="car.liens.seizures + car.liens.pledges ? 'bad' : 'good'">{{ car.liens.seizures }} / {{ car.liens.pledges }}</dd></div>
             </dl>
             <p class="note muted">
               <AppIcon name="doc" />
-              <span>Të dhënat vijnë nga regjistri i sigurimeve në Kore. Kostot janë konvertuar nga KRW në EUR. Kosto riparimi nën €1,000 zakonisht do të thotë dëm kozmetik.</span>
+              <span>{{ $tr('Të dhënat vijnë nga regjistri i sigurimeve në Kore. Kostot janë konvertuar nga KRW në EUR. Kosto riparimi nën €1,000 zakonisht do të thotë dëm kozmetik.') }}</span>
             </p>
           </template>
-          <p v-else class="muted">Për këtë veturë Encar nuk ka publikuar historinë e sigurimeve. Na kontaktoni dhe e kërkojmë ne.</p>
+          <p v-else class="muted">{{ $tr('Për këtë veturë Encar nuk ka publikuar historinë e sigurimeve. Na kontaktoni dhe e kërkojmë ne.') }}</p>
         </section>
 
         <section v-if="car.options.length" id="opsionet" class="panel card" aria-labelledby="h-opts">
           <div class="panel-head">
-            <h2 id="h-opts" class="display h-md">Opsionet e veturës</h2>
-            <span class="muted num">{{ car.options.length }} opsione</span>
+            <h2 id="h-opts" class="display h-md">{{ $tr('Opsionet e veturës') }}</h2>
+            <span class="muted num">{{ car.options.length }} {{ $tr('opsione') }}</span>
           </div>
           <div class="eq-bar">
-            <p class="eq-sum"><strong class="num">{{ equipment.on }}</strong> nga {{ equipment.total }} pajisjet kryesore</p>
+            <p class="eq-sum"><strong class="num">{{ equipment.on }}</strong> {{ $tr('nga') }} {{ equipment.total }} {{ $tr('pajisjet kryesore') }}</p>
             <button type="button" class="eq-toggle" :aria-pressed="onlyHave" @click="onlyHave = !onlyHave">
-              <span class="eq-sw" aria-hidden="true" />Vetëm ato që i ka
+              <span class="eq-sw" aria-hidden="true" />{{ $tr('Vetëm ato që i ka') }}
             </button>
           </div>
           <section v-for="g in shownGroups" :key="g.id" class="eq-g" :aria-labelledby="`eq-${g.id}`">
-            <h3 :id="`eq-${g.id}`" class="eq-h">{{ g.label }} <span class="muted num">{{ g.on }}/{{ g.items.length }}</span></h3>
+            <h3 :id="`eq-${g.id}`" class="eq-h">{{ $tr(g.label) }} <span class="muted num">{{ g.on }}/{{ g.items.length }}</span></h3>
             <TransitionGroup tag="ul" name="eq" class="ke">
               <li v-for="k in g.shown" :key="k.id" class="ke-t" :class="{ on: k.on }">
                 <AppIcon :name="k.icon" :size="26" />
-                <span>{{ k.label }}</span>
-                <span class="sr-only">{{ k.on ? ': po' : ': nuk është në listë' }}</span>
+                <span>{{ $tr(k.label) }}</span>
+                <span class="sr-only">{{ $tr(k.on ? ': po' : ': nuk është në listë') }}</span>
               </li>
             </TransitionGroup>
           </section>
           <section v-if="equipment.others.length" class="eq-g" aria-labelledby="eq-others">
-            <h3 id="eq-others" class="eq-h">Të tjera në listën e shitësit <span class="muted num">{{ equipment.others.length }}</span></h3>
+            <h3 id="eq-others" class="eq-h">{{ $tr('Të tjera në listën e shitësit') }} <span class="muted num">{{ equipment.others.length }}</span></h3>
             <ul class="eq-others">
-              <li v-for="o in othersOpen ? equipment.others : equipment.others.slice(0, 12)" :key="o.code"><AppIcon name="check" :size="14" />{{ o.label }}</li>
+              <li v-for="o in othersOpen ? equipment.others : equipment.others.slice(0, 12)" :key="o.code"><AppIcon name="check" :size="14" />{{ $tr(o.label) }}</li>
             </ul>
             <button v-if="equipment.others.length > 12" type="button" class="og-more" :aria-expanded="othersOpen" @click="othersOpen = !othersOpen">
-              {{ othersOpen ? 'Më pak' : `+${equipment.others.length - 12} të tjera` }}
+              {{ $tr(othersOpen ? 'Më pak' : `+${equipment.others.length - 12} të tjera`) }}
               <AppIcon name="chevron" :size="14" :style="othersOpen ? 'transform: rotate(180deg)' : ''" />
             </button>
           </section>
@@ -446,8 +445,8 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
     <ClientOnly>
     <section v-if="similar?.length || similarStatus === 'pending'" class="section">
       <div class="section-head">
-        <h2 class="display h-lg">Vetura të ngjashme</h2>
-        <NuxtLink :to="{ path: '/vetura', query: { marka: car.make } }" class="link">Të gjitha {{ car.make }} <AppIcon name="arrow" /></NuxtLink>
+        <h2 class="display h-lg">{{ $tr('Vetura të ngjashme') }}</h2>
+        <NuxtLink :to="{ path: '/vetura', query: { marka: car.make } }" class="link">{{ $tr('Të gjitha') }} {{ car.make }} <AppIcon name="arrow" /></NuxtLink>
       </div>
       <div class="sim">
         <template v-if="similar?.length"><CarCard v-for="c in similar" :key="c.id" :car="c" /></template>
@@ -673,8 +672,8 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 @media (max-width: 680px) {
   .c-wrap { gap: 12px; }
   .c-thumbs { grid-auto-columns: 76px; gap: 6px; }
-  .c-tabs { top: 6px; }
-  .panel { padding: 22px; }
+  .c-tabs { top: calc(var(--header-height) + 6px); }
+  .panel { padding: 22px; scroll-margin-top: calc(var(--header-height) + 96px); }
   .specs { grid-template-columns: minmax(0, 1fr); }
   .buy { padding: 22px; }
   .sim { grid-template-columns: minmax(0, 1fr); }

@@ -13,6 +13,7 @@ const { data: total } = await useFetch('/api/cars', { transform: (r) => r.total 
 
 const ORIGIN: Record<(typeof MAKES)[number], string> = {
   Hyundai: 'Kore', Kia: 'Kore', Genesis: 'Kore', 'KG Mobility': 'Kore', 'Renault Korea': 'Kore',
+  BYD: 'Kinë', Lincoln: 'SHBA', Subaru: 'Japoni', Chrysler: 'SHBA',
   Chevrolet: 'SHBA', Tesla: 'SHBA',
   BMW: 'Gjermani', 'Mercedes-Benz': 'Gjermani', Audi: 'Gjermani', Volkswagen: 'Gjermani', Porsche: 'Gjermani',
   Volvo: 'Suedi', 'Land Rover': 'Britani', Lexus: 'Japoni', Toyota: 'Japoni',
@@ -52,41 +53,40 @@ const toMake = (name: string) => ({ path: '/vetura', query: { marka: name } })
 
 <template>
   <div>
-    <nav class="crumbs" aria-label="Vendndodhja">
-      <NuxtLink to="/" class="link">Ballina</NuxtLink><span aria-hidden="true">/</span>
-      <NuxtLink to="/vetura" class="link">Vetura</NuxtLink><span aria-hidden="true">/</span>
-      <span aria-current="page">Markat</span>
+    <nav class="crumbs" :aria-label="$tr('Vendndodhja')">
+      <NuxtLink to="/" class="link">{{ $tr('Ballina') }}</NuxtLink><span aria-hidden="true">/</span>
+      <NuxtLink to="/vetura" class="link">{{ $tr('Vetura') }}</NuxtLink><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ $tr('Markat') }}</span>
     </nav>
 
     <section class="br-hero">
       <div>
-        <span class="kicker">Markat</span>
-        <h1 class="display br-h1">Markat e veturave</h1>
+        <span class="kicker">{{ $tr('Markat') }}</span>
+        <h1 class="display br-h1">{{ $tr('Markat e veturave') }}</h1>
         <p class="muted br-lead">
-          Të gjitha markat që kemi nga Koreja:
-          <span class="num">{{ brands.length }} marka<template v-if="total">, {{ formatNum(total) }} vetura</template></span>.
-          Zgjidhni një markë për të parë veturat e saj.
+          {{ $tr('Të gjitha markat që kemi nga Koreja:') }}
+          <span class="num">{{ brands.length }} {{ $tr('marka') }}<template v-if="total">, {{ formatNum(total) }} {{ $tr('vetura') }}</template></span>{{ $tr('. Zgjidhni një markë për të parë veturat e saj.') }}
         </p>
       </div>
       <label class="br-search">
         <AppIcon name="search" :size="20" />
-        <span class="visually-hidden">Kërko markën</span>
-        <input v-model="query" type="search" placeholder="Kërko markën …" autocomplete="off">
+        <span class="visually-hidden">{{ $tr('Kërko markën') }}</span>
+        <input v-model="query" type="search" :placeholder="$tr('Kërko markën …')" autocomplete="off">
       </label>
     </section>
 
     <section class="br-sec">
-      <div class="br-pills" role="group" aria-label="Vendi i origjinës">
+      <div class="br-pills" role="group" :aria-label="$tr('Vendi i origjinës')">
         <button
           v-for="o in origins" :key="o.l" type="button" class="pill br-pill" :aria-pressed="origin === o.l"
           @click="origin = o.l"
         >
-          {{ o.l }}<span class="num br-pill-n">{{ o.n }}</span>
+          {{ $tr(o.l) }}<span class="num br-pill-n">{{ o.n }}</span>
         </button>
       </div>
     </section>
 
-    <section v-if="top.length" class="br-sec br-sec--top" aria-label="Markat kryesore">
+    <section v-if="top.length" class="br-sec br-sec--top" :aria-label="$tr('Markat kryesore')">
       <ul class="br-top">
         <li v-for="b in top" :key="b.name">
           <NuxtLink :to="toMake(b.name)" class="card br-tile">
@@ -96,7 +96,7 @@ const toMake = (name: string) => ({ path: '/vetura', query: { marka: name } })
             <span class="br-tile-row br-tile-row--end">
               <span class="br-tile-txt">
                 <strong class="display br-tile-name">{{ b.name }}</strong>
-                <span class="muted">Shiko veturat</span>
+                <span class="muted">{{ $tr('Shiko veturat') }}</span>
               </span>
               <span class="br-go" aria-hidden="true"><AppIcon name="arrow" /></span>
             </span>
@@ -106,7 +106,7 @@ const toMake = (name: string) => ({ path: '/vetura', query: { marka: name } })
     </section>
 
     <section class="br-sec br-sec--list" aria-labelledby="br-az">
-      <h2 id="br-az" class="br-az">{{ showTop ? 'Markat e tjera A–Z' : 'Markat A–Z' }}</h2>
+      <h2 id="br-az" class="br-az">{{ $tr(showTop ? 'Markat e tjera A–Z' : 'Markat A–Z') }}</h2>
       <ul v-if="rest.length" class="br-grid">
         <li v-for="b in rest" :key="b.name">
           <NuxtLink :to="toMake(b.name)" class="br-item">
@@ -118,7 +118,7 @@ const toMake = (name: string) => ({ path: '/vetura', query: { marka: name } })
         </li>
       </ul>
       <p v-else class="card br-empty muted" role="status">
-        {{ query.trim() ? 'Asnjë markë me këtë emër.' : 'Asnjë markë tjetër nga ky vend.' }}
+        {{ $tr(query.trim() ? 'Asnjë markë me këtë emër.' : 'Asnjë markë tjetër nga ky vend.') }}
       </p>
     </section>
   </div>

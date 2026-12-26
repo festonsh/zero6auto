@@ -67,12 +67,12 @@ function up(e: PointerEvent) {
 </script>
 
 <template>
-  <dialog ref="dialog" class="lb" :aria-label="`Fotot e ${name}`" @close="onClose" @keydown="onKey">
+  <dialog ref="dialog" class="lb" :aria-label="$tr(`Fotot e ${name}`)" @close="onClose" @keydown="onKey">
     <template v-if="open && photo">
       <header class="lb-top">
         <span class="num lb-count" aria-live="polite">{{ index + 1 }} / {{ photos.length }}</span>
         <span class="lb-name">{{ name }}</span>
-        <button type="button" class="lb-btn" aria-label="Mbyll fotot" @click="open = false">
+        <button type="button" class="lb-btn" :aria-label="$tr('Mbyll fotot')" @click="open = false">
           <AppIcon name="close" />
         </button>
       </header>
@@ -91,19 +91,19 @@ function up(e: PointerEvent) {
           >
         </div>
         <template v-if="photos.length > 1">
-          <button type="button" class="lb-btn lb-nav lb-prev" aria-label="Foto e mëparshme" @click="go(-1)">
+          <button type="button" class="lb-btn lb-nav lb-prev" :aria-label="$tr('Foto e mëparshme')" @click="go(-1)">
             <AppIcon name="arrow" style="transform: scaleX(-1)" />
           </button>
-          <button type="button" class="lb-btn lb-nav lb-next" aria-label="Foto tjetër" @click="go(1)">
+          <button type="button" class="lb-btn lb-nav lb-next" :aria-label="$tr('Foto tjetër')" @click="go(1)">
             <AppIcon name="arrow" />
           </button>
         </template>
       </div>
 
-      <div v-if="photos.length > 1" ref="strip" class="lb-strip" role="group" aria-label="Zgjidh foton">
+      <div v-if="photos.length > 1" ref="strip" class="lb-strip" role="group" :aria-label="$tr('Zgjidh foton')">
         <button
           v-for="(p, i) in photos" :key="p" type="button" class="lb-thumb" :aria-pressed="i === index"
-          :aria-label="`Foto ${i + 1}`" @click="index = i"
+          :aria-label="$tr(`Foto ${i + 1}`)" @click="index = i"
         >
           <img :src="photoAt(p, 320, 240)" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="120">
         </button>

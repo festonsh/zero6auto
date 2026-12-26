@@ -6,11 +6,13 @@ import type { RouterConfig } from '@nuxt/schema'
  * Back/Forward restore the old position without animation.
  * A new page starts at the top, without animation, once it has replaced the old one.
  */
-/** Allow space for the sticky car tabs above the heading. */
+/** Allow space for the mobile header and sticky car tabs above the heading. */
 function stickyOffset(): number {
   if (!import.meta.client) return 0
   const bar = document.querySelector<HTMLElement>('.c-tabs')
-  return bar ? bar.offsetHeight + 12 : 0
+  const header = document.querySelector<HTMLElement>('.h-root')
+  const inset = header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0
+  return inset + (bar ? bar.offsetHeight + 12 : 0)
 }
 
 export default {

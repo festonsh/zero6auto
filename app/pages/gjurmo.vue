@@ -118,50 +118,50 @@ const HOW = [
     <section class="sec-edge">
       <div class="hero">
         <div class="hero-txt">
-          <span class="kicker kicker--dark">Gjurmo veturën</span>
-          <h1 class="display hero-h">Vetura juaj<br><span class="acc">është në rrugë.</span></h1>
-          <p class="hero-lead">Me numrin e shasisë (VIN) ose kodin e porosisë shihni ku ndodhet anija dhe kur pritet në Durrës.</p>
+          <span class="kicker kicker--dark">{{ $tr('Gjurmo veturën') }}</span>
+          <h1 class="display hero-h">{{ $tr('Vetura juaj') }}<br><span class="acc">{{ $tr('është në rrugë.') }}</span></h1>
+          <p class="hero-lead">{{ $tr('Me numrin e shasisë (VIN) ose kodin e porosisë shihni ku ndodhet anija dhe kur pritet në Durrës.') }}</p>
         </div>
 
         <form class="find" novalidate aria-labelledby="find-h" @submit.prevent="track">
-          <h2 id="find-h" class="display find-h">Gjeni veturën</h2>
-          <div class="modes" role="group" aria-label="Kërko me">
+          <h2 id="find-h" class="display find-h">{{ $tr('Gjeni veturën') }}</h2>
+          <div class="modes" role="group" :aria-label="$tr('Kërko me')">
             <button
               v-for="m in MODES" :key="m.id" type="button" class="mode"
               :aria-pressed="mode === m.id" @click="pickMode(m.id)"
-            >{{ m.label }}</button>
+            >{{ $tr(m.label) }}</button>
           </div>
           <div class="field-wrap">
-            <label for="track-code" class="field-lab">{{ current.field }}</label>
+            <label for="track-code" class="field-lab">{{ $tr(current.field) }}</label>
             <span class="field" :class="{ 'is-bad': error }">
               <input
                 id="track-code" :value="value" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
-                spellcheck="false" :maxlength="current.max" :placeholder="current.placeholder"
+                spellcheck="false" :maxlength="current.max" :placeholder="$tr(current.placeholder)"
                 :aria-invalid="error ? 'true' : undefined" :aria-describedby="describedBy" @input="onInput"
               >
               <span class="num count" aria-hidden="true">{{ value.length }}/{{ current.max }}</span>
             </span>
-            <span id="track-hint" class="field-hint">{{ current.hint }}</span>
+            <span id="track-hint" class="field-hint">{{ $tr(current.hint) }}</span>
             <span id="track-err" class="field-err" aria-live="polite">
               <template v-if="error">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></svg>
-                {{ error }}
+                {{ $tr(error) }}
               </template>
             </span>
           </div>
-          <button type="submit" class="btn btn-acc go">Gjurmo veturën</button>
+          <button type="submit" class="btn btn-acc go">{{ $tr('Gjurmo veturën') }}</button>
           <div role="status" aria-live="polite" class="status-slot">
             <p v-if="submitted" class="status">
               <AppIcon name="chat" :size="18" />
               <span>
-                Gjurmimi online aktivizohet së shpejti. Për gjendjen e porosisë suaj na shkruani në WhatsApp<template v-if="!waLink"> ({{ WHATSAPP }})</template>.
-                <a v-if="waLink" :href="waLink" class="status-link" rel="noopener" target="_blank">Hap WhatsApp</a>
+                {{ $tr('Gjurmimi online aktivizohet së shpejti. Për gjendjen e porosisë suaj na shkruani në WhatsApp') }}<template v-if="!waLink"> ({{ WHATSAPP }})</template>.
+                <a v-if="waLink" :href="waLink" class="status-link" rel="noopener" target="_blank">{{ $tr('Hap WhatsApp') }}</a>
               </span>
             </p>
           </div>
           <div class="find-foot">
-            <span>Pozicioni i anijes do të përditësohet disa herë në ditë.</span>
-            <a v-if="waLink" :href="waLink" class="link" rel="noopener" target="_blank">Na shkruani në WhatsApp</a>
+            <span>{{ $tr('Pozicioni i anijes do të përditësohet disa herë në ditë.') }}</span>
+            <a v-if="waLink" :href="waLink" class="link" rel="noopener" target="_blank">{{ $tr('Na shkruani në WhatsApp') }}</a>
             <span v-else class="find-wa">WhatsApp: {{ WHATSAPP }}</span>
           </div>
         </form>
@@ -170,15 +170,15 @@ const HOW = [
 
     <!-- Sample shipment -->
     <section class="sec-edge sec-tight" aria-labelledby="sample-h">
-      <h2 id="sample-h" class="visually-hidden">Shembull i një dërgese</h2>
+      <h2 id="sample-h" class="visually-hidden">{{ $tr('Shembull i një dërgese') }}</h2>
       <div class="result">
         <div class="map">
           <div class="map-top">
-            <span class="badge">Shembull</span>
+            <span class="badge">{{ $tr('Shembull') }}</span>
             <span class="map-pill"><span class="dot-ok" aria-hidden="true" />{{ SAMPLE.updated }}</span>
           </div>
           <div class="map-stage">
-            <svg viewBox="70 115 780 380" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="`Rruga e anijes: nga ${SAMPLE.from.name} deri në ${SAMPLE.to.name}. Anija është në det.`">
+            <svg viewBox="70 115 780 380" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="$tr(`Rruga e anijes: nga ${SAMPLE.from.name} deri në ${SAMPLE.to.name}. Anija është në det.`)">
               <path d="M130 250 C 220 330, 300 420, 420 440 S 640 420, 700 330 S 760 210, 790 180" fill="none" class="route-todo" stroke-width="2" stroke-dasharray="4 8" />
               <path class="route-done" d="M790 180 C 770 210, 740 280, 700 330 S 560 450, 420 440" fill="none" stroke-width="3" stroke-linecap="round" />
               <circle cx="790" cy="180" r="8" class="fill-acc" />
@@ -190,18 +190,18 @@ const HOW = [
               </g>
               <text class="lbl-from" x="842" y="122" text-anchor="end">
                 <tspan class="m-name" x="842">{{ SAMPLE.from.name }}</tspan>
-                <tspan class="m-note" x="842" dy="1.45em">{{ SAMPLE.from.note }}</tspan>
+                <tspan class="m-note" x="842" dy="1.45em">{{ $tr(SAMPLE.from.note) }}</tspan>
               </text>
               <text class="lbl-to" x="62" y="186">
                 <tspan class="m-name" x="62">{{ SAMPLE.to.name }}</tspan>
-                <tspan class="m-note" x="62" dy="1.45em">{{ SAMPLE.to.note }}</tspan>
+                <tspan class="m-note" x="62" dy="1.45em">{{ $tr(SAMPLE.to.note) }}</tspan>
               </text>
             </svg>
           </div>
           <dl class="ship">
             <div v-for="[k, v] in SAMPLE.ship" :key="k">
-              <dt>{{ k }}</dt>
-              <dd class="num">{{ v }}</dd>
+              <dt>{{ $tr(k) }}</dt>
+              <dd class="num">{{ $tr(v) }}</dd>
             </div>
           </dl>
         </div>
@@ -212,7 +212,7 @@ const HOW = [
               <svg width="56" height="32" viewBox="0 0 56 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22v-5l6-2 7-7h18l9 7 7 2v5h-5M14 22H9M42 22H19" /><circle cx="14" cy="23" r="4.5" /><circle cx="42" cy="23" r="4.5" /></svg>
             </span>
             <span class="sum-id">
-              <span class="badge badge-sm">Shembull</span>
+              <span class="badge badge-sm">{{ $tr('Shembull') }}</span>
               <strong class="display sum-name">{{ SAMPLE.car }}</strong>
               <span class="num muted sm">{{ SAMPLE.ids }}</span>
             </span>
@@ -224,16 +224,16 @@ const HOW = [
                 <AppIcon v-if="i < SAMPLE.now" name="check" :size="16" />
               </span>
               <span class="stxt">
-                <strong :class="{ 'is-future': i > SAMPLE.now }">{{ l }}<span class="visually-hidden"> ({{ STATE_LABEL(i) }})</span></strong>
-                <span class="muted sm">{{ d }}</span>
+                <strong :class="{ 'is-future': i > SAMPLE.now }">{{ $tr(l) }}<span class="visually-hidden"> ({{ STATE_LABEL(i) }})</span></strong>
+                <span class="muted sm">{{ $tr(d) }}</span>
               </span>
               <span class="num muted sm sdate">{{ date }}</span>
             </li>
           </ol>
 
-          <ul class="docs" aria-label="Dokumentet e porosisë (shembull)">
+          <ul class="docs" :aria-label="$tr('Dokumentet e porosisë (shembull)')">
             <li v-for="d in SAMPLE.docs" :key="d" class="doc">
-              <AppIcon name="doc" :size="18" class="doc-ico" />{{ d }}
+              <AppIcon name="doc" :size="18" class="doc-ico" />{{ $tr(d) }}
             </li>
           </ul>
         </div>
@@ -242,13 +242,13 @@ const HOW = [
 
     <!-- How it works -->
     <section class="sec-how">
-      <h2 class="display how-h">Tri gjëra që duhet t'i dini</h2>
+      <h2 class="display how-h">{{ $tr('Tri gjëra që duhet t\'i dini') }}</h2>
       <ol class="how">
         <li v-for="[n, t, d] in HOW" :key="n" class="card how-card">
           <span class="num how-n" aria-hidden="true">{{ n }}</span>
           <div>
             <strong class="display how-t">{{ t }}</strong>
-            <p class="muted how-d">{{ d }}</p>
+            <p class="muted how-d">{{ $tr(d) }}</p>
           </div>
         </li>
       </ol>

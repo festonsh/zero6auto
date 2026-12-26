@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterCars, needsLiveSearch, parseFilters } from '../shared/utils/search'
+import { filtersToQuery, filtersToEncar, matchesSelection, searchVariant, toggleSelection, filterCars, needsLiveSearch, parseFilters } from '../shared/utils/search'
 
 const car = (id: string, make: string, model: string, fuelKind: string, priceEur: number, firstReg: string, km: number) =>
   ({ id, make, model, fuelKind, priceEur, firstReg, km })
@@ -34,5 +34,20 @@ describe('filterCars', () => {
   it('body, colour and transmission need a live search', () => {
     expect(needsLiveSearch(parseFilters({ marka: 'BMW' }))).toBe(false)
     expect(needsLiveSearch(parseFilters({ lloji: 'suv' }))).toBe(true)
+  })
+})
+
+describe('multiple search choices', () => {
+  it('keeps the choices in the URL and sends only supported single values upstream', () => {
+    const f = parseFilters({ marka: 'bmw|Audi|BMW|Invalid', karburanti: 'diesel|gasoline', vitiNga: '2015' })
+    expect(filtersToQuery(f)).toEqual({ marka: 'BMW|Audi', karburanti: 'diesel|gasoline', vitiNga: '2015' })
+    expect(filtersToEncar(f, n => n)).toEqual({ yearFrom: '2015', count: '24', page: '0' })
+    expect(CARS.filter(c => matchesSelection(c, f)).map(c => c.id)).toEqual(['1', '2', '3'])
+    expect(toggleSelection(f.make, 'BMW')).toBe('Audi')
+  })
+  it('accepts only a selected result tab and preserves deep pagination', () => {
+    const f = parseFilters({ ngjyra: 'white|black', faqja: '5000' })
+    expect(searchVariant(f, { tab_color: 'red' }).color).toBe('white')
+    expect(filtersToEncar(searchVariant(f, { tab_color: 'black' }), n => n)).toMatchObject({ color: 'black', page: '4999' })
   })
 })

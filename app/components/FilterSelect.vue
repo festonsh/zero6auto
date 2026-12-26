@@ -15,22 +15,33 @@ const props = defineProps<{
   placeholder: string
   disabled?: boolean
   hint?: string
+  multiple?: boolean
 }>()
 const model = defineModel<string>({ default: '' })
 const id = useId()
+const picked = computed(() => selections(model.value))
+const selection = computed({
+  get: () => props.multiple && picked.value.length > 1 ? '' : model.value,
+  set: (v: string) => { model.value = props.multiple ? toggleSelection(model.value, v) : v },
+})
 </script>
 
 <template>
   <div class="fs" :class="{ off: disabled }">
-    <label :for="id" class="fs-label">{{ label }}</label>
+    <label :for="id" class="fs-label">{{ $tr(label) }}</label>
     <div class="fs-box">
-      <select :id="id" v-model="model" :disabled="disabled" :class="{ empty: !model }" :aria-describedby="hint ? `${id}-h` : undefined">
-        <option value="">{{ placeholder }}</option>
-        <option v-for="o in props.options" :key="o.value" :value="o.value">{{ o.label }}</option>
+      <select :id="id" v-model="selection" :disabled="disabled" :class="{ empty: !model }" :aria-describedby="hint ? `${id}-h` : undefined">
+        <option value="">{{ $tr(multiple && picked.length > 1 ? '+ Shto zgjedhje' : placeholder) }}</option>
+        <option v-for="o in props.options" :disabled="multiple && picked.includes(o.value)" :key="o.value" :value="o.value">{{ $tr(o.label) }}</option>
       </select>
       <AppIcon name="chevron" :size="16" class="fs-chev" aria-hidden="true" />
     </div>
-    <small v-if="hint" :id="`${id}-h`" class="muted fs-hint">{{ hint }}</small>
+    <div v-if="multiple && model" class="fs-picked">
+      <button v-for="v in picked" :key="v" type="button" class="pill" :aria-label="$tr(`Hiq ${v}`)" @click="model = toggleSelection(model, v)">
+        {{ $tr(options.find(o => o.value === v)?.label || v) }} <AppIcon name="close" :size="14" />
+      </button>
+    </div>
+    <small v-if="hint" :id="`${id}-h`" class="muted fs-hint">{{ $tr(hint) }}</small>
   </div>
 </template>
 
@@ -38,6 +49,8 @@ const id = useId()
 .fs { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fs-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .fs-box { position: relative; }
+.fs-picked { display: flex; flex-wrap: wrap; gap: 6px; }
+.fs-picked .pill { max-width: 100%; height: auto; min-height: 40px; padding: 6px 10px; overflow-wrap: anywhere; }
 .fs select {
   width: 100%; height: 52px; padding: 0 44px 0 16px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 500;

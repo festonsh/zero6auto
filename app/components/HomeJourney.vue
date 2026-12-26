@@ -96,16 +96,16 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   <section id="rreth-nesh" class="section jr" aria-labelledby="jr-h">
     <div class="jr-top">
       <div class="jr-title">
-        <span class="kicker">Rreth nesh</span>
-        <h2 id="jr-h" class="display jr-h">Nga Korea, deri<br>te dera <span class="jr-acc">juaj.</span></h2>
+        <span class="kicker">{{ $tr('Rreth nesh') }}</span>
+        <h2 id="jr-h" class="display jr-h">{{ $tr('Nga Korea, deri') }}<br>{{ $tr('te dera') }} <span class="jr-acc">{{ $tr('juaj.') }}</span></h2>
       </div>
       <div class="jr-copy">
-        <p>Ju zgjidhni veturën. Ne e inspektojmë në Kore para porosisë, e transportojmë dhe jua dorëzojmë me garancion.</p>
-        <p>Që nga viti 2019 importojmë vetura në Kosovë, Shqipëri dhe Maqedoni të Veriut: vetëm me histori të qartë, kilometra realë dhe dokumente në rregull.</p>
+        <p>{{ $tr('Ju zgjidhni veturën. Ne e inspektojmë në Kore para porosisë, e transportojmë dhe jua dorëzojmë me garancion.') }}</p>
+        <p>{{ $tr('Që nga viti 2019 importojmë vetura në Kosovë, Shqipëri dhe Maqedoni të Veriut: vetëm me histori të qartë, kilometra realë dhe dokumente në rregull.') }}</p>
         <dl class="jr-stats">
           <div v-for="s in STATS" :key="s.k">
-            <dt>{{ s.k }}</dt>
-            <dd class="display num">{{ s.v }}</dd>
+            <dt>{{ $tr(s.k) }}</dt>
+            <dd class="display num">{{ $tr(s.v) }}</dd>
           </div>
         </dl>
       </div>
@@ -115,17 +115,17 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
       <div class="jr-main">
         <div class="jr-ends">
           <div class="jr-end">
-            <span class="jr-end-k">Nisja</span>
+            <span class="jr-end-k">{{ $tr('Nisja') }}</span>
             <strong class="display">Incheon</strong>
-            <span class="jr-end-s">Kore e Jugut · inspektimi dhe ngarkimi</span>
+            <span class="jr-end-s">{{ $tr('Kore e Jugut · inspektimi dhe ngarkimi') }}</span>
           </div>
           <div class="jr-day" aria-hidden="true">
-            <span>Dita</span><strong class="display num">{{ day }}</strong><span>nga {{ TOTAL }}</span>
+            <span>{{ $tr('Dita') }}</span><strong class="display num">{{ day }}</strong><span>{{ $tr('nga') }} {{ TOTAL }}</span>
           </div>
           <div class="jr-end jr-end--to">
-            <span class="jr-end-k">Dorëzimi</span>
+            <span class="jr-end-k">{{ $tr('Dorëzimi') }}</span>
             <strong class="display">Prishtinë</strong>
-            <span class="jr-end-s">Kosovë · showroom ose te dera</span>
+            <span class="jr-end-s">{{ $tr('Kosovë · showroom ose te dera') }}</span>
           </div>
         </div>
 
@@ -139,18 +139,18 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
           <span class="jr-ship"><AppIcon name="car" :size="18" /></span>
         </div>
 
-        <div class="jr-legs" role="group" aria-label="Etapat e rrugës">
+        <div class="jr-legs" role="group" :aria-label="$tr('Etapat e rrugës')">
           <button v-for="(l, i) in LEGS" :key="l.l" type="button" :aria-pressed="leg === i" @click="pick(i)">
-            <span class="num jr-leg-d">{{ l.d }}</span><span class="jr-leg-l">{{ l.l }}</span>
+            <span class="num jr-leg-d">{{ $tr(l.d) }}</span><span class="jr-leg-l">{{ $tr(l.l) }}</span>
           </button>
         </div>
       </div>
 
       <div class="jr-stub">
-        <span class="jr-stub-k">Afati zakonisht</span>
-        <strong class="display num jr-stub-v">35–50 <span>ditë</span></strong>
-        <p class="jr-note" :aria-live="acted ? 'polite' : 'off'">{{ LEGS[leg]!.note }}</p>
-        <button type="button" class="jr-replay" @click="play"><AppIcon name="arrow" :size="16" /> Shiko rrugën përsëri</button>
+        <span class="jr-stub-k">{{ $tr('Afati zakonisht') }}</span>
+        <strong class="display num jr-stub-v">35–50 <span>{{ $tr('ditë') }}</span></strong>
+        <p class="jr-note" :aria-live="acted ? 'polite' : 'off'">{{ $tr(LEGS[leg]!.note) }}</p>
+        <button type="button" class="jr-replay" @click="play"><AppIcon name="arrow" :size="16" /> {{ $tr('Shiko rrugën përsëri') }}</button>
       </div>
     </div>
   </section>

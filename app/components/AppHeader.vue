@@ -2,6 +2,37 @@
 const route = useRoute()
 const { count } = useFavourites()
 const open = ref(false)
+const compact = ref(false)
+const stuck = ref(false)
+let lastY = 0
+let phone: MediaQueryList | undefined
+
+function trackScroll() {
+  // Clamp Safari's elastic scroll and ignore small changes in direction.
+  const page = document.documentElement
+  const y = Math.max(0, Math.min(window.scrollY, page.scrollHeight - page.clientHeight))
+  stuck.value = y >= 12
+  if (y <= 12) compact.value = false
+  else if (!open.value && Math.abs(y - lastY) < 10) return
+  else if (!open.value) compact.value = y > lastY
+  lastY = y
+}
+function syncHeader() {
+  window.removeEventListener('scroll', trackScroll)
+  compact.value = false
+  lastY = window.scrollY
+  stuck.value = !!phone?.matches && lastY >= 12
+  if (phone?.matches) window.addEventListener('scroll', trackScroll, { passive: true })
+}
+onMounted(() => {
+  phone = window.matchMedia('(max-width: 680px)')
+  phone.addEventListener('change', syncHeader)
+  syncHeader()
+})
+onBeforeUnmount(() => {
+  phone?.removeEventListener('change', syncHeader)
+  window.removeEventListener('scroll', trackScroll)
+})
 
 /** Same five links as the design header. Stock badge only when there are cars in stock. */
 const STOCK_COUNT: number = 0
@@ -13,12 +44,16 @@ const NAV = [
   { label: 'Gjurmo veturën', to: '/gjurmo' },
 ]
 
-// Language: only Albanian content exists today, so EN/DE are shown as coming soon, not as working switches.
+const { $locale: language } = useNuxtApp()
 const LANGS = [
-  { code: 'SQ', label: 'Shqip', ready: true },
-  { code: 'EN', label: 'English', ready: false },
-  { code: 'DE', label: 'Deutsch', ready: false },
-]
+  { code: 'sq', label: 'Shqip' },
+  { code: 'en', label: 'English' },
+  { code: 'de', label: 'Deutsch' },
+] as const
+function setLanguage(code: typeof LANGS[number]['code']) {
+  language.value = code
+  menu.value = null
+}
 // One dropdown open at a time (language or delivery country).
 const menu = ref<'lang' | 'country' | null>(null)
 const langOpen = computed(() => menu.value === 'lang')
@@ -63,30 +98,30 @@ watch(() => route.fullPath, () => { open.value = false; menu.value = null })
 </script>
 
 <template>
-  <header class="h-root">
+  <header class="h-root" :class="{ stuck, compact: compact && !open }">
     <div class="h-bar">
-      <NuxtLink to="/" aria-label="zero6auto, ballina"><AppLogo text-only /></NuxtLink>
-      <nav class="h-nav" aria-label="Navigimi kryesor">
+      <NuxtLink to="/" :aria-label="$tr('zero6auto, ballina')"><AppLogo text-only /></NuxtLink>
+      <nav class="h-nav" :aria-label="$tr('Navigimi kryesor')">
         <NuxtLink v-for="n in NAV" :key="n.to" :to="n.to" class="h-link" :aria-current="isActive(n.to) ? 'page' : undefined">
-          {{ n.label }}<span v-if="n.badge" class="num h-badge">{{ n.badge }}</span>
+          {{ $tr(n.label) }}<span v-if="n.badge" class="num h-badge">{{ n.badge }}</span>
         </NuxtLink>
       </nav>
       <div class="h-tools">
-        <NuxtLink to="/te-ruajturat" class="h-fav" :aria-label="`Të ruajturat: ${count}`">
+        <NuxtLink to="/te-ruajturat" class="h-fav" :aria-label="$tr(`Të ruajturat: ${count}`)">
           <AppIcon name="heart" :size="20" />
           <ClientOnly><span class="num h-fav-n" aria-hidden="true">{{ count }}</span></ClientOnly>
         </NuxtLink>
         <div ref="langRoot" class="h-lang">
-          <button type="button" class="h-pill" :aria-expanded="langOpen" aria-controls="h-langs" aria-label="Gjuha: Shqip" @click="toggle('lang')">
+          <button type="button" class="h-pill" :aria-expanded="langOpen" aria-controls="h-langs" :aria-label="$tr('Gjuha')" @click="toggle('lang')">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
-            SQ<AppIcon name="chevron" :size="14" :style="langOpen ? 'transform: rotate(180deg)' : ''" />
+            {{ language.toUpperCase() }}<AppIcon name="chevron" :size="14" :style="langOpen ? 'transform: rotate(180deg)' : ''" />
           </button>
           <Transition name="open">
             <ul v-show="langOpen" id="h-langs" class="h-langs">
               <li v-for="l in LANGS" :key="l.code">
-                <span class="h-lang-o" :class="{ on: l.ready }" :aria-current="l.ready ? 'true' : undefined">
-                  {{ l.label }}<small v-if="!l.ready" class="muted">së shpejti</small>
-                </span>
+                <button type="button" class="h-lang-o" :lang="l.code" :class="{ on: l.code === language }" :aria-pressed="l.code === language" @click="setLanguage(l.code)">
+                  {{ l.label }}<AppIcon v-if="l.code === language" name="check" :size="16" />
+                </button>
               </li>
             </ul>
           </Transition>
@@ -94,47 +129,47 @@ watch(() => route.fullPath, () => { open.value = false; menu.value = null })
         <div ref="countryRoot" class="h-lang h-country">
           <button
             type="button" class="h-pill" :aria-expanded="countryOpen" aria-controls="h-countries"
-            :aria-label="`Vendi i dorëzimit: ${COUNTRIES[country]}`" @click="toggle('country')"
+            :aria-label="$tr(`Vendi i dorëzimit: ${COUNTRIES[country]}`)" @click="toggle('country')"
           >
-            <AppIcon name="pin" />{{ COUNTRIES[country] }}<AppIcon name="chevron" :size="14" :style="countryOpen ? 'transform: rotate(180deg)' : ''" />
+            <AppIcon name="pin" />{{ $tr(COUNTRIES[country]) }}<AppIcon name="chevron" :size="14" :style="countryOpen ? 'transform: rotate(180deg)' : ''" />
           </button>
           <Transition name="open">
-            <ul v-show="countryOpen" id="h-countries" class="h-langs" aria-label="Vendi i dorëzimit">
+            <ul v-show="countryOpen" id="h-countries" class="h-langs" :aria-label="$tr('Vendi i dorëzimit')">
               <li v-for="(c, i) in COUNTRIES" :key="c">
                 <button type="button" class="h-lang-o" :class="{ on: i === country }" :aria-pressed="i === country" @click="pickCountry(i)">
-                  {{ c }}<AppIcon v-if="i === country" name="check" :size="16" />
+                  {{ $tr(c) }}<AppIcon v-if="i === country" name="check" :size="16" />
                 </button>
               </li>
             </ul>
           </Transition>
         </div>
-        <NuxtLink to="/kontakt" class="btn btn-acc h-cta" aria-label="Na kontaktoni">
-          <AppIcon name="phone" /><span class="h-cta-t">Na kontaktoni</span>
+        <NuxtLink to="/kontakt" class="btn btn-acc h-cta" :aria-label="$tr('Na kontaktoni')">
+          <AppIcon name="phone" /><span class="h-cta-t">{{ $tr('Na kontaktoni') }}</span>
         </NuxtLink>
         <button
           type="button" class="btn btn-soft btn-icon h-burger" :aria-expanded="open" aria-controls="h-drawer"
-          :aria-label="open ? 'Mbyll menynë' : 'Hap menynë'" @click="open = !open"
+          :aria-label="$tr(open ? 'Mbyll menynë' : 'Hap menynë')" @click="open = !open"
         >
           <AppIcon :name="open ? 'close' : 'menu'" :size="20" />
         </button>
       </div>
     </div>
     <div v-show="open" id="h-drawer" class="h-drawer">
-      <nav aria-label="Navigimi në celular">
+      <nav :aria-label="$tr('Navigimi në celular')">
         <NuxtLink v-for="n in NAV" :key="n.to" :to="n.to" class="h-mlink" :aria-current="isActive(n.to) ? 'page' : undefined">
-          <span>{{ n.label }}</span><span v-if="n.badge" class="num h-badge">{{ n.badge }}</span>
+          <span>{{ $tr(n.label) }}</span><span v-if="n.badge" class="num h-badge">{{ n.badge }}</span>
         </NuxtLink>
       </nav>
       <div class="h-mtools">
-        <span v-for="l in LANGS" :key="l.code" class="h-chip" :class="{ on: l.ready }" :title="l.ready ? l.label : `${l.label} (së shpejti)`">{{ l.code }}</span>
+        <button v-for="l in LANGS" :key="l.code" type="button" class="h-chip" :class="{ on: l.code === language }" :lang="l.code" :aria-label="l.label" :aria-pressed="l.code === language" @click="setLanguage(l.code)">{{ l.code.toUpperCase() }}</button>
         <label class="h-pill h-mcountry">
-          <AppIcon name="pin" :size="16" /><span class="sr-only">Vendi i dorëzimit</span>
+          <AppIcon name="pin" :size="16" /><span class="sr-only">{{ $tr('Vendi i dorëzimit') }}</span>
           <select :value="country" @change="pickCountry(Number(($event.target as HTMLSelectElement).value))">
-            <option v-for="(c, i) in COUNTRIES" :key="c" :value="i">{{ c }}</option>
+            <option v-for="(c, i) in COUNTRIES" :key="c" :value="i">{{ $tr(c) }}</option>
           </select>
         </label>
       </div>
-      <NuxtLink to="/kontakt" class="btn btn-acc btn-lg"><AppIcon name="phone" />Na kontaktoni</NuxtLink>
+      <NuxtLink to="/kontakt" class="btn btn-acc btn-lg"><AppIcon name="phone" />{{ $tr('Na kontaktoni') }}</NuxtLink>
     </div>
   </header>
 </template>
@@ -186,7 +221,7 @@ button.h-lang-o:hover { background: var(--bg); }
 .h-lang-o.on { background: var(--bg); font-weight: 600; }
 .h-lang-o small { font-size: 12px; }
 .h-mtools { display: flex; gap: 6px; padding: 8px 6px 4px; flex-wrap: wrap; }
-.h-chip { height: 44px; min-width: 52px; padding: 0 14px; border-radius: var(--r-pill); background: var(--bg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.h-chip { border: 0; cursor: pointer; height: 44px; min-width: 52px; padding: 0 14px; border-radius: var(--r-pill); background: var(--bg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
 .h-chip.on { background: var(--ink); color: #fff; }
 .h-mcountry { height: 44px; padding-right: 10px; }
 .h-mcountry select { border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
@@ -210,8 +245,13 @@ button.h-lang-o:hover { background: var(--bg); }
   .h-bar { gap: 16px; }
 }
 @media (max-width: 680px) {
-  .h-root { padding: 12px 12px 0; }
-  .h-bar { height: 60px; padding: 0 6px 0 12px; }
+  .h-root { margin-top: 12px; padding: 0 var(--pad-edge); position: sticky; top: 0; z-index: 50; }
+  .stuck .h-bar { border-radius: 0 0 var(--r-md) var(--r-md); box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 12%, transparent); }
+  .h-tools :is(.h-fav, .h-cta) { transition: opacity .16s, transform .16s, visibility .16s; }
+  .compact .h-tools :is(.h-fav, .h-cta):not(:focus-visible) {
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-5px);
+  }
+  .h-bar { height: var(--header-height); padding: 0 12px; }
   .h-cta { width: 48px; padding: 0; }
   .h-cta-t { display: none; }
   .h-drawer { left: 12px; right: 12px; }

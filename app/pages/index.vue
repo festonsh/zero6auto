@@ -114,45 +114,45 @@ const FAQ = [
       <div class="hx">
         <div class="hx-txt">
           <span class="hx-count">
-            <span class="num">{{ available != null ? formatNum(available) : '…' }}</span>vetura të disponueshme sot në Kore
+            <span class="num">{{ available != null ? formatNum(available) : '…' }}</span>{{ $tr('vetura të disponueshme sot në Kore') }}
           </span>
-          <h1 class="display h-xl">Korea është<br>më afër se <span class="acc">kurrë.</span></h1>
-          <p class="hx-lead">Zgjidhni veturën tuaj. Ne kujdesemi për inspektimin, transportin dhe dorëzimin në Kosovë.</p>
+          <h1 class="display h-xl">{{ $tr('Korea është') }}<br>{{ $tr('më afër se') }} <span class="acc">{{ $tr('kurrë.') }}</span></h1>
+          <p class="hx-lead">{{ $tr('Zgjidhni veturën tuaj. Ne kujdesemi për inspektimin, transportin dhe dorëzimin në Kosovë.') }}</p>
         </div>
 
         <form class="hx-search" role="search" aria-labelledby="hx-search-h" @submit.prevent="submitSearch">
           <div class="hx-head">
             <span class="hx-head-ico" aria-hidden="true"><AppIcon name="search" :size="20" /></span>
-            <h2 id="hx-search-h" class="hx-head-t">Gjej veturën tënde</h2>
+            <h2 id="hx-search-h" class="hx-head-t">{{ $tr('Gjej veturën tënde') }}</h2>
             <ul class="hx-facts hx-facts--desk">
-              <li v-for="f in HERO_FACTS" :key="f"><AppIcon name="check" :size="16" />{{ f }}</li>
+              <li v-for="f in HERO_FACTS" :key="f"><AppIcon name="check" :size="16" />{{ $tr(f) }}</li>
             </ul>
           </div>
           <div class="hx-fields">
-            <DropSelect v-model="search.marka" label="Marka" icon="car" :options="HERO_MAKES" placeholder="Të gjitha" :recommended="HERO_BRANDS" logos />
+            <DropSelect v-model="search.marka" :label="$tr('Marka')" icon="car" :options="HERO_MAKES" :placeholder="$tr('Të gjitha')" :recommended="HERO_BRANDS" logos />
             <DropSelect
-              v-model="search.modeli" label="Modeli" icon="steering" :options="heroModelOptions"
-              :placeholder="search.marka ? 'Të gjitha' : 'Zgjidh markën'" :disabled="!heroModelsReady"
+              v-model="search.modeli" :label="$tr('Modeli')" icon="steering" :options="heroModelOptions"
+              :placeholder="$tr(search.marka ? 'Të gjitha' : 'Zgjidh markën')" :disabled="!heroModelsReady"
             />
-            <DropSelect v-model="search.karburanti" label="Karburanti" icon="fuel" :options="FUELS" placeholder="Çdo karburant" />
-            <DropSelect v-model="search.marshi" label="Marshi" icon="gear" :options="TRANSMISSIONS" placeholder="Çdo marsh" />
-            <DropSelect v-model="search.lloji" label="Lloji" icon="rails" :options="BODIES" placeholder="Çdo lloj" />
-            <DropSelect v-model="search.vitiNga" v-model:bound="search.vitiDeri" range="year" label="Viti nga" icon="calendar" :options="HERO_YEARS" placeholder="Çdo vit" />
-            <DropSelect v-model="search.cmimiDeri" v-model:bound="search.cmimiNga" range="price" label="Çmimi deri" icon="tag" :options="HERO_PRICES" placeholder="Çdo çmim" />
-            <DropSelect v-model="search.kmDeri" v-model:bound="search.kmNga" range="km" label="Km deri" icon="gauge" :options="HERO_KMS" placeholder="Çdo km" />
+            <DropSelect v-model="search.karburanti" :label="$tr('Karburanti')" icon="fuel" :options="FUELS" :placeholder="$tr('Çdo karburant')" />
+            <DropSelect v-model="search.marshi" :label="$tr('Marshi')" icon="gear" :options="TRANSMISSIONS" :placeholder="$tr('Çdo marsh')" />
+            <DropSelect v-model="search.lloji" :label="$tr('Lloji')" icon="rails" :options="BODIES" :placeholder="$tr('Çdo lloj')" />
+            <DropSelect v-model="search.vitiNga" v-model:bound="search.vitiDeri" range="year" :label="$tr('Viti nga')" icon="calendar" :options="HERO_YEARS" :placeholder="$tr('Çdo vit')" />
+            <DropSelect v-model="search.cmimiDeri" v-model:bound="search.cmimiNga" range="price" :label="$tr('Çmimi deri')" icon="tag" :options="HERO_PRICES" :placeholder="$tr('Çdo çmim')" />
+            <DropSelect v-model="search.kmDeri" v-model:bound="search.kmNga" range="km" :label="$tr('Km deri')" icon="gauge" :options="HERO_KMS" :placeholder="$tr('Çdo km')" />
             <NuxtLink :to="{ path: '/vetura', query: searchQuery }" class="btn hx-more" data-testid="hero-advanced">
-              <AppIcon name="filter" :size="18" />Kërkim i detajuar
+              <AppIcon name="filter" :size="18" />{{ $tr('Kërkim i detajuar') }}
             </NuxtLink>
             <button type="submit" class="btn btn-acc hx-go" data-testid="hero-results">
-              <AppIcon name="search" :size="20" />Kërko
+              <AppIcon name="search" :size="20" />{{ $tr('Kërko') }}
             </button>
           </div>
           <div class="hx-chips">
-            <span class="hx-chips-label">Markat më të kërkuara</span>
+            <span class="hx-chips-label">{{ $tr('Markat më të kërkuara') }}</span>
             <ul>
               <li v-for="b in HERO_BRANDS" :key="b">
                 <NuxtLink :to="{ path: '/vetura', query: { marka: b } }" class="hx-chip">
-                  <span class="hx-chip-logo"><BrandLogo :name="b" :size="18" /></span>{{ b }}
+                  <span class="hx-chip-logo"><BrandLogo :name="b" :size="18" /></span>{{ $tr(b) }}
                 </NuxtLink>
               </li>
             </ul>
@@ -160,7 +160,7 @@ const FAQ = [
         </form>
 
         <ul class="hx-facts hx-facts--mob">
-          <li v-for="f in HERO_FACTS" :key="f"><AppIcon name="check" :size="16" />{{ f }}</li>
+          <li v-for="f in HERO_FACTS" :key="f"><AppIcon name="check" :size="16" />{{ $tr(f) }}</li>
         </ul>
 
         <div class="hx-photo">
@@ -184,20 +184,20 @@ const FAQ = [
     <!-- Featured cars -->
     <section class="section hz-after-brands">
       <div class="section-head">
-        <h2 class="display h-lg">Zgjidhni ju.<br><span class="muted">Pjesën tjetër, ne.</span></h2>
+        <h2 class="display h-lg">{{ $tr('Zgjidhni ju.') }}<br><span class="muted">{{ $tr('Pjesën tjetër, ne.') }}</span></h2>
         <div class="hz-tools">
-          <span class="muted hz-note">Nga tregu në Kore</span>
-          <div class="seg" role="group" aria-label="Rendit veturat">
-            <button type="button" :aria-pressed="tab === 'newest'" @click="tab = 'newest'">Të rejat në listë</button>
-            <button type="button" :aria-pressed="tab === 'priceAsc'" @click="tab = 'priceAsc'">Më të lirat</button>
+          <span class="muted hz-note">{{ $tr('Nga tregu në Kore') }}</span>
+          <div class="seg" role="group" :aria-label="$tr('Rendit veturat')">
+            <button type="button" :aria-pressed="tab === 'newest'" @click="tab = 'newest'">{{ $tr('Të rejat në listë') }}</button>
+            <button type="button" :aria-pressed="tab === 'priceAsc'" @click="tab = 'priceAsc'">{{ $tr('Më të lirat') }}</button>
           </div>
         </div>
       </div>
-      <div :key="tab" class="grid3" role="region" aria-label="Veturat e zgjedhura" :aria-busy="featuredStatus === 'pending'">
+      <div :key="tab" class="grid3" role="region" :aria-label="$tr('Veturat e zgjedhura')" :aria-busy="featuredStatus === 'pending'">
         <CarCard v-for="(c, i) in featured ?? []" :key="c.id" :car="c" :eager="i < 3" />
       </div>
-      <p v-if="featuredStatus === 'error'" class="muted">Veturat nuk u ngarkuan tani. Provoni përsëri pak më vonë.</p>
-      <div class="center"><NuxtLink to="/vetura" class="btn btn-out btn-lg">Shiko të gjitha veturat <AppIcon name="arrow" /></NuxtLink></div>
+      <p v-if="featuredStatus === 'error'" class="muted">{{ $tr('Veturat nuk u ngarkuan tani. Provoni përsëri pak më vonë.') }}</p>
+      <div class="center"><NuxtLink to="/vetura" class="btn btn-out btn-lg">{{ $tr('Shiko të gjitha veturat') }} <AppIcon name="arrow" /></NuxtLink></div>
     </section>
 
     <!-- Why us: the three promises, right after the cars -->
@@ -210,14 +210,14 @@ const FAQ = [
     <section id="llogaritesi" class="section section-wide">
       <div class="calc card">
         <div class="calc-in">
-          <h2 class="display h-lg">Sa kushton importi?</h2>
-          <p class="muted lead">Zgjidhni çmimin dhe karburantin për të parë koston deri në Kosovë.</p>
+          <h2 class="display h-lg">{{ $tr('Sa kushton importi?') }}</h2>
+          <p class="muted lead">{{ $tr('Zgjidhni çmimin dhe karburantin për të parë koston deri në Kosovë.') }}</p>
           <div class="calc-group calc-group--first">
-            <span id="calc-price-l" class="muted small">Çmimi i veturës në Kore</span>
+            <span id="calc-price-l" class="muted small">{{ $tr('Çmimi i veturës në Kore') }}</span>
             <div class="stepper" role="group" aria-labelledby="calc-price-l">
-              <button type="button" class="btn btn-soft btn-icon stepper-btn" aria-label="Ul çmimin" @click="step(-1000)"><AppIcon name="minus" /></button>
+              <button type="button" class="btn btn-soft btn-icon stepper-btn" :aria-label="$tr('Ul çmimin')" @click="step(-1000)"><AppIcon name="minus" /></button>
               <output class="display num stepper-v" aria-live="polite">{{ formatEur(calc.korea) }}</output>
-              <button type="button" class="btn btn-soft btn-icon stepper-btn" aria-label="Rrit çmimin" @click="step(1000)"><AppIcon name="plus" /></button>
+              <button type="button" class="btn btn-soft btn-icon stepper-btn" :aria-label="$tr('Rrit çmimin')" @click="step(1000)"><AppIcon name="plus" /></button>
             </div>
             <input v-model.number="calc.korea" class="calc-range" type="range" min="3000" max="150000" step="1000"
               aria-labelledby="calc-price-l" :aria-valuetext="formatEur(calc.korea)">
@@ -228,24 +228,24 @@ const FAQ = [
             </div>
           </div>
           <div class="calc-group">
-            <span class="muted small">Karburanti</span>
+            <span class="muted small">{{ $tr('Karburanti') }}</span>
             <div class="wrap">
               <button v-for="f in CALC_FUELS" :key="f.kind" type="button" class="pill calc-fuel" :aria-pressed="calc.fuel === f.kind" @click="calc.fuel = f.kind">
-                <AppIcon v-if="calc.fuel === f.kind" name="check" :size="16" />{{ f.label }}
+                <AppIcon v-if="calc.fuel === f.kind" name="check" :size="16" />{{ $tr(f.label) }}
               </button>
             </div>
           </div>
         </div>
         <div class="calc-out">
           <div class="calc-total">
-            <span>Totali i përafërt në Kosovë</span>
-            <strong class="display num" aria-live="polite">≈ {{ formatEur(calcSelling + calcDuty.total) }}</strong>
+            <span>{{ $tr('Totali i përafërt në Kosovë') }}</span>
+            <strong class="display num" aria-live="polite">≈ {{ $tr(formatEur(calcSelling + calcDuty.total)) }}</strong>
           </div>
           <div v-for="r in calcRows" :key="r.k" class="calc-row">
-            <span>{{ r.k }}<small class="muted">{{ r.d }}</small></span>
+            <span>{{ $tr(r.k) }}<small class="muted">{{ $tr(r.d) }}</small></span>
             <strong class="num">{{ formatEur(r.v) }}</strong>
           </div>
-          <NuxtLink to="#kontakt" class="btn btn-acc btn-lg calc-cta">Kërko ofertë të saktë <AppIcon name="arrow" /></NuxtLink>
+          <NuxtLink to="#kontakt" class="btn btn-acc btn-lg calc-cta">{{ $tr('Kërko ofertë të saktë') }} <AppIcon name="arrow" /></NuxtLink>
         </div>
       </div>
     </section>
@@ -257,14 +257,14 @@ const FAQ = [
     <section id="pyetjet" class="section">
       <div class="faq">
         <div class="faq-intro">
-          <h2 class="display h-lg">Përgjigje,<br><span class="muted">para se të pyesni.</span></h2>
-          <p class="muted lead">Porosia, pagesa, transporti, garancioni dhe dokumentet. Nëse s’e gjeni pyetjen, na shkruani.</p>
-          <NuxtLink to="#kontakt" class="btn btn-out">Bëni një pyetje</NuxtLink>
+          <h2 class="display h-lg">{{ $tr('Përgjigje,') }}<br><span class="muted">{{ $tr('para se të pyesni.') }}</span></h2>
+          <p class="muted lead">{{ $tr('Porosia, pagesa, transporti, garancioni dhe dokumentet. Nëse s’e gjeni pyetjen, na shkruani.') }}</p>
+          <NuxtLink to="#kontakt" class="btn btn-out">{{ $tr('Bëni një pyetje') }}</NuxtLink>
         </div>
         <div class="faq-list">
           <details v-for="([q, a], i) in FAQ" :key="q" :open="i === 0" name="pyetjet" class="faq-item">
-            <summary><span class="num muted small">0{{ i + 1 }}</span><strong>{{ q }}</strong><span class="faq-ico" aria-hidden="true" /></summary>
-            <p class="muted">{{ a }}</p>
+            <summary><span class="num muted small">0{{ i + 1 }}</span><strong>{{ $tr(q) }}</strong><span class="faq-ico" aria-hidden="true" /></summary>
+            <p class="muted">{{ $tr(a) }}</p>
           </details>
         </div>
       </div>

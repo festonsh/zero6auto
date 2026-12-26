@@ -78,48 +78,48 @@ const fav = useFavourites()
 
 <template>
   <div class="stk">
-    <nav class="crumbs" aria-label="Vendndodhja">
-      <NuxtLink to="/" class="link">Ballina</NuxtLink><span aria-hidden="true">/</span>
-      <span aria-current="page">Në stok</span>
+    <nav class="crumbs" :aria-label="$tr('Vendndodhja')">
+      <NuxtLink to="/" class="link">{{ $tr('Ballina') }}</NuxtLink><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ $tr('Në stok') }}</span>
     </nav>
 
     <section class="stk-head">
       <div class="pg-title">
-        <span class="kicker">Në stok në Kosovë</span>
-        <h1 class="display stk-title"><span class="num">{{ formatNum(total) }}</span> <span class="muted">vetura në stok</span></h1>
+        <span class="kicker">{{ $tr('Në stok në Kosovë') }}</span>
+        <h1 class="display stk-title"><span class="num">{{ formatNum(total) }}</span> <span class="muted">{{ $tr('vetura në stok') }}</span></h1>
       </div>
-      <p v-if="hasStock" class="muted stk-intro">Të zhdoganuara, të regjistrueshme sot. Ejani, shihni dhe provojeni para se të vendosni.</p>
-      <p v-else class="muted stk-intro">Veturat që i kemi sjellë tashmë në Kosovë, të zhdoganuara dhe gati për regjistrim, do të shfaqen këtu.</p>
+      <p v-if="hasStock" class="muted stk-intro">{{ $tr('Të zhdoganuara, të regjistrueshme sot. Ejani, shihni dhe provojeni para se të vendosni.') }}</p>
+      <p v-else class="muted stk-intro">{{ $tr('Veturat që i kemi sjellë tashmë në Kosovë, të zhdoganuara dhe gati për regjistrim, do të shfaqen këtu.') }}</p>
     </section>
 
     <section class="stk-bar-wrap">
       <div class="stk-bar card">
         <div class="stk-group" role="group" aria-labelledby="stk-room">
-          <span id="stk-room" class="stk-label">Showroomi</span>
+          <span id="stk-room" class="stk-label">{{ $tr('Showroomi') }}</span>
           <div class="stk-pills">
             <button
               v-for="r in rooms" :key="r.label" type="button" class="pill"
               :aria-pressed="room === r.value" :disabled="!hasStock || (r.value !== null && r.n === 0)"
               @click="room = r.value"
             >
-              {{ r.label }}<span class="num stk-n">{{ r.n }}</span>
+              {{ $tr(r.label) }}<span class="num stk-n">{{ r.n }}</span>
             </button>
           </div>
         </div>
         <div class="stk-group" role="group" aria-labelledby="stk-brand">
-          <span id="stk-brand" class="stk-label">Marka</span>
+          <span id="stk-brand" class="stk-label">{{ $tr('Marka') }}</span>
           <div class="stk-pills">
             <button
               v-for="b in brands" :key="b.label" type="button" class="pill"
               :aria-pressed="brand === b.value" :disabled="!hasStock || (b.value !== null && b.n === 0)"
               @click="brand = b.value"
             >
-              {{ b.label }}
+              {{ $tr(b.label) }}
             </button>
           </div>
         </div>
         <div class="stk-group stk-sort">
-          <span id="stk-sort" class="stk-label">Rendit</span>
+          <span id="stk-sort" class="stk-label">{{ $tr('Rendit') }}</span>
           <button
             type="button" class="btn-soft stk-sort-btn" aria-describedby="stk-sort" :disabled="!hasStock"
             @click="sort = (sort + 1) % SORTS.length"
@@ -133,11 +133,11 @@ const fav = useFavourites()
     <section class="stk-grid-wrap">
       <div v-if="!hasStock" class="stk-empty card">
         <span class="stk-empty-ico" aria-hidden="true"><AppIcon name="key" :size="26" /></span>
-        <h2 class="display stk-empty-title">Ende nuk kemi vetura në stok.</h2>
+        <h2 class="display stk-empty-title">{{ $tr('Ende nuk kemi vetura në stok.') }}</h2>
         <p class="muted stk-empty-text">
-          Veturat e para mbërrijnë së shpejti. Deri atëherë, çdo veturë që është në shitje në Kore mund ta porosisni që sot.
+          {{ $tr('Veturat e para mbërrijnë së shpejti. Deri atëherë, çdo veturë që është në shitje në Kore mund ta porosisni që sot.') }}
         </p>
-        <NuxtLink to="/vetura" class="btn btn-ink btn-lg">Shiko veturat në Kore <AppIcon name="arrow" :size="16" /></NuxtLink>
+        <NuxtLink to="/vetura" class="btn btn-ink btn-lg">{{ $tr('Shiko veturat në Kore') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
       </div>
 
       <template v-else>
@@ -145,12 +145,12 @@ const fav = useFavourites()
           <article v-for="c in shown" :key="c.id" class="sc card">
             <NuxtLink :to="c.url ?? '/#kontakt'" class="sc-media" tabindex="-1" aria-hidden="true">
               <img v-if="c.image" :src="photoAt(c.image, 640, 400)" alt="" decoding="async" referrerpolicy="no-referrer" loading="lazy" width="640" height="400">
-              <span v-if="c.showroom === 'arriving'" class="sc-tag sc-tag--ink">{{ c.arrives ? `Mbërrin ${c.arrives}` : 'Në ardhje' }}</span>
-              <span v-else class="sc-tag sc-tag--ok">Në showroom · {{ roomLabel(c.showroom) }}</span>
+              <span v-if="c.showroom === 'arriving'" class="sc-tag sc-tag--ink">{{ $tr(c.arrives ? `Mbërrin ${c.arrives}` : 'Në ardhje') }}</span>
+              <span v-else class="sc-tag sc-tag--ok">{{ $tr('Në showroom ·') }} {{ roomLabel(c.showroom) }}</span>
             </NuxtLink>
             <ClientOnly>
               <button
-                type="button" class="sc-heart" :aria-pressed="fav.has(c.id)" :aria-label="`Ruaj ${c.make} ${c.model}`"
+                type="button" class="sc-heart" :aria-pressed="fav.has(c.id)" :aria-label="$tr(`Ruaj ${c.make} ${c.model}`)"
                 @click="fav.toggle(c.id)"
               >
                 <AppIcon name="heart" />
@@ -163,29 +163,29 @@ const fav = useFavourites()
               </div>
               <ul class="sc-facts">
                 <li><AppIcon name="road" :size="16" /><span class="num">{{ formatNum(c.km) }} km</span></li>
-                <li><AppIcon name="calendar" :size="16" /><span class="num">{{ c.firstReg || c.modelYear }}</span></li>
+                <li><AppIcon name="calendar" :size="16" /><span class="num">{{ $tr(c.firstReg || c.modelYear) }}</span></li>
                 <li><AppIcon name="gear" :size="16" />{{ c.transmission }}</li>
-                <li><AppIcon name="fuel" :size="16" />{{ c.fuel }}</li>
+                <li><AppIcon name="fuel" :size="16" />{{ $tr(c.fuel) }}</li>
               </ul>
               <div class="sc-chips">
-                <span v-for="f in c.features.slice(0, 3)" :key="f" class="chip">{{ f }}</span>
+                <span v-for="f in c.features.slice(0, 3)" :key="f" class="chip">{{ $tr(f) }}</span>
               </div>
               <div class="sc-price">
-                <span class="muted sc-price-label">Çmimi në Kosovë, i zhdoganuar</span>
+                <span class="muted sc-price-label">{{ $tr('Çmimi në Kosovë, i zhdoganuar') }}</span>
                 <span class="sc-price-val">
                   <s v-if="c.oldPriceEur" class="num muted">{{ formatEur(c.oldPriceEur) }}</s>
                   <strong class="num display">{{ formatEur(c.priceEur) }}</strong>
                 </span>
               </div>
               <div class="sc-actions">
-                <NuxtLink to="/#kontakt" class="btn btn-out">Provë drejtimi</NuxtLink>
-                <NuxtLink :to="c.url ?? '/#kontakt'" class="btn btn-ink">Shiko <AppIcon name="arrow" :size="16" /></NuxtLink>
+                <NuxtLink to="/#kontakt" class="btn btn-out">{{ $tr('Provë drejtimi') }}</NuxtLink>
+                <NuxtLink :to="c.url ?? '/#kontakt'" class="btn btn-ink">{{ $tr('Shiko') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
               </div>
             </div>
           </article>
         </div>
         <div v-else class="stk-empty card">
-          <h2 class="display stk-empty-title">Asnjë veturë me këta filtra.</h2>
+          <h2 class="display stk-empty-title">{{ $tr('Asnjë veturë me këta filtra.') }}</h2>
         </div>
       </template>
     </section>
@@ -194,13 +194,13 @@ const fav = useFavourites()
       <div class="stk-cta">
         <div>
           <h2 class="display stk-cta-title">
-            Nuk është në stok?<br>
-            <span v-if="korea" class="stk-acc">Në Kore janë <span class="num">{{ formatNum(korea) }}</span> {{ hasStock ? 'të tjera' : 'vetura' }}.</span>
-            <span v-else class="stk-acc">Në Kore ka me mijëra të tjera.</span>
+            {{ $tr('Nuk është në stok?') }}<br>
+            <span v-if="korea" class="stk-acc">{{ $tr('Në Kore janë') }} <span class="num">{{ formatNum(korea) }}</span> {{ $tr(hasStock ? 'të tjera' : 'vetura') }}.</span>
+            <span v-else class="stk-acc">{{ $tr('Në Kore ka me mijëra të tjera.') }}</span>
           </h2>
-          <p class="stk-cta-text">Këtu janë vetëm veturat që ndodhen tashmë në Kosovë. Të tjerat i porosisim për ju; zakonisht mbërrijnë për 35–50 ditë.</p>
+          <p class="stk-cta-text">{{ $tr('Këtu janë vetëm veturat që ndodhen tashmë në Kosovë. Të tjerat i porosisim për ju; zakonisht mbërrijnë për 35–50 ditë.') }}</p>
         </div>
-        <NuxtLink to="/vetura" class="btn btn-acc stk-cta-btn">Kërko në Kore <AppIcon name="arrow" :size="18" /></NuxtLink>
+        <NuxtLink to="/vetura" class="btn btn-acc stk-cta-btn">{{ $tr('Kërko në Kore') }} <AppIcon name="arrow" :size="18" /></NuxtLink>
       </div>
     </section>
   </div>

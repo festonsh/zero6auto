@@ -11,15 +11,15 @@ useSeoMeta({ title: 'Shembull · Kontrolli i karrocerisë', robots: 'noindex' })
 
 <template>
   <section class="section">
-    <span class="sample">Shembull, jo veturë reale</span>
-    <h1 class="display h-lg">Kontrolli i karrocerisë</h1>
+    <span class="sample">{{ $tr('Shembull, jo veturë reale') }}</span>
+    <h1 class="display h-lg">{{ $tr('Kontrolli i karrocerisë') }}</h1>
     <p v-if="isDev" class="muted lead">
-      Hyrja (si e kthen një raport inspektimi): <code>{{ JSON.stringify(SAMPLE_INSPECTION) }}</code>
+      {{ $tr('Hyrja (si e kthen një raport inspektimi):') }} <code>{{ JSON.stringify(SAMPLE_INSPECTION) }}</code>
     </p>
     <div class="card box">
       <CarDamageMap :damage="damage" />
     </div>
-    <p v-if="unknown.length" class="muted">Të panjohura: {{ unknown.map((u) => u.name).join(', ') }}</p>
+    <p v-if="unknown.length" class="muted">{{ $tr('Të panjohura:') }} {{ unknown.map((u) => u.name).join(', ') }}</p>
   </section>
 </template>
 

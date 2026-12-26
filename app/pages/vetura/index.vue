@@ -4,15 +4,26 @@ import type { SearchFilters } from '#shared/utils/search'
 const route = useRoute()
 const filters = computed(() => parseFilters(route.query as QueryLike))
 
+const variants = computed(() => VARIANT_KEYS.filter(k => selections(filters.value[k]).length > 1))
+const selected = computed(() => searchVariant(filters.value, route.query as QueryLike))
+const tabs = computed(() => Object.fromEntries(variants.value.map(k => ['tab_' + k, selected.value[k]!])))
+const variantOptions = { color: COLORS, body: BODIES, transmission: TRANSMISSIONS }
+function switchTab(key: typeof VARIANT_KEYS[number], value: string) {
+  navigateTo({ query: { ...filtersToQuery({ ...filters.value, page: 1 }), ...tabs.value, ['tab_' + key]: value } })
+}
+const group = computed(() => Number(route.query.grupi) || 1)
+function changeGroup(n: number) {
+  navigateTo({ query: { ...filtersToQuery({ ...filters.value, page: 1 }), ...tabs.value, grupi: n > 1 ? n : undefined } })
+}
 const { data, status, error } = await useFetch('/api/cars', {
-  query: computed(() => filtersToQuery(filters.value)),
+  query: computed(() => ({ ...filtersToQuery(filters.value), ...tabs.value, grupi: group.value > 1 ? group.value : undefined })),
 })
 
 const total = computed(() => data.value?.total ?? 0)
 const pages = computed(() => Math.min(Math.ceil(total.value / PAGE_SIZE), MAX_PAGE))
 
 useSeoMeta({
-  title: () => `${[filters.value.make, filters.value.model].filter(Boolean).join(' ') || 'Vetura'} nga Korea · zero6auto`,
+  title: () => `${[filters.value.make, filters.value.model].filter(Boolean).join(' ').replaceAll('|', ', ') || 'Vetura'} nga Korea · zero6auto`,
   description: () => `${formatNum(total.value)} vetura në shitje në Kore, për import në Kosovë.`,
 })
 
@@ -21,7 +32,13 @@ function update(patch: Partial<SearchFilters>) {
   const next = { ...filters.value, ...patch }
   if (!('page' in patch)) next.page = 1
   if ('make' in patch && patch.make !== filters.value.make) next.model = null
-  navigateTo({ query: filtersToQuery(next) })
+  const query = filtersToQuery(next)
+  for (const k of variants.value) {
+    const values = selections(next[k])
+    if (values.length > 1 && values.includes(selected.value[k]!)) query['tab_' + k] = selected.value[k]!
+  }
+  if ('page' in patch && group.value > 1) query.grupi = String(group.value)
+  navigateTo({ query })
 }
 
 const YEARS = Array.from({ length: 20 }, (_, i) => new Date().getFullYear() - i)
@@ -33,12 +50,34 @@ function toInt(raw: string, max = 1_000_000): number | null {
   return digits ? Math.min(max, Number(digits)) : null
 }
 
-/** Position of the price range on the design's bar, in % of PRICE_MAX. */
-const range = computed(() => {
-  const from = Math.min(filters.value.priceFrom ?? 0, PRICE_MAX)
-  const to = Math.min(filters.value.priceTo ?? PRICE_MAX, PRICE_MAX)
-  return { left: (from / PRICE_MAX) * 100, right: 100 - (Math.max(to, from) / PRICE_MAX) * 100 }
-})
+// Preview locally while dragging. Only a completed change updates the URL.
+const priceLimit = computed(() => Math.max(PRICE_MAX, (filters.value.priceTo ?? 0) + PRICE_STEP, (filters.value.priceFrom ?? 0) + PRICE_STEP))
+const lower = ref(0)
+const upper = ref(PRICE_MAX)
+function syncPrice() {
+  lower.value = filters.value.priceFrom ?? 0
+  upper.value = filters.value.priceTo ?? priceLimit.value
+}
+watch(filters, syncPrice, { immediate: true })
+function movePrice(event: Event, from: boolean) {
+  const input = event.target as HTMLInputElement
+  if (from) lower.value = Math.min(input.valueAsNumber, upper.value)
+  else upper.value = Math.max(input.valueAsNumber, lower.value)
+  input.value = String(from ? lower.value : upper.value)
+}
+function pickPrice(event: MouseEvent) {
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left - 16) / (rect.width - 32)))
+  const price = Math.round(ratio * priceLimit.value / PRICE_STEP) * PRICE_STEP
+  if (price < (lower.value + upper.value) / 2) lower.value = price
+  else upper.value = price
+  commitPrice()
+}
+function commitPrice() {
+  const priceFrom = lower.value || null
+  const priceTo = upper.value === priceLimit.value ? null : upper.value
+  if (priceFrom !== filters.value.priceFrom || priceTo !== filters.value.priceTo) update({ priceFrom, priceTo })
+}
 
 // Make → model: the models the site has seen for the chosen make (/api/models, no Encar call).
 // A make with none seen yet gets a free text field instead.
@@ -51,7 +90,7 @@ const MAKE_OPTIONS = MAKES.map((m) => ({ value: m, label: m }))
 const modelOptions = computed(() => {
   const list = [...modelList.value]
   const cur = filters.value.model
-  if (cur && !list.some((m) => m.toLowerCase() === cur.toLowerCase())) list.unshift(cur)
+  for (const m of selections(cur)) if (!list.includes(m)) list.unshift(m)
   return list.map((m) => ({ value: m, label: m }))
 })
 const modelDraft = ref(filters.value.model ?? '')
@@ -87,7 +126,18 @@ const YEAR_OPTIONS = YEARS.map((y) => ({ value: String(y), label: String(y) }))
 const KM_OPTIONS = KMS.slice(1).map((k) => ({ value: String(k), label: `${formatNum(k)} km` }))
 
 // Grid / list view is a display preference, not a filter: kept out of the URL.
+const columns = useState<1 | 2>('mobile-car-columns', () => 1)
+const phone = ref(false)
+let mobileQuery: MediaQueryList | undefined
+function updateViewport() { phone.value = !!mobileQuery?.matches }
+onMounted(() => {
+  mobileQuery = window.matchMedia('(max-width: 680px)')
+  updateViewport()
+  mobileQuery.addEventListener('change', updateViewport)
+})
+onBeforeUnmount(() => mobileQuery?.removeEventListener('change', updateViewport))
 const view = useState<'grid' | 'list'>('search-view', () => 'grid')
+const layout = computed(() => phone.value ? 'grid' : view.value)
 
 // "Ruaj kërkimin": the current URL saved in localStorage.
 const SAVED_KEY = 'zero6auto:saved-search'
@@ -110,23 +160,23 @@ function saveSearch() {
 const filtersOpen = ref(false)
 watch(() => route.path, () => { filtersOpen.value = false })
 
-const label = <T extends { value: string; label: string }>(list: readonly T[], v: string | null) => list.find((x) => x.value === v)?.label ?? ''
+const label = (list: readonly { value: string; label: string }[], v: string | null) => list.find((x) => x.value === v)?.label ?? ''
 
 const active = computed(() => {
   const f = filters.value
   const out: { label: string; clear: Partial<SearchFilters> }[] = []
-  if (f.make) out.push({ label: f.make, clear: { make: null } })
-  if (f.model) out.push({ label: f.model, clear: { model: null } })
+  for (const v of selections(f.make)) out.push({ label: v, clear: { make: toggleSelection(f.make, v) || null } })
+  for (const v of selections(f.model)) out.push({ label: v, clear: { model: toggleSelection(f.model, v) || null } })
   if (f.priceFrom !== null) out.push({ label: `nga ${formatEur(f.priceFrom)}`, clear: { priceFrom: null } })
   if (f.priceTo !== null) out.push({ label: `deri ${formatEur(f.priceTo)}`, clear: { priceTo: null } })
   if (f.yearFrom !== null) out.push({ label: `viti nga ${f.yearFrom}`, clear: { yearFrom: null } })
   if (f.yearTo !== null) out.push({ label: `viti deri ${f.yearTo}`, clear: { yearTo: null } })
   if (f.kmFrom !== null) out.push({ label: `nga ${formatNum(f.kmFrom)} km`, clear: { kmFrom: null } })
   if (f.kmTo !== null) out.push({ label: `deri ${formatNum(f.kmTo)} km`, clear: { kmTo: null } })
-  if (f.transmission) out.push({ label: label(TRANSMISSIONS, f.transmission), clear: { transmission: null } })
-  if (f.fuel) out.push({ label: label(FUELS, f.fuel), clear: { fuel: null } })
-  if (f.body) out.push({ label: label(BODIES, f.body), clear: { body: null } })
-  if (f.color) out.push({ label: label(COLORS, f.color), clear: { color: null } })
+  for (const v of selections(f.transmission)) out.push({ label: label(TRANSMISSIONS, v), clear: { transmission: toggleSelection(f.transmission, v) || null } })
+  for (const v of selections(f.fuel)) out.push({ label: label(FUELS, v), clear: { fuel: toggleSelection(f.fuel, v) || null } })
+  for (const v of selections(f.body)) out.push({ label: label(BODIES, v), clear: { body: toggleSelection(f.body, v) || null } })
+  for (const v of selections(f.color)) out.push({ label: label(COLORS, v), clear: { color: toggleSelection(f.color, v) || null } })
   return out
 })
 
@@ -160,134 +210,174 @@ const errorText = computed(() =>
 
 <template>
   <div>
-    <nav class="crumbs" aria-label="Vendndodhja">
-      <NuxtLink to="/" class="link">Ballina</NuxtLink><span aria-hidden="true">/</span>
-      <NuxtLink to="/vetura" class="link">Vetura</NuxtLink><span aria-hidden="true">/</span>
-      <span aria-current="page">Kërko</span>
+    <nav class="crumbs" :aria-label="$tr('Vendndodhja')">
+      <NuxtLink to="/" class="link">{{ $tr('Ballina') }}</NuxtLink><span aria-hidden="true">/</span>
+      <NuxtLink to="/vetura" class="link">{{ $tr('Vetura') }}</NuxtLink><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ $tr('Kërko') }}</span>
     </nav>
 
     <section class="s-head">
-      <h1 class="display s-title"><span class="num" data-testid="total">{{ formatNum(total) }}</span> <span class="muted">vetura</span></h1>
+      <h1 class="display s-title"><span class="num" data-testid="total">{{ formatNum(total) }}</span> <span class="muted">{{ $tr('vetura') }}</span></h1>
       <div class="s-tools">
-        <div class="seg" role="group" aria-label="Pamja">
-          <button type="button" :aria-pressed="view === 'grid'" @click="view = 'grid'">Rrjetë</button>
-          <button type="button" :aria-pressed="view === 'list'" @click="view = 'list'">Listë</button>
+        <div class="seg mobile-cols" role="group" :aria-label="$tr('Vetura për rresht')">
+          <button v-for="n in ([1, 2] as const)" :key="n" type="button" :aria-pressed="columns === n"
+            :aria-label="$tr(n === 1 ? 'Një veturë për rresht' : 'Dy vetura për rresht')" @click="columns = n">
+            <svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect v-if="n === 1" x="1.5" y="2" width="21" height="16" rx="2" />
+              <g v-else>
+                <rect x="1.5" y="2" width="9" height="16" rx="2" />
+                <rect x="13.5" y="2" width="9" height="16" rx="2" />
+              </g>
+            </svg>
+          </button>
+        </div>
+        <div class="seg desktop-view" role="group" :aria-label="$tr('Pamja')">
+          <button type="button" :aria-pressed="view === 'grid'" @click="view = 'grid'">{{ $tr('Rrjetë') }}</button>
+          <button type="button" :aria-pressed="view === 'list'" @click="view = 'list'">{{ $tr('Listë') }}</button>
         </div>
         <label class="s-sort">
-          <span>Rendit sipas</span>
+          <span>{{ $tr('Rendit sipas') }}</span>
           <select :value="filters.sort" @change="update({ sort: ($event.target as HTMLSelectElement).value as SearchFilters['sort'] })">
-            <option v-for="s in SORTS" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <option v-for="s in SORTS" :key="s.value" :value="s.value">{{ $tr(s.label) }}</option>
           </select>
         </label>
+        <button type="button" class="btn btn-ink mobile-filter" :aria-expanded="filtersOpen" aria-controls="s-filters"
+          :aria-label="$tr(filtersOpen ? 'Mbyll filtrat' : 'Filtrat')" @click="filtersOpen = !filtersOpen">
+          <AppIcon :name="filtersOpen ? 'close' : 'filter'" :size="20" />
+          <span>{{ $tr('Filtrat') }}</span><strong v-if="active.length">{{ active.length }}</strong>
+        </button>
       </div>
     </section>
 
     <section class="s-wrap">
       <button type="button" class="btn btn-ink s-toggle" :aria-expanded="filtersOpen" aria-controls="s-filters" @click="filtersOpen = !filtersOpen">
-        <AppIcon name="filter" />{{ filtersOpen ? 'Mbyll filtrat' : `Filtrat${active.length ? ` (${active.length})` : ''}` }}
+        <AppIcon name="filter" />{{ $tr(filtersOpen ? 'Mbyll filtrat' : `Filtrat${active.length ? ` (${active.length})` : ''}`) }}
       </button>
 
-      <aside id="s-filters" class="s-filters card" :data-open="filtersOpen" aria-label="Filtrat">
+      <aside id="s-filters" class="s-filters card" :data-open="filtersOpen" :aria-label="$tr('Filtrat')">
         <div class="f-head">
-          <strong class="display">Filtrat</strong>
-          <NuxtLink to="/vetura" class="f-clear">Pastro</NuxtLink>
+          <strong class="display">{{ $tr('Filtrat') }}</strong>
+          <NuxtLink to="/vetura" class="f-clear">{{ $tr('Pastro') }}</NuxtLink>
         </div>
 
         <div class="f-group f-selects">
-          <FilterSelect v-model="make" label="Prodhuesi" placeholder="Të gjithë prodhuesit" :options="MAKE_OPTIONS" />
-          <FilterSelect
-            v-if="!filters.make || modelOptions.length" v-model="model" label="Modeli" placeholder="Të gjitha modelet"
-            :options="modelOptions" :disabled="!filters.make" :hint="filters.make ? undefined : 'Zgjidhni prodhuesin së pari'"
+          <FilterSelect multiple v-model="make" :label="$tr('Prodhuesi')" :placeholder="$tr('Të gjithë prodhuesit')" :options="MAKE_OPTIONS" />
+          <FilterSelect multiple
+            v-if="!filters.make || modelOptions.length" v-model="model" :label="$tr('Modeli')" :placeholder="$tr('Të gjitha modelet')"
+            :options="modelOptions" :disabled="!filters.make" :hint="$tr(filters.make ? undefined : 'Zgjidhni prodhuesin së pari')"
           />
           <form v-else class="fs-free" @submit.prevent="applyModel">
-            <label class="fs-free-l" for="f-model">Modeli</label>
-            <input id="f-model" v-model="modelDraft" placeholder="p.sh. XC60" maxlength="60" @change="applyModel">
+            <label class="fs-free-l" for="f-model">{{ $tr('Modeli') }}</label>
+            <input id="f-model" v-model="modelDraft" :placeholder="$tr('p.sh. XC60')" maxlength="60" @change="applyModel">
           </form>
-          <FilterSelect v-model="fuel" label="Karburanti" placeholder="Çdo karburant" :options="FUELS" />
-          <FilterSelect v-model="transmission" label="Transmisioni" placeholder="Çdo transmision" :options="TRANSMISSIONS" />
-          <FilterSelect v-model="body" label="Lloji i veturës" placeholder="Çdo lloj" :options="BODIES" />
+          <FilterSelect multiple v-model="fuel" :label="$tr('Karburanti')" :placeholder="$tr('Çdo karburant')" :options="FUELS" />
+          <FilterSelect multiple v-model="transmission" :label="$tr('Transmisioni')" :placeholder="$tr('Çdo transmision')" :options="TRANSMISSIONS" />
+          <FilterSelect multiple v-model="body" :label="$tr('Lloji i veturës')" :placeholder="$tr('Çdo lloj')" :options="BODIES" />
         </div>
 
         <div class="f-group f-pair">
           <div class="fs-free">
-            <label class="fs-free-l" for="f-pf">Çmimi nga (€)</label>
-            <input id="f-pf" :value="filters.priceFrom ?? ''" inputmode="numeric" placeholder="0" @change="update({ priceFrom: toInt(($event.target as HTMLInputElement).value) })">
+            <label class="fs-free-l" id="f-min-label" for="f-pf">{{ $tr('Çmimi nga (€)') }}</label>
+            <input id="f-pf" :value="lower || ''" inputmode="numeric" placeholder="0" @change="update({ priceFrom: toInt(($event.target as HTMLInputElement).value) })">
           </div>
           <div class="fs-free">
-            <label class="fs-free-l" for="f-pt">Çmimi deri (€)</label>
-            <input id="f-pt" :value="filters.priceTo ?? ''" inputmode="numeric" placeholder="Pa kufi" @change="update({ priceTo: toInt(($event.target as HTMLInputElement).value) })">
+            <label class="fs-free-l" id="f-max-label" for="f-pt">{{ $tr('Çmimi deri (€)') }}</label>
+            <input id="f-pt" :value="upper === priceLimit ? '' : upper" inputmode="numeric" :placeholder="$tr('Pa kufi')" @change="update({ priceTo: toInt(($event.target as HTMLInputElement).value) })">
           </div>
-          <div class="bar f-bar" aria-hidden="true">
-            <span class="bar-fill" :style="{ left: `${range.left}%`, right: `${range.right}%` }" />
-            <span class="bar-knob" :style="{ left: `${range.left}%` }" />
-            <span class="bar-knob" :style="{ left: `${100 - range.right}%` }" />
+          <div class="bar f-bar" @click.self="pickPrice">
+            <div class="bar-track">
+              <span class="bar-fill" :style="{ left: lower / priceLimit * 100 + '%', right: (1 - upper / priceLimit) * 100 + '%' }" />
+            </div>
+            <input type="range" min="0" :max="priceLimit" :step="PRICE_STEP" :value="lower"
+              aria-labelledby="f-min-label" :aria-valuetext="formatEur(lower)" :style="{ zIndex: lower + upper > priceLimit ? 2 : 0 }"
+              @input="movePrice($event, true)" @change="commitPrice" @pointercancel="syncPrice">
+            <input type="range" min="0" :max="priceLimit" :step="PRICE_STEP" :value="upper"
+              aria-labelledby="f-max-label" :aria-valuetext="upper === priceLimit ? $tr('Pa kufi') : formatEur(upper)"
+              @input="movePrice($event, false)" @change="commitPrice" @pointercancel="syncPrice">
           </div>
         </div>
 
         <div class="f-group f-pair">
-          <FilterSelect v-model="yearFrom" label="Viti nga" placeholder="Çdo vit" :options="YEAR_OPTIONS" />
-          <FilterSelect v-model="yearTo" label="Viti deri" placeholder="Çdo vit" :options="YEAR_OPTIONS" />
+          <FilterSelect v-model="yearFrom" :label="$tr('Viti nga')" :placeholder="$tr('Çdo vit')" :options="YEAR_OPTIONS" />
+          <FilterSelect v-model="yearTo" :label="$tr('Viti deri')" :placeholder="$tr('Çdo vit')" :options="YEAR_OPTIONS" />
         </div>
 
         <div class="f-group f-pair">
-          <FilterSelect v-model="kmFrom" label="Km nga" placeholder="0 km" :options="KM_OPTIONS" />
-          <FilterSelect v-model="kmTo" label="Km deri" placeholder="Pa kufi" :options="KM_OPTIONS" />
+          <FilterSelect v-model="kmFrom" :label="$tr('Km nga')" placeholder="0 km" :options="KM_OPTIONS" />
+          <FilterSelect v-model="kmTo" :label="$tr('Km deri')" :placeholder="$tr('Pa kufi')" :options="KM_OPTIONS" />
         </div>
 
 
 
 
         <fieldset class="f-group">
-          <legend>Ngjyra e jashtme</legend>
+          <legend>{{ $tr('Ngjyra e jashtme') }}</legend>
           <div class="swatches">
             <button
-              v-for="c in COLORS" :key="c.value" type="button" class="swatch" :aria-label="c.label" :title="c.label"
-              :aria-pressed="filters.color === c.value" :style="{ background: c.hex }"
-              @click="update({ color: filters.color === c.value ? null : c.value })"
+              v-for="c in COLORS" :key="c.value" type="button" class="swatch" :aria-label="$tr(c.label)" :title="$tr(c.label)"
+              :aria-pressed="selections(filters.color).includes(c.value)" :style="{ background: c.hex }"
+              @click="update({ color: toggleSelection(filters.color, c.value) || null })"
             />
           </div>
         </fieldset>
 
-        <button type="button" class="btn btn-acc btn-lg s-show" @click="filtersOpen = false">Shfaq {{ formatNum(total) }} vetura</button>
+        <button type="button" class="btn btn-acc btn-lg s-show" @click="filtersOpen = false">{{ $tr('Shfaq') }} {{ formatNum(total) }} {{ $tr('vetura') }}</button>
       </aside>
 
       <div ref="resultsTop" class="s-results">
-        <div class="s-active">
+        <div class="s-active" :class="{ empty: !active.length && !isSaved }">
           <div class="s-chips">
-            <span v-if="!active.length" class="muted">Asnjë filtër aktiv</span>
-            <button v-for="a in active" :key="a.label" type="button" class="btn btn-soft s-chip" :aria-label="`Hiq filtrin ${a.label}`" @click="update(a.clear)">
-              {{ a.label }} <AppIcon name="close" :size="14" />
+            <span v-if="!active.length" class="muted">{{ $tr('Asnjë filtër aktiv') }}</span>
+            <button v-for="a in active" :key="a.label" type="button" class="btn btn-soft s-chip" :aria-label="$tr(`Hiq filtrin ${a.label}`)" @click="update(a.clear)">
+              {{ $tr(a.label) }} <AppIcon name="close" :size="14" />
             </button>
           </div>
           <ClientOnly>
             <button type="button" class="btn btn-out s-save" :aria-pressed="isSaved" :disabled="!active.length && !isSaved" @click="saveSearch">
-              {{ isSaved ? 'Kërkimi u ruajt ✓' : 'Ruaj kërkimin' }}
+              <svg width="16" height="18" viewBox="0 0 16 18" :fill="isSaved ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M2 16V3a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 14 3v13l-6-4z" stroke-linejoin="round" />
+              </svg>
+              <span>{{ $tr(isSaved ? 'Kërkimi u ruajt ✓' : 'Ruaj kërkimin') }}</span>
             </button>
           </ClientOnly>
         </div>
 
-        <p v-if="data?.partial && !error" class="s-part muted" role="status">Lista e plotë nuk është e disponueshme për momentin. Po shfaqen {{ formatNum(total) }} vetura nga kërkimet e fundit.</p>
-        <p v-if="error" class="s-msg card" role="alert">{{ errorText }}</p>
-        <div v-else-if="data && !data.cars.length" class="s-msg card">
-          <strong class="display h-md">Asnjë veturë me këta filtra.</strong>
-          <p class="muted">Provoni një çmim më të lartë ose hiqni një filtër.</p>
-          <NuxtLink to="/vetura" class="btn btn-out">Pastro filtrat</NuxtLink>
+        <div v-if="variants.length" class="s-part">
+          <p>{{ $tr('Rezultatet sipas zgjedhjes. Zgjidhni grupin që doni të shihni.') }}</p>
+          <div v-for="key in variants" :key="key" class="wrap">
+            <button v-for="v in selections(filters[key])" :key="v" type="button" class="pill"
+              :aria-pressed="selected[key] === v" @click="switchTab(key, v)">{{ label(variantOptions[key], v) }}</button>
+          </div>
         </div>
-        <div v-else :class="view === 'grid' ? 's-grid' : 's-list'" :aria-busy="status === 'pending'" data-testid="results">
-          <CarCard v-for="(c, i) in data?.cars ?? []" :key="c.id" :car="c" :eager="i < 3" :priority="i === 0" :layout="view" />
+        <div v-if="data?.group && !error" class="s-part">
+          <p role="status">{{ $tr('Grupi') }} {{ data.group }} · {{ total }} {{ $tr('përputhje nga') }} {{ data.scanned }} {{ $tr('vetura të kontrolluara.') }}</p>
+          <div class="wrap">
+            <button v-if="data.group > 1" type="button" class="btn btn-soft" @click="changeGroup(data.group - 1)">{{ $tr('Grupi i kaluar') }}</button>
+            <button v-if="data.more" type="button" class="btn btn-ink" @click="changeGroup(data.group + 1)">{{ $tr('Shiko grupin tjetër') }}</button>
+          </div>
+        </div>
+        <p v-if="data?.partial && !error" class="s-part muted" role="status">{{ $tr('Lista e plotë nuk është e disponueshme për momentin. Po shfaqen') }} {{ formatNum(total) }} {{ $tr('vetura nga kërkimet e fundit.') }}</p>
+        <p v-if="error" class="s-msg card" role="alert">{{ $tr(errorText) }}</p>
+        <div v-else-if="data && !data.cars.length" class="s-msg card">
+          <strong class="display h-md">{{ $tr(data.group ? 'Asnjë përputhje në këtë grup.' : 'Asnjë veturë me këta filtra.') }}</strong>
+          <p class="muted">{{ $tr('Provoni një çmim më të lartë ose hiqni një filtër.') }}</p>
+          <NuxtLink to="/vetura" class="btn btn-out">{{ $tr('Pastro filtrat') }}</NuxtLink>
+        </div>
+        <div v-else :class="[layout === 'grid' ? 's-grid' : 's-list', { two: columns === 2 }]" :aria-busy="status === 'pending'" data-testid="results">
+          <CarCard v-for="(c, i) in data?.cars ?? []" :key="c.id" :car="c" :eager="i < 3" :priority="i === 0" :layout="layout" />
         </div>
 
-        <nav v-if="pages > 1" class="s-pages" aria-label="Faqet">
-          <span class="num muted">{{ formatNum(Math.min(filters.page * PAGE_SIZE, total)) }} nga {{ formatNum(total) }} vetura</span>
+        <nav v-if="pages > 1" class="s-pages" :aria-label="$tr('Faqet')">
+          <span class="num muted">{{ formatNum(Math.min(filters.page * PAGE_SIZE, total)) }} {{ $tr('nga') }} {{ formatNum(total) }} {{ $tr('vetura') }}</span>
           <div class="wrap">
-            <button type="button" class="pg" :disabled="filters.page <= 1" aria-label="Faqja e mëparshme" @click="goPage(filters.page - 1)">
+            <button type="button" class="pg" :disabled="filters.page <= 1" :aria-label="$tr('Faqja e mëparshme')" @click="goPage(filters.page - 1)">
               <AppIcon name="arrow" style="transform: scaleX(-1)" />
             </button>
             <template v-for="(p, i) in pageList" :key="i">
               <span v-if="p === '…'" class="pg-gap" aria-hidden="true">…</span>
               <button v-else type="button" class="pg num" :aria-current="p === filters.page ? 'page' : undefined" @click="goPage(p)">{{ formatNum(p) }}</button>
             </template>
-            <button type="button" class="pg" :disabled="filters.page >= pages" aria-label="Faqja tjetër" @click="goPage(filters.page + 1)">
+            <button type="button" class="pg" :disabled="filters.page >= pages" :aria-label="$tr('Faqja tjetër')" @click="goPage(filters.page + 1)">
               <AppIcon name="arrow" />
             </button>
           </div>
@@ -308,6 +398,7 @@ const errorText = computed(() =>
 .s-title { font-size: clamp(42px, 6vw, 88px); }
 .s-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
 .seg { display: flex; padding: 5px; border-radius: var(--r-pill); background: var(--surface); }
+.mobile-cols, .mobile-filter { display: none; }
 .seg button { height: 44px; padding: 0 20px; border-radius: var(--r-pill); border: 0; background: transparent; cursor: pointer; font-size: 14px; font-weight: 600; }
 .seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .s-sort {
@@ -339,9 +430,22 @@ const errorText = computed(() =>
 .fs-free input:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; border-color: var(--ink); }
 .f-group { border: 0; margin: 0; padding: 20px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .f-group legend { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0; margin-bottom: 12px; float: left; width: 100%; }
-.bar { height: 4px; border-radius: 999px; background: var(--line); position: relative; margin: 8px 10px 4px; }
-.bar-fill { position: absolute; top: 0; bottom: 0; background: var(--ink); border-radius: 999px; }
-.bar-knob { position: absolute; top: -8px; width: 20px; height: 20px; margin-left: -10px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); }
+.bar { position: relative; height: 40px; margin: -4px 0; }
+.bar-track { pointer-events: none; position: absolute; inset: 18px 16px; background: var(--line); border-radius: 4px; }
+.bar-fill { position: absolute; inset-block: 0; background: var(--ink); border-radius: inherit; }
+.bar input {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; margin: 0; border: 0;
+  appearance: none; background: transparent; pointer-events: none; touch-action: pan-y;
+}
+.bar input::-webkit-slider-thumb {
+  appearance: none; width: 32px; height: 32px; border: 0; border-radius: 50%; pointer-events: auto; cursor: grab;
+  background: radial-gradient(circle, var(--surface) 8px, var(--ink) 9px 10px, transparent 11px);
+}
+.bar input::-moz-range-thumb {
+  width: 32px; height: 32px; border: 0; border-radius: 50%; pointer-events: auto; cursor: grab;
+  background: radial-gradient(circle, var(--surface) 8px, var(--ink) 9px 10px, transparent 11px);
+}
+.bar input:focus-visible { outline: 2px solid var(--accent-strong); }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .swatch { width: 36px; height: 36px; border-radius: 999px; border: 1px solid #8A9094; cursor: pointer; padding: 0; }
 .swatch[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -353,6 +457,7 @@ const errorText = computed(() =>
 .s-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .s-chip { height: 36px; padding: 0 14px; font-size: 13px; font-weight: 500; }
 .s-save { height: 40px; padding: 0 18px; flex-shrink: 0; }
+.s-save svg { display: none; }
 .s-save[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .s-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .s-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -384,17 +489,61 @@ const errorText = computed(() =>
 }
 @media (max-width: 380px) { .s-tools .seg button { padding: 0 10px; } .s-sort { padding: 0 14px; } }
 @media (max-width: 680px) {
-  .s-head { flex-direction: column; align-items: stretch; }
+  .s-head { flex-direction: column; align-items: stretch; padding-top: 14px; gap: 12px; }
+  .s-title { font-size: clamp(30px, 7.6vw, 38px); }
+  .s-toggle { display: none; }
+  .mobile-filter { display: inline-flex; padding: 0 12px; height: 48px; gap: 6px; font-size: 14px; }
+  .mobile-filter strong { background: var(--accent-strong); color: var(--surface); border-radius: 6px; padding: 2px 6px; font-size: 12px; }
+  .mobile-filter[aria-expanded=true] { background: var(--accent-strong); }
+  .s-tools { gap: 6px; }
+  .s-tools .s-sort { height: 48px; padding: 0 10px; }
+  .s-sort span { font-size: 11px; }
+  .s-sort select { font-size: 13px; min-height: 20px; }
+  .mobile-cols svg { width: 20px; }
+  .s-tools .mobile-cols { padding: 2px; }
   .s-tools { margin-bottom: 0; }
   .s-tools .seg button { padding: 0 14px; }
   .s-sort { flex: 1; min-width: 0; }
   .s-sort select { width: 100%; min-width: 0; text-overflow: ellipsis; }
   .s-head > * { min-width: 0; }
-  .s-wrap { padding-top: 16px; }
-  .s-filters[data-open='true'] { top: 76px; padding: 20px; }
+  .s-wrap { padding-top: 8px; }
+  .s-filters[data-open='true'] { top: 8px; padding: 20px; }
+  .desktop-view { display: none; }
+  .mobile-cols { display: flex; }
+  .s-tools .mobile-cols button { display: grid; place-items: center; width: 44px; padding: 0; }
   .s-grid { grid-template-columns: minmax(0, 1fr); }
-  .s-active { padding-left: 16px; flex-wrap: wrap; border-radius: 12px; }
+  .s-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .two :deep(.cc) { padding: 6px; }
+  .two :deep(.cc-body) { padding: 8px 0 2px; gap: 8px; }
+  .two :deep(.cc-heart) { top: 9px; right: 9px; width: 36px; height: 36px; }
+  .two :deep(.cc-name) { font-size: 17px; line-height: 1.15; }
+  .two :deep(.cc-trim), .two :deep(.cc-marks), .two :deep(.cc-tag), .two :deep(.cc-view) { display: none; }
+  .two :deep(.cc-facts) { grid-template-columns: minmax(0, 1fr); font-size: 12px; gap: 4px; }
+  .two :deep(.cc-price) { padding: 8px; gap: 6px; }
+  .two :deep(.cc-price-top) { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .two :deep(.cc-price-v) { margin-left: 0; align-items: flex-start; }
+  .two :deep(.cc-price-k) { font-size: 12px; white-space: normal; }
+  .two :deep(.cc-amount) { font-size: clamp(19px, 5.5vw, 26px); }
+  .two :deep(.cc-note) { font-size: 12px; padding-top: 6px; }
+  .two :deep(.cc-go) { padding: 0 4px; height: 44px; font-size: 13px; }
+  .two :deep(.cc-go svg) { display: none; }
+  .s-active { padding: 0; background: transparent; min-height: 40px; }
+  .s-active.empty { display: none; }
+  .s-chips { gap: 6px; }
+  .s-chip { background: var(--surface); font-size: 13px; padding: 0 10px; gap: 8px; }
+  .s-save { gap: 6px; border: none; padding: 0 4px; font-size: 13px; }
+  .s-save svg { display: block; color: var(--accent-text); }
+  .s-save[aria-pressed=true] { background: transparent; color: var(--accent-text); }
+  .s-grid { margin-top: 6px; }
   .s-msg { padding: 24px; }
 }
+@media (max-width: 410px) {
+  .mobile-filter span { display: none; }
+  .mobile-filter { padding: 0 10px; min-width: 44px; }
+  .s-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .s-save { width: 44px; }
+}
 .s-part { margin: 0 0 14px; font-size: 14px; }
+div.s-part { display: grid; gap: 10px; padding: 16px; border-radius: var(--r-md); background: var(--surface); }
+.s-part p { margin: 0; }
 </style>

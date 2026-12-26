@@ -113,7 +113,7 @@ function describeSearch(raw: string | null): SavedSearch | null {
   const f = parseFilters(q)
   const query = filtersToQuery({ ...f, page: 1 })
   const qs = new URLSearchParams(query).toString()
-  const label = <T extends { value: string; label: string }>(list: readonly T[], v: string | null) => list.find((x) => x.value === v)?.label
+  const label = <T extends { value: string; label: string }>(list: readonly T[], v: string | null) => selections(v).map(value => list.find(x => x.value === value)?.label).join(', ')
   const chips = [
     label(BODIES, f.body), label(FUELS, f.fuel), label(TRANSMISSIONS, f.transmission), label(COLORS, f.color),
     f.yearFrom !== null ? `nga ${f.yearFrom}` : null,
@@ -126,7 +126,7 @@ function describeSearch(raw: string | null): SavedSearch | null {
   ].filter((x): x is string => !!x)
   return {
     to: qs ? `/vetura?${qs}` : '/vetura',
-    title: f.make ? `${f.make}${f.model ? ` ${f.model}` : ''}` : 'Të gjitha markat',
+    title: f.make ? [f.make, f.model].filter(Boolean).join(' ').replaceAll('|', ', ') : 'Të gjitha markat',
     chips: chips.length || f.make ? chips : ['Pa filtra'], // the make is already the title
   }
 }
@@ -146,18 +146,18 @@ function removeSearch(): void {
 
 <template>
   <div>
-    <nav class="crumbs" aria-label="Vendndodhja">
-      <NuxtLink to="/" class="link">Ballina</NuxtLink><span aria-hidden="true">/</span>
-      <span aria-current="page">Të ruajturat</span>
+    <nav class="crumbs" :aria-label="$tr('Vendndodhja')">
+      <NuxtLink to="/" class="link">{{ $tr('Ballina') }}</NuxtLink><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ $tr('Të ruajturat') }}</span>
     </nav>
 
     <section class="fv-hero">
       <div class="pg-title">
-        <span class="kicker">Të ruajturat</span>
-        <h1 class="display fv-h1">Lista juaj,<br><span class="muted">me çmimet e sotme.</span></h1>
+        <span class="kicker">{{ $tr('Të ruajturat') }}</span>
+        <h1 class="display fv-h1">{{ $tr('Lista juaj,') }}<br><span class="muted">{{ $tr('me çmimet e sotme.') }}</span></h1>
       </div>
       <p class="muted fv-lead">
-        Veturat që i shënuat me zemër dhe kërkimet që i ruajtët. Mbahen vetëm në këtë pajisje, pa llogari.
+        {{ $tr('Veturat që i shënuat me zemër dhe kërkimet që i ruajtët. Mbahen vetëm në këtë pajisje, pa llogari.') }}
       </p>
     </section>
 
@@ -166,25 +166,25 @@ function removeSearch(): void {
       <ClientOnly>
         <div class="fv-head">
           <h2 id="fv-cars-h" ref="heading" tabindex="-1" class="display fv-h2">
-            Veturat e ruajtura <span class="num muted">{{ fav.count.value }}</span>
+            {{ $tr('Veturat e ruajtura') }} <span class="num muted">{{ fav.count.value }}</span>
           </h2>
           <button
             v-if="loaded.length >= 2" type="button" class="btn btn-out fv-cmp-btn" :class="{ on: comparing }"
             :aria-expanded="comparing" aria-controls="fv-compare" @click="comparing = !comparing"
           >
-            {{ comparing ? 'Mbyll krahasimin' : 'Krahaso të ruajturat' }}
+            {{ $tr(comparing ? 'Mbyll krahasimin' : 'Krahaso të ruajturat') }}
           </button>
         </div>
 
         <Transition name="open">
           <div
             v-if="comparing" id="fv-compare" class="card fv-cmp" tabindex="0" role="region"
-            aria-label="Krahasimi i veturave të ruajtura"
+            :aria-label="$tr('Krahasimi i veturave të ruajtura')"
           >
             <table :style="{ minWidth: `${140 + loaded.length * 170}px` }">
               <thead>
                 <tr>
-                  <th scope="col">Vetura</th>
+                  <th scope="col">{{ $tr('Vetura') }}</th>
                   <th v-for="c in loaded" :key="c.id" scope="col">
                     <NuxtLink :to="`/vetura/${c.id}`" class="link">{{ nameOf(c) }}</NuxtLink>
                   </th>
@@ -192,8 +192,8 @@ function removeSearch(): void {
               </thead>
               <tbody>
                 <tr v-for="r in compareRows" :key="r.k">
-                  <th scope="row">{{ r.k }}</th>
-                  <td v-for="(v, i) in r.v" :key="i" class="num">{{ v }}</td>
+                  <th scope="row">{{ $tr(r.k) }}</th>
+                  <td v-for="(v, i) in r.v" :key="i" class="num">{{ $tr(v) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -204,23 +204,23 @@ function removeSearch(): void {
           <li v-for="{ id, entry } in items" :key="id">
             <!-- Loading -->
             <div v-if="entry.state === 'loading'" class="card fv-card fv-skel" aria-busy="true">
-              <span class="visually-hidden">Duke u ngarkuar…</span>
+              <span class="visually-hidden">{{ $tr('Duke u ngarkuar…') }}</span>
               <span class="fv-skel-img" /><span class="fv-skel-line" /><span class="fv-skel-line short" />
             </div>
 
             <!-- Sold, removed or failed -->
             <div v-else-if="entry.state !== 'ok'" class="card fv-card fv-gone">
               <span class="fv-gone-ico" aria-hidden="true"><AppIcon name="tag" :size="22" /></span>
-              <strong class="display fv-gone-t">{{ entry.state === 'sold' ? 'U shit' : 'Nuk u ngarkua' }}</strong>
+              <strong class="display fv-gone-t">{{ $tr(entry.state === 'sold' ? 'U shit' : 'Nuk u ngarkua') }}</strong>
               <span class="muted">
-                {{ entry.state === 'sold'
+                {{ $tr(entry.state === 'sold'
                   ? 'Kjo veturë është shitur ose është hequr nga lista në Kore.'
-                  : 'Të dhënat e kësaj veture nuk u morën. Provoni përsëri pak më vonë.' }}
+                  : 'Të dhënat e kësaj veture nuk u morën. Provoni përsëri pak më vonë.') }}
               </span>
-              <span class="muted num fv-id">Kodi {{ id }}</span>
+              <span class="muted num fv-id">{{ $tr('Kodi') }} {{ id }}</span>
               <div class="fv-gone-actions">
-                <button v-if="entry.state === 'error'" type="button" class="btn btn-soft" @click="load(id)">Provo përsëri</button>
-                <button type="button" class="btn btn-ink" @click="remove(id)">Hiq nga lista</button>
+                <button v-if="entry.state === 'error'" type="button" class="btn btn-soft" @click="load(id)">{{ $tr('Provo përsëri') }}</button>
+                <button type="button" class="btn btn-ink" @click="remove(id)">{{ $tr('Hiq nga lista') }}</button>
               </div>
             </div>
 
@@ -228,10 +228,10 @@ function removeSearch(): void {
             <article v-else class="card fv-card">
               <NuxtLink :to="`/vetura/${id}`" class="fv-media" tabindex="-1" aria-hidden="true">
                 <img v-if="entry.car.image" :src="photoAt(entry.car.image, 640, 400)" alt="" decoding="async" referrerpolicy="no-referrer" loading="lazy" width="640" height="400">
-                <span v-if="tagOf(entry.car)" class="fv-tag" :class="{ hot: tagOf(entry.car)?.hot }">{{ tagOf(entry.car)?.text }}</span>
+                <span v-if="tagOf(entry.car)" class="fv-tag" :class="{ hot: tagOf(entry.car)?.hot }">{{ $tr(tagOf(entry.car)?.text) }}</span>
               </NuxtLink>
               <button
-                type="button" class="fv-heart" aria-pressed="true" :aria-label="`Ruaj ${nameOf(entry.car)}`"
+                type="button" class="fv-heart" aria-pressed="true" :aria-label="$tr(`Ruaj ${nameOf(entry.car)}`)"
                 @click="remove(id)"
               >
                 <AppIcon name="heart" />
@@ -243,25 +243,25 @@ function removeSearch(): void {
                 </div>
                 <ul class="fv-facts">
                   <li><AppIcon name="road" :size="16" /><span class="num">{{ formatNum(entry.car.km) }} km</span></li>
-                  <li><AppIcon name="calendar" :size="16" /><span class="num">{{ entry.car.firstReg || entry.car.modelYear }}</span></li>
+                  <li><AppIcon name="calendar" :size="16" /><span class="num">{{ $tr(entry.car.firstReg || entry.car.modelYear) }}</span></li>
                   <li><AppIcon name="gear" :size="16" />{{ entry.car.transmission }}</li>
-                  <li><AppIcon name="fuel" :size="16" />{{ entry.car.fuel }}</li>
+                  <li><AppIcon name="fuel" :size="16" />{{ $tr(entry.car.fuel) }}</li>
                 </ul>
-                <ul v-if="featsOf(entry.car).length" class="fv-feats" aria-label="Pajisje">
-                  <li v-for="f in featsOf(entry.car)" :key="f" class="chip">{{ f }}</li>
+                <ul v-if="featsOf(entry.car).length" class="fv-feats" :aria-label="$tr('Pajisje')">
+                  <li v-for="f in featsOf(entry.car)" :key="f" class="chip">{{ $tr(f) }}</li>
                 </ul>
                 <div class="fv-price">
                   <div class="fv-price-top">
-                    <span class="muted fv-region">{{ entry.car.region ? `Në shitje në ${entry.car.region}` : 'Në shitje në Kore' }}</span>
+                    <span class="muted fv-region">{{ $tr(entry.car.region ? `Në shitje në ${entry.car.region}` : 'Në shitje në Kore') }}</span>
                     <strong class="num display fv-amount">{{ formatEur(entry.car.priceEur) }}</strong>
                   </div>
                   <div v-if="breakdown" class="fv-rows">
-                    <span><span>+ Transporti deri në Kosovë</span><span class="ok">i përfshirë</span></span>
-                    <span><span>+ Dogana (përafërsisht)</span><span class="num">≈ {{ formatEur(entry.car.duty.total) }}</span></span>
+                    <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><span class="ok">{{ $tr('i përfshirë') }}</span></span>
+                    <span><span>{{ $tr('+ Dogana (përafërsisht)') }}</span><span class="num">≈ {{ formatEur(entry.car.duty.total) }}</span></span>
                   </div>
-                  <span v-else class="muted fv-note">Çmimi në Kore, pa transport dhe doganë</span>
+                  <span v-else class="muted fv-note">{{ $tr('Çmimi në Kore, pa transport dhe doganë') }}</span>
                 </div>
-                <NuxtLink :to="`/vetura/${id}`" class="btn btn-ink">Shiko veturën <AppIcon name="arrow" :size="16" /></NuxtLink>
+                <NuxtLink :to="`/vetura/${id}`" class="btn btn-ink">{{ $tr('Shiko veturën') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
               </div>
             </article>
           </li>
@@ -269,13 +269,13 @@ function removeSearch(): void {
 
         <div v-else class="card fv-empty">
           <span class="fv-empty-ico" aria-hidden="true"><AppIcon name="heart" :size="24" /></span>
-          <strong class="display fv-empty-t">Ende asnjë veturë e preferuar</strong>
-          <span class="muted">Shtypni zemrën te një veturë për ta ruajtur këtu. Ruhen në këtë pajisje.</span>
-          <NuxtLink to="/vetura" class="btn btn-ink fv-empty-btn">Kërko vetura <AppIcon name="arrow" :size="16" /></NuxtLink>
+          <strong class="display fv-empty-t">{{ $tr('Ende asnjë veturë e preferuar') }}</strong>
+          <span class="muted">{{ $tr('Shtypni zemrën te një veturë për ta ruajtur këtu. Ruhen në këtë pajisje.') }}</span>
+          <NuxtLink to="/vetura" class="btn btn-ink fv-empty-btn">{{ $tr('Kërko vetura') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
         </div>
 
         <template #fallback>
-          <div class="fv-head"><h2 class="display fv-h2">Veturat e ruajtura</h2></div>
+          <div class="fv-head"><h2 class="display fv-h2">{{ $tr('Veturat e ruajtura') }}</h2></div>
           <div class="fv-grid" aria-hidden="true">
             <div class="card fv-card fv-skel"><span class="fv-skel-img" /><span class="fv-skel-line" /><span class="fv-skel-line short" /></div>
           </div>
@@ -287,32 +287,32 @@ function removeSearch(): void {
     <section class="fv-sec fv-sec--last" aria-labelledby="fv-search-h">
       <div class="fv-head">
         <h2 id="fv-search-h" class="display fv-h2">
-          Kërkimet e ruajtura <ClientOnly><span class="num muted">{{ savedSearch ? 1 : 0 }}</span></ClientOnly>
+          {{ $tr('Kërkimet e ruajtura') }} <ClientOnly><span class="num muted">{{ $tr(savedSearch ? 1 : 0) }}</span></ClientOnly>
         </h2>
-        <NuxtLink to="/vetura" class="link">Fillo një kërkim <AppIcon name="arrow" /></NuxtLink>
+        <NuxtLink to="/vetura" class="link">{{ $tr('Fillo një kërkim') }} <AppIcon name="arrow" /></NuxtLink>
       </div>
       <ClientOnly>
         <div v-if="savedSearch" class="card fv-search">
           <span class="fv-search-main">
-            <strong class="fv-search-t">{{ savedSearch.title }}</strong>
+            <strong class="fv-search-t">{{ $tr(savedSearch.title) }}</strong>
             <span class="fv-search-chips">
-              <span v-for="c in savedSearch.chips" :key="c" class="chip">{{ c }}</span>
+              <span v-for="c in savedSearch.chips" :key="c" class="chip">{{ $tr(c) }}</span>
             </span>
           </span>
           <span class="fv-notif">
             <button type="button" class="fv-switch" aria-pressed="false" disabled aria-describedby="fv-notif-soon">
-              <span class="fv-track" aria-hidden="true"><span class="fv-knob" /></span>Njoftimet
+              <span class="fv-track" aria-hidden="true"><span class="fv-knob" /></span>{{ $tr('Njoftimet') }}
             </button>
-            <span id="fv-notif-soon" class="muted fv-soon">së shpejti</span>
+            <span id="fv-notif-soon" class="muted fv-soon">{{ $tr('së shpejti') }}</span>
           </span>
-          <button type="button" class="btn btn-soft" @click="removeSearch">Hiq</button>
-          <NuxtLink :to="savedSearch.to" class="btn btn-ink fv-open">Hap <AppIcon name="arrow" :size="16" /></NuxtLink>
+          <button type="button" class="btn btn-soft" @click="removeSearch">{{ $tr('Hiq') }}</button>
+          <NuxtLink :to="savedSearch.to" class="btn btn-ink fv-open">{{ $tr('Hap') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
         </div>
         <div v-else class="card fv-empty fv-empty--sm">
           <span class="fv-empty-ico" aria-hidden="true"><AppIcon name="search" :size="22" /></span>
-          <strong class="display fv-empty-t fv-empty-t--sm">Ende asnjë kërkim i ruajtur</strong>
-          <span class="muted">Te faqja e veturave, shtypni “Ruaj kërkimin” dhe e gjeni këtu.</span>
-          <NuxtLink to="/vetura" class="btn btn-ink fv-empty-btn">Fillo një kërkim <AppIcon name="arrow" :size="16" /></NuxtLink>
+          <strong class="display fv-empty-t fv-empty-t--sm">{{ $tr('Ende asnjë kërkim i ruajtur') }}</strong>
+          <span class="muted">{{ $tr('Te faqja e veturave, shtypni “Ruaj kërkimin” dhe e gjeni këtu.') }}</span>
+          <NuxtLink to="/vetura" class="btn btn-ink fv-empty-btn">{{ $tr('Fillo një kërkim') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
         </div>
       </ClientOnly>
     </section>

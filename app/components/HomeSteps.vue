@@ -57,10 +57,10 @@ onBeforeUnmount(() => { io?.disconnect(); ro?.disconnect() })
       <div class="st-stick">
     <div ref="grid" class="st-grid">
       <div class="st-side">
-        <span class="kicker">Si funksionon</span>
-        <h2 id="st-h" class="display h-lg">Katër hapa,<br><span class="muted">nga zgjedhja te çelësat.</span></h2>
+        <span class="kicker">{{ $tr('Si funksionon') }}</span>
+        <h2 id="st-h" class="display h-lg">{{ $tr('Katër hapa,') }}<br><span class="muted">{{ $tr('nga zgjedhja te çelësat.') }}</span></h2>
         <span class="st-note">
-          <AppIcon name="tag" :size="18" />{{ props.transportInPrice ? 'Çmimi përfshin transportin deri në Kosovë' : 'Transportin deri në Kosovë e organizojmë ne' }}
+          <AppIcon name="tag" :size="18" />{{ $tr(props.transportInPrice ? 'Çmimi përfshin transportin deri në Kosovë' : 'Transportin deri në Kosovë e organizojmë ne') }}
         </span>
         <span class="st-count" aria-hidden="true">
           <span class="st-count-roll"><span class="display num" :style="{ transform: `translateY(${-active}em)` }"><span v-for="n in 4" :key="n">0{{ n }}</span></span></span>
@@ -75,8 +75,8 @@ onBeforeUnmount(() => { io?.disconnect(); ro?.disconnect() })
           <span class="st-rail" aria-hidden="true"><span class="st-node"><AppIcon :name="s.icon" :size="20" /></span><span class="st-line" /></span>
           <div class="st-body">
             <span class="num st-n">0{{ i + 1 }}</span>
-            <h3 class="display st-t"><button type="button" class="st-pick" :aria-pressed="i === active" @click="active = i">{{ s.t }}</button></h3>
-            <p>{{ s.d }}</p>
+            <h3 class="display st-t"><button type="button" class="st-pick" :aria-pressed="i === active" @click="active = i">{{ $tr(s.t) }}</button></h3>
+            <p>{{ $tr(s.d) }}</p>
           </div>
         </li>
       </ol>

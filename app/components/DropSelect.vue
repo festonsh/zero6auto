@@ -177,7 +177,7 @@ watch(() => props.options, () => {
 
 <template>
   <div ref="root" class="ds" :class="{ off: disabled, open, up }">
-    <MobileFilter v-if="mobile" v-model="model" v-model:bound="bound" v-bind="props" />
+    <MobileFilter v-if="mobile" v-bind="props" v-model="model" v-model:bound="bound" />
     <template v-else>
       <span :id="`${id}-l`" class="ds-label" @click="disabled || btn?.focus()">{{ label }}</span>
       <!-- keyup.space: Firefox clicks a button on Space keyup, which would close the list that keydown just opened. -->
@@ -191,7 +191,7 @@ watch(() => props.options, () => {
           <BrandLogo v-if="logos && current" :name="current.value" :size="18" />
           <AppIcon v-else :name="icon" :size="18" />
         </span>
-        <span class="ds-val" :class="{ empty: !current }">{{ current?.label ?? placeholder }}</span>
+        <span class="ds-val" :class="{ empty: !current }">{{ $tr(current?.label ?? placeholder) }}</span>
         <AppIcon name="chevron" :size="16" class="ds-chev" />
       </button>
       <!-- pointerdown is cancelled on the whole list (options, padding, scrollbar), so the field keeps the focus and
@@ -203,7 +203,7 @@ watch(() => props.options, () => {
           @pointermove="active = i; byKeys = false" @click="choose(i)"
         >
           <span v-if="logos" class="ds-ico logo"><BrandLogo v-if="o.value" :name="o.value" :size="18" /></span>
-          <span class="ds-opt-t">{{ o.label }}</span>
+          <span class="ds-opt-t">{{ $tr(o.label) }}</span>
           <AppIcon v-if="o.value === model" name="check" :size="16" class="ds-check" />
         </li>
       </ul>

@@ -36,49 +36,49 @@ watch(phone, () => { if (callback.value === 'invalid') callback.value = 'idle' }
   <section id="kontakt" class="section ct" aria-labelledby="ct-h">
     <div class="ct-card">
       <div class="ct-left">
-        <h2 id="ct-h" class="display h-lg">Si mund<br>t’ju ndihmojmë?</h2>
-        <ul class="ct-topics" role="group" aria-label="Tema e bisedës">
+        <h2 id="ct-h" class="display h-lg">{{ $tr('Si mund') }}<br>{{ $tr('t’ju ndihmojmë?') }}</h2>
+        <ul class="ct-topics" role="group" :aria-label="$tr('Tema e bisedës')">
           <li v-for="(t, i) in TOPICS" :key="t.l">
             <button type="button" class="ct-topic" :aria-pressed="topic === i" @click="topic = i">
               <span class="num ct-n">0{{ i + 1 }}</span>
-              <span class="ct-topic-t">{{ t.l }}</span>
-              <span class="ct-topic-d">{{ t.d }}</span>
+              <span class="ct-topic-t">{{ $tr(t.l) }}</span>
+              <span class="ct-topic-d">{{ $tr(t.d) }}</span>
             </button>
           </li>
         </ul>
       </div>
 
       <form class="ct-form" novalidate aria-labelledby="cb-title" @submit.prevent="submitCallback">
-        <h3 id="cb-title" class="display ct-form-t">Lini numrin,<br>ju thërrasim ne.</h3>
-        <p class="ct-lead">Tema: <strong>{{ TOPICS[topic]!.l }}</strong>. Zakonisht kthehemi brenda 30 minutash gjatë orarit të punës.</p>
+        <h3 id="cb-title" class="display ct-form-t">{{ $tr('Lini numrin,') }}<br>{{ $tr('ju thërrasim ne.') }}</h3>
+        <p class="ct-lead">{{ $tr('Tema:') }} <strong>{{ $tr(TOPICS[topic]!.l) }}</strong>{{ $tr('. Zakonisht kthehemi brenda 30 minutash gjatë orarit të punës.') }}</p>
         <div class="ct-line" :class="{ bad: callback === 'invalid' }">
-          <label for="cb-phone" class="visually-hidden">Numri i telefonit</label>
+          <label for="cb-phone" class="visually-hidden">{{ $tr('Numri i telefonit') }}</label>
           <span class="display ct-pre" aria-hidden="true">+383</span>
           <input
             id="cb-phone" v-model="phone" class="display" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="44 123 456"
             :aria-invalid="callback === 'invalid'" aria-describedby="cb-note cb-privacy"
           >
-          <button type="submit" class="ct-go"><span>Më thirrni</span><AppIcon name="arrow" :size="18" /></button>
+          <button type="submit" class="ct-go"><span>{{ $tr('Më thirrni') }}</span><AppIcon name="arrow" :size="18" /></button>
         </div>
         <p id="cb-note" class="ct-note" :class="{ err: callback === 'invalid' }" aria-live="polite">
-          <template v-if="callback === 'invalid'">Shkruani një numër të vlefshëm, me të paktën 8 shifra.</template>
-          <template v-else-if="callback === 'unwired'">Formulari ende nuk është i lidhur. Na shkruani në WhatsApp ose telefononi [TELEFONI].</template>
+          <template v-if="callback === 'invalid'">{{ $tr('Shkruani një numër të vlefshëm, me të paktën 8 shifra.') }}</template>
+          <template v-else-if="callback === 'unwired'">{{ $tr('Formulari ende nuk është i lidhur. Na shkruani në WhatsApp ose telefononi [TELEFONI].') }}</template>
         </p>
-        <span id="cb-privacy" class="ct-privacy">Duke dërguar numrin pranoni politikën e privatësisë.</span>
+        <span id="cb-privacy" class="ct-privacy">{{ $tr('Duke dërguar numrin pranoni politikën e privatësisë.') }}</span>
       </form>
 
       <div class="ct-foot">
         <div class="ct-foot-col">
-          <span class="ct-foot-k">Zyret</span>
-          <ul class="ct-offices" aria-label="Zyret">
-            <li v-for="o in OFFICES" :key="o">{{ o }}</li>
+          <span class="ct-foot-k">{{ $tr('Zyret') }}</span>
+          <ul class="ct-offices" :aria-label="$tr('Zyret')">
+            <li v-for="o in OFFICES" :key="o">{{ $tr(o) }}</li>
           </ul>
         </div>
         <div class="ct-foot-col">
           <span class="ct-foot-k">Showroom Prishtinë–Ferizaj</span>
-          <span>[ADRESA] · Hën–Sht 09–19</span>
+          <span>{{ $tr('[ADRESA] · Hën–Sht 09–19') }}</span>
         </div>
-        <NuxtLink to="/kontakt" class="link ct-more">Të gjitha kontaktet <AppIcon name="arrow" :size="16" /></NuxtLink>
+        <NuxtLink to="/kontakt" class="link ct-more">{{ $tr('Të gjitha kontaktet') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
       </div>
     </div>
   </section>

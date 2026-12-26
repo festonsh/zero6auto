@@ -102,56 +102,57 @@ function slide(e: Event, lower: boolean) {
 </script>
 
 <template>
-  <button type="button" class="field" :disabled="disabled" :aria-label="title + ', ' + summary" aria-haspopup="dialog" @click="show">
-    <span>{{ title }}</span>
+  <button type="button" class="field" :disabled="disabled" :aria-label="$tr(title) + ', ' + $tr(summary)" aria-haspopup="dialog" @click="show">
+    <span>{{ $tr(title) }}</span>
     <span class="value" :class="{ selected: model || bound }">
-      <AppIcon :name="icon" :size="17" /><span>{{ summary }}</span><AppIcon name="chevron" :size="14" />
+      <AppIcon :name="icon" :size="17" /><span>{{ $tr(summary) }}</span><AppIcon name="chevron" :size="14" />
     </span>
   </button>
   <dialog ref="dialog" :aria-labelledby="id" @click.self="dialog?.close()">
     <div class="sheet" @keydown.enter.stop>
       <header>
-        <AppIcon :name="icon" :size="22" /><h2 :id="id" class="display">{{ title }}</h2>
-        <button type="button" class="btn btn-soft" aria-label="Mbyll" autofocus @click="dialog?.close()"><AppIcon name="close" /></button>
+        <AppIcon :name="icon" :size="22" /><h2 :id="id" class="display">{{ $tr(title) }}</h2>
+        <button type="button" class="btn btn-soft" :aria-label="$tr('Mbyll')" autofocus @click="dialog?.close()"><AppIcon name="close" /></button>
       </header>
       <div class="choices">
         <template v-if="range">
           <div class="limits">
             <span>{{ format(Number(low || min)) }}</span>
-            <span>{{ high || byYear ? format(Number(high || max)) : 'Pa kufi' }}</span>
+            <span>{{ $tr(high || byYear ? format(Number(high || max)) : 'Pa kufi') }}</span>
           </div>
           <div class="rail">
             <div><i :style="{ left: left / 10 + '%', right: 100 - right / 10 + '%' }" /></div>
-            <input type="range" aria-label="Kufiri i poshtëm" :aria-valuetext="format(Number(low || min))" max="1000" :value="left" :style="{ zIndex: left > 990 ? 2 : 1 }" @keydown="adjust($event, true)" @input="slide($event, true)">
-            <input type="range" aria-label="Kufiri i sipërm" :aria-valuetext="high || byYear ? format(Number(high || max)) : 'Pa kufi'" max="1000" :value="right" @keydown="adjust($event, false)" @input="slide($event, false)">
+            <input type="range" :aria-label="$tr('Kufiri i poshtëm')" :aria-valuetext="format(Number(low || min))" max="1000" :value="left" :style="{ zIndex: left > 990 ? 2 : 1 }" @keydown="adjust($event, true)" @input="slide($event, true)">
+            <input type="range" :aria-label="$tr('Kufiri i sipërm')" :aria-valuetext="high || byYear ? format(Number(high || max)) : 'Pa kufi'" max="1000" :value="right" @keydown="adjust($event, false)" @input="slide($event, false)">
           </div>
           <div class="inputs">
-            <label>Minimumi<input :value="low" inputmode="numeric" maxlength="7" :placeholder="String(min)" @input="low = ($event.target as HTMLInputElement).value.replace(/\D/g, '')" @keydown.enter.prevent="apply"></label>
-            <label>Maksimumi<input :value="high" inputmode="numeric" maxlength="7" :placeholder="byYear ? String(max) : 'Pa kufi'" @input="high = ($event.target as HTMLInputElement).value.replace(/\D/g, '')" @keydown.enter.prevent="apply"></label>
+            <label>{{ $tr('Minimumi') }}<input :value="low" inputmode="numeric" maxlength="7" :placeholder="String(min)" @input="low = ($event.target as HTMLInputElement).value.replace(/\D/g, '')" @keydown.enter.prevent="apply"></label>
+            <label>{{ $tr('Maksimumi') }}<input :value="high" inputmode="numeric" maxlength="7" :placeholder="$tr(byYear ? String(max) : 'Pa kufi')" @input="high = ($event.target as HTMLInputElement).value.replace(/\D/g, '')" @keydown.enter.prevent="apply"></label>
           </div>
-          <p v-if="invalid" role="alert">Vendos kufijtë nga {{ format(min) }} deri në {{ format(max) }}, në rend rritës.</p>
-          <h3>Zgjedhje të shpejta</h3>
-          <button type="button" class="row" :aria-pressed="!low && !high" @click="preset()">{{ placeholder }}</button>
+          <p v-if="invalid" role="alert">{{ $tr('Vendos kufijtë nga') }} {{ format(min) }} {{ $tr('deri në') }} {{ format(max) }}{{ $tr(', në rend rritës.') }}</p>
+          <h3>{{ $tr('Zgjedhje të shpejta') }}</h3>
+          <button type="button" class="row" :aria-pressed="!low && !high" @click="preset()">{{ $tr(placeholder) }}</button>
           <button v-for="n in presets" :key="n" type="button" class="row"
             :aria-pressed="byYear ? low === String(n) && !high : high === String(n) && !low" @click="preset(String(n))">
-            {{ byYear ? 'Nga' : 'Deri' }} {{ format(n) }}
+            {{ $tr(byYear ? 'Nga' : 'Deri') }} {{ format(n) }}
           </button>
         </template>
         <template v-else>
-          <input v-if="logos || options.length > 8" v-model="term" type="search" :placeholder="logos ? 'Kërko markën' : 'Kërko…'" :aria-label="'Kërko · ' + title" @keydown.enter.prevent>
-          <button v-if="!term" type="button" class="row" :aria-pressed="!chosen" @click="chosen = ''">{{ placeholder }}</button>
+          <input v-if="logos || options.length > 8" v-model="term" type="search" :placeholder="$tr(logos ? 'Kërko markën' : 'Kërko…')" :aria-label="$tr('Kërko · ' + title)" @keydown.enter.prevent>
+          <button v-if="!term" type="button" class="row" :aria-pressed="!chosen" @click="chosen = ''">{{ $tr(placeholder) }}</button>
           <template v-for="group in groups" :key="group.name">
-            <h3 v-if="group.name">{{ group.name }}</h3>
+            <h3 v-if="group.name">{{ $tr(group.name) }}</h3>
             <button v-for="o in group.rows" :key="o.value" type="button" class="row" :aria-pressed="chosen === o.value" @click="chosen = o.value">
-              <BrandLogo v-if="logos" :name="o.value" :size="28" />{{ o.label }}
+              <span v-if="logos" class="brand-icon"><BrandLogo :name="o.value" :size="26" /></span>
+              {{ $tr(o.label) }}
             </button>
           </template>
-          <p v-if="!groups.length">Nuk u gjet asnjë rezultat.</p>
+          <p v-if="!groups.length">{{ $tr('Nuk u gjet asnjë rezultat.') }}</p>
         </template>
       </div>
       <footer>
-        <button type="button" class="btn btn-soft" @click="clear">Pastro</button>
-        <button type="button" class="btn btn-acc" :disabled="invalid" @click="apply">Apliko <AppIcon name="check" /></button>
+        <button type="button" class="btn btn-soft" @click="clear">{{ $tr('Pastro') }}</button>
+        <button type="button" class="btn btn-acc" :disabled="invalid" @click="apply">{{ $tr('Apliko') }} <AppIcon name="check" /></button>
       </footer>
     </div>
   </dialog>
@@ -189,9 +190,16 @@ label { font-size: 14px; font-weight: 600; }
 .inputs input, input[type=search] { width: 100%; font-size: 16px; background: var(--surface-2); margin-top: 6px; }
 h3 { margin: 22px 0 6px; }
 .row { width: 100%; min-height: 52px; padding: 8px 0; text-align: left; background: transparent; border-bottom: 1px solid var(--line); }
+.brand-icon { display: grid; place-items: center; flex: 0 0 39px; width: 39px; height: 26px; grid-template: 26px / 39px; }
 .row::after { content: ''; margin-left: auto; border: 1px solid var(--muted); border-radius: 50%; width: 19px; height: 19px; flex: none; }
 .row[aria-pressed=true] { color: var(--accent-text); font-weight: 600; }
 .row[aria-pressed=true]::after { border: 6px solid var(--accent-strong); }
 footer { border-top: 1px solid var(--line); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-footer .btn-acc { flex: 1; }
+footer .btn-acc { flex: 1; color: var(--surface); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: sheet-in 220ms cubic-bezier(.2,.8,.2,1); }
+  dialog[open]::backdrop { animation: shade-in 180ms ease-out; }
+}
+@keyframes sheet-in { from { transform: translateY(36px); opacity: 0; } }
+@keyframes shade-in { from { opacity: 0; } }
 </style>

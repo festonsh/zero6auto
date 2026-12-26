@@ -70,8 +70,8 @@ function toggle(id: PanelId) {
 <template>
   <div ref="root" class="dm" :class="{ 'is-shown': shown }">
     <div class="dm-car">
-      <span class="dm-end">Përpara</span>
-      <svg viewBox="0 0 260 470" width="260" height="470" role="img" :aria-label="`Skema e karrocerisë: ${counts.replaced} pjesë të ndërruara, ${counts.repaired} të riparuara`">
+      <span class="dm-end">{{ $tr('Përpara') }}</span>
+      <svg viewBox="0 0 260 470" width="260" height="470" role="img" :aria-label="$tr(`Skema e karrocerisë: ${counts.replaced} pjesë të ndërruara, ${counts.repaired} të riparuara`)">
         <rect
           v-for="(s, id) in SHAPES" :key="id" :data-panel="id" :data-kind="kindOfPanel.get(id) ?? 'original'"
           :x="s[0]" :y="s[1]" :width="s[2]" :height="s[3]" :rx="s[4]"
@@ -88,31 +88,31 @@ function toggle(id: PanelId) {
           <text :x="m.cx" :y="m.cy + 5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Geist, sans-serif">{{ m.letter }}</text>
         </g>
       </svg>
-      <span class="dm-end">Prapa</span>
+      <span class="dm-end">{{ $tr('Prapa') }}</span>
     </div>
 
     <div class="dm-side">
       <div class="dm-legend">
-        <span><span class="dot n">N</span>Ndërruar</span>
-        <span><span class="dot r">R</span>Riparuar ose ngjyrosur</span>
-        <span><span class="dot o" />Origjinale</span>
+        <span><span class="dot n">N</span>{{ $tr('Ndërruar') }}</span>
+        <span><span class="dot r">R</span>{{ $tr('Riparuar ose ngjyrosur') }}</span>
+        <span><span class="dot o" />{{ $tr('Origjinale') }}</span>
       </div>
       <ul v-if="damage.length" class="dm-list">
         <li v-for="(d, i) in damage" :key="d.panel" class="dm-row" :style="{ '--d': `${260 + i * 140}ms` }">
           <button type="button" :aria-pressed="selected === d.panel" @click="toggle(d.panel)">
-            <span class="dot" :class="d.kind === 'replaced' ? 'n' : 'r'">{{ d.kind === 'replaced' ? 'N' : 'R' }}</span>
+            <span class="dot" :class="d.kind === 'replaced' ? 'n' : 'r'">{{ $tr(d.kind === 'replaced' ? 'N' : 'R') }}</span>
             <span class="dm-txt">
               <strong>{{ panelLabel(d.panel) }}</strong>
-              <span class="muted">{{ d.kind === 'replaced' ? 'Ndërruar' : 'Riparuar ose ngjyrosur' }}</span>
+              <span class="muted">{{ $tr(d.kind === 'replaced' ? 'Ndërruar' : 'Riparuar ose ngjyrosur') }}</span>
             </span>
           </button>
         </li>
       </ul>
-      <p v-else class="muted">Asnjë pjesë e jashtme e ndërruar ose e riparuar.</p>
+      <p v-else class="muted">{{ $tr('Asnjë pjesë e jashtme e ndërruar ose e riparuar.') }}</p>
       <div class="dm-stats">
-        <div><strong class="display num">{{ PANELS.length - 2 }}</strong><span class="muted">pjesë të kontrolluara</span></div>
-        <div><strong class="display num">{{ counts.replaced }}</strong><span class="muted">të ndërruara</span></div>
-        <div><strong class="display num">{{ counts.repaired }}</strong><span class="muted">të riparuara</span></div>
+        <div><strong class="display num">{{ PANELS.length - 2 }}</strong><span class="muted">{{ $tr('pjesë të kontrolluara') }}</span></div>
+        <div><strong class="display num">{{ counts.replaced }}</strong><span class="muted">{{ $tr('të ndërruara') }}</span></div>
+        <div><strong class="display num">{{ counts.repaired }}</strong><span class="muted">{{ $tr('të riparuara') }}</span></div>
       </div>
     </div>
   </div>

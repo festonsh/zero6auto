@@ -120,7 +120,7 @@ onBeforeUnmount(() => seen?.disconnect())
         alt="" referrerpolicy="no-referrer" decoding="async" width="640" height="400"
         :loading="eager ? 'eager' : 'lazy'" :fetchpriority="priority ? 'high' : undefined"
       >
-      <span v-if="tag && layout === 'grid'" class="cc-tag" :class="{ hot: tag.hot }">{{ tag.text }}</span>
+      <span v-if="tag && layout === 'grid'" class="cc-tag" :class="{ hot: tag.hot }">{{ $tr(tag.text) }}</span>
       <span v-if="layout === 'grid'" class="cc-view">
         <template v-if="hovered">
           <span v-if="hasLogo" class="cc-view-logo"><BrandLogo :name="car.make" :size="18" /></span>
@@ -131,7 +131,7 @@ onBeforeUnmount(() => seen?.disconnect())
     </NuxtLink>
     <ClientOnly v-if="layout === 'grid'">
       <button
-        type="button" class="cc-heart" :aria-pressed="saved" :aria-label="`Ruaj ${name}`"
+        type="button" class="cc-heart" :aria-pressed="saved" :aria-label="$tr(`Ruaj ${name}`)"
         @click="fav.toggle(car.id)"
       >
         <AppIcon name="heart" />
@@ -144,33 +144,33 @@ onBeforeUnmount(() => seen?.disconnect())
       </div>
       <ul class="cc-facts">
         <li><AppIcon name="road" :size="16" /><span class="num">{{ formatNum(car.km) }} km</span></li>
-        <li><AppIcon name="calendar" :size="16" /><span class="num">{{ car.firstReg || car.modelYear }}</span></li>
-        <li><AppIcon name="fuel" :size="16" />{{ car.fuel }}</li>
-        <li v-if="car.powerHp"><AppIcon name="gauge" :size="16" /><span class="num">{{ car.powerHp }} hp</span></li>
+        <li><AppIcon name="calendar" :size="16" /><span class="num">{{ $tr(car.firstReg || car.modelYear) }}</span></li>
+        <li><AppIcon name="fuel" :size="16" />{{ $tr(car.fuel) }}</li>
+        <li v-if="car.powerHp"><AppIcon name="gauge" :size="16" /><span class="num">{{ car.powerHp }} {{ $tr('hp') }}</span></li>
       </ul>
-      <ul v-if="marks.length && layout === 'grid'" class="cc-marks" aria-label="Të shënuara në listimin në Kore">
-        <li v-for="m in marks" :key="m"><AppIcon name="check" :size="14" />{{ m }}</li>
+      <ul v-if="marks.length && layout === 'grid'" class="cc-marks" :aria-label="$tr('Të shënuara në listimin në Kore')">
+        <li v-for="m in marks" :key="m"><AppIcon name="check" :size="14" />{{ $tr(m) }}</li>
       </ul>
       <div class="cc-price">
         <div class="cc-price-top">
           <!-- A rating only when there is one: an empty scale says nothing about the car -->
           <PriceRating v-if="car.rating" :rating="car.rating" />
-          <span v-else class="cc-price-k">Çmimi në Kore</span>
+          <span v-else class="cc-price-k">{{ $tr('Çmimi në Kore') }}</span>
           <span class="cc-price-v">
-            <s v-if="wasEur" class="num cc-was"><span class="sr-only">Ishte </span>{{ formatEur(wasEur) }}</s>
+            <s v-if="wasEur" class="num cc-was"><span class="sr-only">{{ $tr('Ishte') }} </span>{{ formatEur(wasEur) }}</s>
             <strong class="num display cc-amount">{{ formatEur(car.priceEur) }}</strong>
           </span>
         </div>
         <div v-if="breakdown" class="cc-rows">
-          <span><span>+ Transporti deri në Kosovë</span><span class="ok">i përfshirë</span></span>
-          <span><span>+ Dogana (përafërsisht)</span><span class="num">≈ {{ formatEur(car.duty.total) }}</span></span>
-          <span class="cc-total"><span>Me çelësa në dorë</span><span class="num">≈ {{ formatEur(car.priceEur + car.duty.total) }}</span></span>
+          <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><span class="ok">{{ $tr('i përfshirë') }}</span></span>
+          <span><span>{{ $tr('+ Dogana (përafërsisht)') }}</span><span class="num">≈ {{ formatEur(car.duty.total) }}</span></span>
+          <span class="cc-total"><span>{{ $tr('Me çelësa në dorë') }}</span><span class="num">≈ {{ $tr(formatEur(car.priceEur + car.duty.total)) }}</span></span>
         </div>
-        <span v-else class="cc-note muted">{{ car.rating ? 'Çmimi në Kore, pa transport dhe doganë' : 'Pa transport dhe doganë' }}</span>
+        <span v-else class="cc-note muted">{{ $tr(car.rating ? 'Çmimi në Kore, pa transport dhe doganë' : 'Pa transport dhe doganë') }}</span>
       </div>
       <NuxtLink v-if="layout === 'grid'" :to="to" class="btn btn-ink cc-go" @click.capture="onOpen">
-        <template v-if="opening"><span class="spin spin--sm" /> Po hapet…</template>
-        <template v-else>Shiko veturën <AppIcon name="arrow" :size="16" /></template>
+        <template v-if="opening"><span class="spin spin--sm" /> {{ $tr('Po hapet…') }}</template>
+        <template v-else>{{ $tr('Shiko veturën') }} <AppIcon name="arrow" :size="16" /></template>
       </NuxtLink>
     </div>
   </article>
@@ -235,7 +235,7 @@ onBeforeUnmount(() => seen?.disconnect())
 .cc-heart { transition: background .2s, color .2s, transform .2s; }
 .cc-heart:hover { transform: scale(1.08); }
 .cc-heart[aria-pressed='true'] { background: var(--accent); color: #fff; animation: cc-pop .35s ease; }
-.cc-body { padding: 18px 12px 10px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.cc-body { padding: 18px 0 0; display: flex; flex-direction: column; gap: 14px; flex: 1; }
 .cc-name { font-size: 26px; display: block; overflow-wrap: anywhere; transition: color .15s; padding-block: 2px; }
 .cc-trim { font-size: 14px; overflow-wrap: anywhere; }
 .cc-facts {

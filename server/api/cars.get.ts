@@ -23,14 +23,30 @@ const searchEncar = defineCachedFunction(
  * still served, but no new Encar call is made once only the quota reserve is left.
  */
 export default defineEventHandler(async (event) => {
-  const filters = parseFilters(getQuery(event) as QueryLike)
+  const raw = getQuery(event) as QueryLike
+  const filters = searchVariant(parseFilters(raw), raw)
   const optional = getQuery(event)._opt === '1'
   // "tucson" and "Tucson" are one search: use the spelling the site has seen, so they share one cache entry.
-  if (filters.make && filters.model) {
+  if (!hasMultiple(filters) && filters.make && filters.model) {
     const typed = filters.model.toLowerCase()
     filters.model = (await modelsOf(filters.make)).find((m) => m.toLowerCase() === typed) ?? filters.model
   }
   const query = filtersToEncar(filters, koreaEurFromSelling)
+  if (hasMultiple(filters)) {
+    const batch = Number(getQuery(event).grupi)
+    const group = Number.isInteger(batch) && batch > 0 && batch <= MAX_PAGE ? batch : 1
+    query.count = '50'
+    query.page = String(group - 1)
+    const result = await searchEncar(event, query, optional)
+    const found = result.cars.filter(car => matchesSelection(car, filters))
+    const start = (filters.page - 1) * PAGE_SIZE
+    const cars = found.slice(start, start + PAGE_SIZE)
+    await learnMarket(cars)
+    return {
+      total: found.length, page: filters.page, pageSize: PAGE_SIZE, cars: await withRatings(cars),
+      partial: false, group, scanned: result.cars.length, more: group < MAX_PAGE && group * 50 < result.total,
+    }
+  }
   const data = await searchEncar(event, query, optional).catch((err: { statusMessage?: string }) => {
     // Requests for the same search share one call. If that call was refused because its first requester was a
     // crawler over its budget or an optional request, a visitor who really needs the answer asks once more.
@@ -50,6 +66,7 @@ export default defineEventHandler(async (event) => {
   })
   await learnMarket(data.cars)
   return {
+    group: 0, scanned: 0, more: false,
     total: data.total,
     page: filters.page,
     pageSize: PAGE_SIZE,

@@ -11,8 +11,7 @@ export const MAKES = [
   'Hyundai', 'Kia', 'Genesis', 'KG Mobility', 'Renault Korea', 'Chevrolet',
   'BMW', 'Mercedes-Benz', 'Audi', 'Volkswagen', 'Porsche', 'Volvo',
   'Land Rover', 'Lexus', 'Toyota', 'Tesla',
-  // The other six of the 22 brands encar-api.com lists in its catalogue (read 2026-12-25; not yet tried as a filter).
-  'MINI', 'Jeep', 'Ford', 'Honda', 'Nissan', 'Peugeot',
+  'MINI', 'Jeep', 'Ford', 'Honda', 'Nissan', 'Peugeot', 'BYD', 'Lincoln', 'Subaru', 'Chrysler',
 ] as const
 
 export const FUELS = [
@@ -73,7 +72,7 @@ export function unitBoundEur(eur: number, side: 'from' | 'to'): number {
 }
 
 export const PAGE_SIZE = 24
-export const MAX_PAGE = 200
+export const MAX_PAGE = 10000
 
 export type FuelValue = (typeof FUELS)[number]['value']
 export type SortValue = (typeof SORTS)[number]['value']
@@ -90,10 +89,10 @@ export type TransmissionValue = (typeof TRANSMISSIONS)[number]['value']
 export interface SearchFilters {
   make: string | null
   model: string | null
-  fuel: FuelValue | null
-  body: BodyValue | null
-  color: ColorValue | null
-  transmission: TransmissionValue | null
+  fuel: string | null
+  body: string | null
+  color: string | null
+  transmission: string | null
   priceFrom: number | null
   priceTo: number | null
   yearFrom: number | null
@@ -177,9 +176,22 @@ export function filterMake(manufacturer: string): string | null {
   return MAKES.find((x) => m === x.toLowerCase() || m.startsWith(x.toLowerCase() + ' ')) ?? null
 }
 
+// A pipe cannot occur in an allowed model or catalogue value.
+export function selections(value?: string | null): string[] {
+  return value ? value.split('|').filter(Boolean) : []
+}
+export function toggleSelection(value: string | null, item: string) {
+  const values = new Set(selections(value))
+  if (!item) return ''
+  if (!values.delete(item)) values.add(item)
+  return [...values].join('|')
+}
+function many(raw: QueryValue, validate: (s: string) => string | null) {
+  return [...new Set(selections(first(raw)).map(validate).filter(Boolean))].join('|') || null
+}
 export function parseFilters(q: QueryLike): SearchFilters {
   const nextYear = new Date().getFullYear() + 1
-  const make = oneOfAnyCase(q[KEYS.make], MAKES)
+  const make = many(q[KEYS.make], s => oneOfAnyCase(s, MAKES))
   const [priceFrom, priceTo] = ordered(
     stepped(intIn(q[KEYS.priceFrom], 0, 1_000_000), PRICE_STEP, 'from'), stepped(intIn(q[KEYS.priceTo], 0, 1_000_000), PRICE_STEP, 'to'),
   )
@@ -190,11 +202,11 @@ export function parseFilters(q: QueryLike): SearchFilters {
   return {
     make,
     // A model only means something within a make.
-    model: make ? modelName(q[KEYS.model]) : null,
-    fuel: oneOf(q[KEYS.fuel], FUELS.map((f) => f.value)),
-    body: oneOf(q[KEYS.body], BODIES.map((b) => b.value)),
-    color: oneOf(q[KEYS.color], COLORS.map((c) => c.value)),
-    transmission: oneOf(q[KEYS.transmission], TRANSMISSIONS.map((t) => t.value)),
+    model: make ? many(q[KEYS.model], modelName) : null,
+    fuel: many(q[KEYS.fuel], s => oneOf(s, FUELS.map((f) => f.value))),
+    body: many(q[KEYS.body], s => oneOf(s, BODIES.map((b) => b.value))),
+    color: many(q[KEYS.color], s => oneOf(s, COLORS.map((c) => c.value))),
+    transmission: many(q[KEYS.transmission], s => oneOf(s, TRANSMISSIONS.map((t) => t.value))),
     priceFrom,
     priceTo,
     yearFrom,
@@ -233,12 +245,12 @@ export function countActive(f: SearchFilters): number {
  */
 export function filtersToEncar(f: SearchFilters, toKoreaEur: (sellingEur: number) => number): Record<string, string> {
   const q: Record<string, string> = { count: String(PAGE_SIZE), page: String(f.page - 1) }
-  if (f.make) q.manufacturer = f.make
-  if (f.make && f.model) q.model = f.model
-  if (f.fuel) q.fuel = f.fuel
-  if (f.body) q.body = f.body
-  if (f.color) q.color = f.color
-  if (f.transmission) q.transmission = f.transmission
+  if (f.make && !f.make.includes('|')) q.manufacturer = f.make
+  if (q.manufacturer && f.model && !f.model.includes('|')) q.model = f.model
+  if (f.fuel && !f.fuel.includes('|')) q.fuel = f.fuel
+  if (f.body && !f.body.includes('|')) q.body = f.body
+  if (f.color && !f.color.includes('|')) q.color = f.color
+  if (f.transmission && !f.transmission.includes('|')) q.transmission = f.transmission
   if (f.priceFrom !== null) q.priceFrom = String(unitBoundEur(toKoreaEur(f.priceFrom), 'from'))
   if (f.priceTo !== null) q.priceTo = String(unitBoundEur(toKoreaEur(f.priceTo), 'to'))
   if (f.yearFrom !== null) q.yearFrom = String(f.yearFrom)
@@ -262,13 +274,15 @@ const FUEL_KIND: Record<FuelValue, string> = { gasoline: 'petrol', diesel: 'dies
  * Call only when `needsLiveSearch(f)` is false.
  */
 export function filterCars<T extends { make: string; model: string; fuelKind: string; priceEur: number; firstReg: string; km: number }>(cars: T[], f: SearchFilters): T[] {
-  const make = f.make?.toLowerCase()
-  const model = f.make ? f.model?.toLowerCase() : null
+  const makes = selections(f.make)
+  const models = selections(f.model).map(m => m.toLowerCase())
+  const fuels = selections(f.fuel).map(v => FUEL_KIND[v as FuelValue])
+
   const out = cars.filter((c) => {
     const year = Number(c.firstReg.split('/')[1])
-    return (!make || c.make.toLowerCase() === make)
-      && (!model || c.model.toLowerCase() === model)
-      && (!f.fuel || c.fuelKind === FUEL_KIND[f.fuel])
+    return (!makes.length || makes.includes(filterMake(c.make) ?? c.make))
+      && (!models.length || models.includes(c.model.toLowerCase()))
+      && (!fuels.length || fuels.includes(c.fuelKind))
       && (f.priceFrom === null || c.priceEur >= f.priceFrom)
       && (f.priceTo === null || c.priceEur <= f.priceTo)
       && (f.yearFrom === null || year >= f.yearFrom)
@@ -280,4 +294,29 @@ export function filterCars<T extends { make: string; model: string; fuelKind: st
   else if (f.sort === 'priceDesc') out.sort((a, b) => b.priceEur - a.priceEur)
   else if (f.sort === 'mileageAsc') out.sort((a, b) => a.km - b.km)
   return out
+}
+
+export function hasMultiple(f: SearchFilters) {
+  return [f.make, f.model, f.fuel].some(v => v?.includes('|'))
+}
+
+// Encar already applied the single-value constraints to this batch.
+export function matchesSelection(car: { make: string; model: string; fuelKind: string }, f: SearchFilters) {
+  const matches = (values: string | null, value: string) => !values?.includes('|') || selections(values).includes(value)
+  return matches(f.make, filterMake(car.make) ?? car.make)
+    && (!(f.make?.includes('|') || f.model?.includes('|')) || !f.model || selections(f.model).some(m => car.model.toLowerCase().includes(m.toLowerCase())))
+    && matches(f.fuel, car.fuelKind === 'petrol' ? 'gasoline' : car.fuelKind)
+}
+
+// These attributes are not supplied on list items. Query one selected variant
+// at a time, keeping the remaining selections in the URL for switching tabs.
+export const VARIANT_KEYS = ['body', 'color', 'transmission'] as const
+export function searchVariant(filters: SearchFilters, query: QueryLike) {
+  const active = { ...filters }
+  for (const key of VARIANT_KEYS) {
+    const values = selections(filters[key])
+    const requested = first(query['tab_' + key])
+    if (values.length > 1) active[key] = requested && values.includes(requested) ? requested : values[0]!
+  }
+  return active
 }
