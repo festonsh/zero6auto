@@ -223,6 +223,7 @@ export const messages: Record<string, [string, string]> = {
   "Markat e veturave": ["Car makes", "Automarken"],
   "Të gjitha markat që kemi nga Koreja:": ["Our full range from Korea:", "Unsere Auswahl aus Korea:"],
   "marka": ["makes", "Marken"],
+  "Ndrroje filterin :)": ["Change the filter :)", "Ändere den Filter :)"],
   "vetura": ["cars", "Autos"],
   ". Zgjidhni një markë për të parë veturat e saj.": [". Choose a make to see its cars.", ". Wählen Sie eine Marke, um ihre Autos zu sehen."],
   "Kërko markën": ["Search makes", "Marke suchen"],

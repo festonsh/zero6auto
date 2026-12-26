@@ -371,7 +371,7 @@ const errorText = computed(() =>
               <path fill="var(--golf-red)" stroke="var(--surface)" stroke-width="2" d="M13 1h18l12 12v18L31 43H13L1 31V13Z" />
               <text x="22" y="27" fill="var(--surface)" text-anchor="middle" font-size="13" font-weight="800">STOP</text>
             </svg>
-            <span class="stop-message">0 {{ $tr('vetura') }}</span>
+            <span class="stop-message">{{ $tr('Ndrroje filterin :)') }}</span>
             <svg class="golf" viewBox="0 0 200 84" fill="var(--ink)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round">
               <ellipse cx="101" cy="79" rx="94" ry="4" opacity=".15" stroke="none" />
               <g class="chassis">
