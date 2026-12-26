@@ -56,6 +56,8 @@ export const messages: Record<string, [string, string]> = {
   "Po hapet…": ["Opening…", "Wird geöffnet…"],
   "Shiko veturën": ["View car", "Auto ansehen"],
   "Përpara": ["Front", "Vorne"],
+  "Lëviz veturat": ["Scroll cars", "Autos bewegen"],
+  "Para": ["Forward", "Weiter"],
   "Prapa": ["Rear", "Hinten"],
   "Ndërruar": ["Replaced", "Ersetzt"],
   "Riparuar ose ngjyrosur": ["Repaired or repainted", "Repariert oder lackiert"],

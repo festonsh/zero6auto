@@ -52,6 +52,13 @@ const heroModelOptions = computed(() => heroModels.value.map((m) => opt(m)))
 const HERO_YEARS = Array.from({ length: 15 }, (_, i) => opt(new Date().getFullYear() - i))
 const HERO_PRICES = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000].map((p) => opt(p, formatEur(p)))
 const HERO_KMS = [30000, 50000, 80000, 100000, 150000, 200000].map((k) => opt(k, `${formatNum(k)} km`))
+const featuredRail = ref<HTMLElement>()
+function scrollFeatured(direction: -1 | 1) {
+  const rail = featuredRail.value
+  const card = rail?.firstElementChild
+  if (!rail || !card) return
+  rail.scrollBy({ left: direction * card.getBoundingClientRect().width + direction * 12, behavior: 'smooth' })
+}
 const searchQuery = computed(() => filtersToQuery(parseFilters(search)))
 function submitSearch() {
   navigateTo({ path: '/vetura', query: searchQuery.value })
@@ -193,11 +200,17 @@ const FAQ = [
           </div>
         </div>
       </div>
-      <div :key="tab" class="grid3" role="region" :aria-label="$tr('Veturat e zgjedhura')" :aria-busy="featuredStatus === 'pending'">
+      <div :key="tab" ref="featuredRail" class="grid3" role="region" :aria-label="$tr('Veturat e zgjedhura')" :aria-busy="featuredStatus === 'pending'">
         <CarCard v-for="(c, i) in featured ?? []" :key="c.id" :car="c" :eager="i < 3" />
       </div>
       <p v-if="featuredStatus === 'error'" class="muted">{{ $tr('Veturat nuk u ngarkuan tani. Provoni përsëri pak më vonë.') }}</p>
-      <div class="center"><NuxtLink to="/vetura" class="btn btn-out btn-lg">{{ $tr('Shiko të gjitha veturat') }} <AppIcon name="arrow" /></NuxtLink></div>
+      <div class="featured-actions">
+        <div class="center"><NuxtLink to="/vetura" class="btn btn-out btn-lg">{{ $tr('Shiko të gjitha veturat') }} <AppIcon name="arrow" /></NuxtLink></div>
+        <div class="featured-arrows" role="group" :aria-label="$tr('Lëviz veturat')">
+          <button type="button" :aria-label="$tr('Mbrapa')" @click="scrollFeatured(-1)"><AppIcon name="arrow" /></button>
+          <button type="button" :aria-label="$tr('Para')" @click="scrollFeatured(1)"><AppIcon name="arrow" /></button>
+        </div>
+      </div>
     </section>
 
     <!-- Why us: the three promises, right after the cars -->
@@ -351,6 +364,16 @@ const FAQ = [
 .seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 /* The slim brand line sits right above: a smaller gap than between full sections */
 .hz-after-brands { padding-top: calc(var(--sec-y) * .6); }
+.featured-actions { position: relative; }
+.featured-arrows { position: absolute; right: 0; top: 50%; display: flex; gap: 10px; transform: translateY(-50%); }
+.featured-arrows button {
+  display: grid; place-items: center; width: 46px; height: 46px;
+  border: 1px solid var(--ink); border-radius: var(--r-md); color: var(--ink); background: transparent; cursor: pointer;
+  transition: background .2s, color .2s, transform .2s;
+}
+.featured-arrows button:hover { color: var(--surface); background: var(--ink); }
+.featured-arrows button:active { transform: scale(.94); }
+.featured-arrows button:first-child svg { transform: rotate(180deg); }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .grid3[aria-busy='true'] { opacity: .6; }
 
@@ -434,15 +457,17 @@ const FAQ = [
 @media (max-width: 680px) {
   .hz-tools { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 0; }
   .seg button { flex: 1; padding: 0 10px; }
+  .featured-arrows { display: none; }
   .grid3 {
     display: flex; gap: 10px; min-width: 0;
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory; scrollbar-width: none;
   }
   .grid3::-webkit-scrollbar { display: none; }
-  .grid3 > * { flex: 0 0 calc(90% - 10px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .grid3 > * { flex: 0 0 calc(80% - 10px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
   .grid3 > :last-child { scroll-snap-align: end; }
   .grid3 > :only-child { flex-basis: 100%; }
+  .featured-actions { padding-bottom: 0; }
   /* Keep cards visible as they enter horizontally, including after resizing. */
   .grid3 > .is-wait { opacity: 1; transform: none; }
   .grid3 > .is-in { transition-delay: 0ms; }
