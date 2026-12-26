@@ -229,9 +229,10 @@ onBeforeUnmount(() => seen?.disconnect())
 }
 .cc-tag.hot { background: var(--accent-strong); color: #fff; }
 .cc-heart {
-  position: absolute; right: 22px; top: 22px; width: 44px; height: 44px; border-radius: var(--r-pill); border: 0;
+  position: absolute; right: 22px; top: 22px; width: 34px; height: 34px; padding: 0; border-radius: var(--r-sm); border: 0;
   background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
+.cc-heart::before { content: ''; position: absolute; inset: -5px; }
 .cc-heart { transition: background .2s, color .2s, transform .2s; }
 .cc-heart:hover { transform: scale(1.08); }
 .cc-heart[aria-pressed='true'] { background: var(--accent); color: #fff; animation: cc-pop .35s ease; }

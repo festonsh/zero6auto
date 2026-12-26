@@ -155,6 +155,16 @@ onBeforeUnmount(() => clearTimeout(vinTimer))
 
 // The tab of the section in view is marked active (aria-current), and the pill slides to it.
 const activeTab = ref(tabs[0]!.id)
+const sectionNav = ref<HTMLElement>()
+watch([sectionNav, activeTab], ([nav]) => {
+  const link = nav?.querySelector<HTMLElement>('[aria-current]')
+  if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return
+  const bounds = nav.getBoundingClientRect()
+  const item = link.getBoundingClientRect()
+  const delta = item.right > bounds.right - 6 ? item.right - bounds.right + 6
+    : item.left < bounds.left + 6 ? item.left - bounds.left - 6 : 0
+  if (delta) nav.scrollBy({ left: delta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+}, { flush: 'post' })
 let spy: IntersectionObserver | undefined
 onMounted(() => {
   // A callback only reports the sections that changed, so remember all that are in view
@@ -310,7 +320,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
       </aside>
 
       <div class="c-main">
-        <nav class="c-tabs" :aria-label="$tr('Seksionet e veturës')">
+        <nav ref="sectionNav" class="c-tabs" :aria-label="$tr('Seksionet e veturës')">
           <a
             v-for="t in tabs" :key="t.id" :href="`#${t.id}`"
             :aria-current="activeTab === t.id ? 'location' : undefined" @click="activeTab = t.id"
@@ -671,11 +681,24 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 }
 @media (max-width: 680px) {
   .c-wrap { gap: 12px; }
-  .c-thumbs { grid-auto-columns: 76px; gap: 6px; }
+  .c-thumbs { grid-auto-columns: 76px; gap: 6px; margin: 0; padding: 0; }
+  .thumb { position: relative; }
+  .thumb[aria-pressed='true'] { outline: none; }
+  .thumb[aria-pressed='true']::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    border: 2px solid var(--accent); box-shadow: inset 0 0 0 1px var(--surface);
+  }
+  .thumb:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
   .c-tabs { top: calc(var(--header-height) + 6px); }
   .panel { padding: 22px; scroll-margin-top: calc(var(--header-height) + 96px); }
   .specs { grid-template-columns: minmax(0, 1fr); }
-  .buy { padding: 22px; }
+  .buy { padding: 16px; gap: 14px; }
+  .buy-cta { height: 50px; font-size: 15px; }
+  .buy-2 { gap: 8px; margin-top: -6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .buy-2 .btn { height: 46px; padding: 0 6px; gap: 7px; background: var(--surface-2); border: 1px solid var(--line); }
+  .buy-2 .btn:last-child { background: var(--ok-soft); color: var(--ink); border-color: transparent; }
+  .buy-2 .btn:last-child svg { color: var(--ok); }
+  .buy-2 .btn:active { border-color: currentColor; }
   .sim { grid-template-columns: minmax(0, 1fr); }
   .g-nav { width: 40px; height: 40px; margin-top: -20px; }
 }

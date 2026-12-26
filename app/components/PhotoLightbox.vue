@@ -14,6 +14,14 @@ const zoomed = ref(false)
 const origin = ref('50% 50%')
 const photo = computed(() => props.photos[index.value])
 
+const imageState = ref<'loading' | 'ready' | 'error'>('loading')
+watch([open, photo], () => { imageState.value = 'loading' })
+async function finishImage(event: Event) {
+  const image = event.currentTarget as HTMLImageElement
+  try { await image.decode() } catch { /* Some browsers reject decode on a source change. */ }
+  if (image.isConnected && image.complete) imageState.value = image.naturalWidth ? 'ready' : 'error'
+}
+
 watch(open, async (on) => {
   const d = dialog.value
   if (!d) return
@@ -84,11 +92,16 @@ function up(e: PointerEvent) {
           @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="start = null"
         >
           <img
+            fetchpriority="high" @load="finishImage" @error="imageState = 'error'"
             :key="photo" :src="photoAt(photo, 1280, 800)" :srcset="photoSrcset(photo, [960, 1280, 1600])" sizes="100vw"
             :alt="`${name}, foto ${index + 1} nga ${photos.length}`"
             :style="{ transformOrigin: origin, backgroundImage: `url('${photoAt(photo, 320, 240)}')` }"
             referrerpolicy="no-referrer" decoding="async" draggable="false" width="1600" height="1000"
           >
+          <span v-if="imageState !== 'ready'" class="lb-progress" role="status">
+            <span v-if="imageState === 'loading'" class="lb-spinner" aria-hidden="true" />
+            {{ $tr(imageState === 'loading' ? 'Po ngarkohet fotoja…' : 'Fotoja nuk u ngarkua') }}
+          </span>
         </div>
         <template v-if="photos.length > 1">
           <button type="button" class="lb-btn lb-nav lb-prev" :aria-label="$tr('Foto e mëparshme')" @click="go(-1)">
@@ -132,7 +145,18 @@ function up(e: PointerEvent) {
 
 .lb-stage { position: relative; container-type: size; display: flex; align-items: center; justify-content: center; padding: 0 16px; min-height: 0; }
 /* The largest 16:10 box that fits the stage, so the photo is never cropped. */
+.lb-progress {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); pointer-events: none;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px;
+  background: var(--ink); color: var(--surface); padding: 8px 12px; border-radius: var(--r-sm);
+}
+.lb-spinner { width: 16px; height: 16px; border: 2px solid var(--muted); border-top-color: var(--accent); border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-spinner { animation: lb-spin .75s linear infinite; }
+}
+@keyframes lb-spin { to { transform: rotate(360deg); } }
 .lb-frame {
+  position: relative;
   width: min(100cqw - 32px, 100cqh * 1.6); aspect-ratio: 16 / 10; border-radius: var(--r-sm); overflow: hidden;
   cursor: zoom-in; touch-action: pan-y; user-select: none;
 }

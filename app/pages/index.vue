@@ -57,7 +57,9 @@ function scrollFeatured(direction: -1 | 1) {
   const rail = featuredRail.value
   const card = rail?.firstElementChild
   if (!rail || !card) return
-  rail.scrollBy({ left: direction * card.getBoundingClientRect().width + direction * 12, behavior: 'smooth' })
+  const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap)
+  const index = direction > 0 ? Math.floor((rail.scrollLeft + 1) / step) : Math.ceil((rail.scrollLeft - 1) / step)
+  rail.scrollTo({ left: (index + direction) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 }
 const searchQuery = computed(() => filtersToQuery(parseFilters(search)))
 function submitSearch() {
@@ -206,7 +208,7 @@ const FAQ = [
       <p v-if="featuredStatus === 'error'" class="muted">{{ $tr('Veturat nuk u ngarkuan tani. Provoni përsëri pak më vonë.') }}</p>
       <div class="featured-actions">
         <div class="center"><NuxtLink to="/vetura" class="btn btn-out btn-lg">{{ $tr('Shiko të gjitha veturat') }} <AppIcon name="arrow" /></NuxtLink></div>
-        <div class="featured-arrows" role="group" :aria-label="$tr('Lëviz veturat')">
+        <div v-if="(featured?.length ?? 0) > 1" class="featured-arrows" role="group" :aria-label="$tr('Lëviz veturat')">
           <button type="button" :aria-label="$tr('Mbrapa')" @click="scrollFeatured(-1)"><AppIcon name="arrow" /></button>
           <button type="button" :aria-label="$tr('Para')" @click="scrollFeatured(1)"><AppIcon name="arrow" /></button>
         </div>
@@ -364,8 +366,7 @@ const FAQ = [
 .seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 /* The slim brand line sits right above: a smaller gap than between full sections */
 .hz-after-brands { padding-top: calc(var(--sec-y) * .6); }
-.featured-actions { position: relative; }
-.featured-arrows { position: absolute; right: 0; top: 50%; display: flex; gap: 10px; transform: translateY(-50%); }
+.featured-arrows { display: none; }
 .featured-arrows button {
   display: grid; place-items: center; width: 46px; height: 46px;
   border: 1px solid var(--ink); border-radius: var(--r-md); color: var(--ink); background: transparent; cursor: pointer;
@@ -457,7 +458,10 @@ const FAQ = [
 @media (max-width: 680px) {
   .hz-tools { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 0; }
   .seg button { flex: 1; padding: 0 10px; }
-  .featured-arrows { display: none; }
+  .featured-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 20px; }
+  .featured-actions .center { margin: 0; min-width: 0; }
+  .featured-actions .btn { min-height: 46px; height: auto; padding: 8px 12px; gap: 6px; white-space: normal; text-align: center; font-size: 14px; }
+  .featured-arrows { display: flex; flex: none; gap: 8px; }
   .grid3 {
     display: flex; gap: 10px; min-width: 0;
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
@@ -467,7 +471,7 @@ const FAQ = [
   .grid3 > * { flex: 0 0 calc(80% - 10px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
   .grid3 > :last-child { scroll-snap-align: end; }
   .grid3 > :only-child { flex-basis: 100%; }
-  .featured-actions { padding-bottom: 0; }
+
   /* Keep cards visible as they enter horizontally, including after resizing. */
   .grid3 > .is-wait { opacity: 1; transform: none; }
   .grid3 > .is-in { transition-delay: 0ms; }
