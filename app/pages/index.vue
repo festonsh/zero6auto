@@ -117,6 +117,9 @@ function scrollFeatured(direction: -1 | 1) {
   rail.scrollTo({ left: (index + direction) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 }
 const searchQuery = computed(() => filtersToQuery(parseFilters(search)))
+// "Kërkim i detajuar": on phones the search page then shows its filter panel at once.
+// Kept in app state and not in the URL: the URL holds only the filters, so equal searches stay one address.
+const openFilters = useState('open-filters', () => false)
 function submitSearch() {
   navigateTo({ path: '/vetura', query: searchQuery.value })
 }
@@ -204,7 +207,7 @@ const FAQ = [
             <DropSelect v-model="search.vitiNga" v-model:bound="search.vitiDeri" range="year" :label="$tr('Viti nga')" icon="calendar" :options="HERO_YEARS" :placeholder="$tr('Çdo vit')" />
             <DropSelect v-model="search.cmimiDeri" v-model:bound="search.cmimiNga" range="price" :label="$tr('Çmimi deri')" icon="tag" :options="HERO_PRICES" :placeholder="$tr('Çdo çmim')" />
             <DropSelect v-model="search.kmDeri" v-model:bound="search.kmNga" range="km" :label="$tr('Km deri')" icon="gauge" :options="HERO_KMS" :placeholder="$tr('Çdo km')" />
-            <NuxtLink :to="{ path: '/vetura', query: searchQuery }" class="btn hx-more" data-testid="hero-advanced">
+            <NuxtLink :to="{ path: '/vetura', query: searchQuery }" class="btn hx-more" data-testid="hero-advanced" @click="openFilters = true">
               <AppIcon name="filter" :size="18" />{{ $tr('Kërkim i detajuar') }}
             </NuxtLink>
             <button type="submit" class="btn btn-acc hx-go" data-testid="hero-results">

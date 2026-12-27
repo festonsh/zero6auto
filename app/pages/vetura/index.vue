@@ -159,6 +159,15 @@ function saveSearch() {
 // or when the visitor leaves the page, never on its own after a click.
 const filtersOpen = ref(false)
 watch(() => route.path, () => { filtersOpen.value = false })
+// Coming from the home page's "Kërkim i detajuar" on a phone (≤ 680 px): the filter panel opens by itself.
+// Phones only, as the client asked (2026-12-27): on tablets the panel stays folded until "Filtrat" is pressed.
+// The wish is used once, so a later visit or the Back button does not open the panel again.
+const openFiltersWish = useState('open-filters', () => false)
+onMounted(() => {
+  if (!openFiltersWish.value) return
+  openFiltersWish.value = false
+  if (window.matchMedia('(max-width: 680px)').matches) filtersOpen.value = true
+})
 
 const label = (list: readonly { value: string; label: string }[], v: string | null) => list.find((x) => x.value === v)?.label ?? ''
 

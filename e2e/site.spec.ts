@@ -174,6 +174,18 @@ test.describe('Kërko vetura', () => {
     await expect(page.getByText('Asnjë filtër aktiv')).toBeVisible()
   })
 
+  test('"Kërkim i detajuar" on the home page opens the filter panel on phones, once @mobile', async ({ page }) => {
+    test.skip(page.viewportSize()!.width > 680, 'phone layout only')
+    await open(page, '/')
+    await page.getByTestId('hero-advanced').click()
+    await expect(page).toHaveURL(/\/vetura$/)
+    await expect(page.getByRole('group', { name: 'Ngjyra e jashtme' })).toBeVisible()
+    await noHorizontalOverflow(page)
+    // A plain visit afterwards starts with the panel closed.
+    await open(page, '/vetura')
+    await expect(page.getByRole('group', { name: 'Ngjyra e jashtme' })).toBeHidden()
+  })
+
   test('filters panel opens on phones without overflow @mobile', async ({ page }) => {
     test.skip(page.viewportSize()!.width > 680, 'phone layout only')
     await open(page, '/vetura')
