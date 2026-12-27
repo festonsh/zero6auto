@@ -2,6 +2,7 @@ import type { PriceRating } from './priceRating'
 import type { EncarDetail, EncarListItem } from '../types/encar'
 import type { PanelDamage } from './damage'
 import { toCarOption, type CarOption } from './options'
+import type { OwnInfo } from './ownCar'
 
 /**
  * Every Encar field that is "read wrong by default" is converted here, and only here.
@@ -11,20 +12,27 @@ import { toCarOption, type CarOption } from './options'
 /** Encar: EUR = Price × 6.7, where Price is in units of 10,000 KRW. */
 export const EUR_PER_PRICE_UNIT = 6.7
 export const IMAGE_HOST = 'https://ci.encar.com'
+/** Own cars' photos: "/media/cars/<car>/<file>-<width>.webp". The widths are PHOTO_WIDTHS in ownCar.ts. */
+const OWN_PHOTO = /^(\/media\/cars\/\d+\/[a-f0-9]{32})-\d+\.webp$/
+const OWN_PHOTO_WIDTHS = [320, 640, 960, 1600]
 
 /**
- * What is added to the Korean price before a visitor sees it.
- * For now: nothing. Prices are shown as on Encar (converted to EUR). When the
- * pricing formula is decided, set these and turn on showBreakdown; the price
- * filter follows automatically through koreaEurFromSelling().
+ * What is added to the Korean price before a visitor sees it (the client's formula, 2026-12-27):
+ * the price on the site = Korean price + 20 % (€1,000 in Korea → €1,200). The 20 % is never shown as its own line.
+ * Transport to Kosovo (€350) is NOT inside the price: cards and the car page show it as a row under the price,
+ * followed by the estimated customs (computed on price + transport).
+ * The price filter follows automatically through koreaEurFromSelling().
+ * These two numbers are the DEFAULT: the dealer changes them at /admin/cmimet (stored in the database, see setPricing).
  */
 export const PRICING = {
-  transportEur: 0,
+  transportEur: 350,
   /** Profit per car: a fixed amount plus a share of the Korean price. */
   marginEur: 0,
-  marginRate: 0,
-  /** Show transport / customs / turnkey rows on cards and the car page. */
-  showBreakdown: false,
+  marginRate: 0.2,
+  /** Makes and models with their own percentage (set in the panel); read them through marginRateFor(). */
+  rules: [] as PricingRule[],
+  /** Show the transport and customs rows under the price on cards and the car page. Off: the price and one line of text. */
+  showBreakdown: true,
 }
 
 /**
@@ -58,13 +66,15 @@ export interface CarSummary {
   image: string | null
   /** Price on Encar in EUR (Price × 6.7), before margin and transport. */
   koreaEur: number
-  /** What the visitor sees: Korean price + PRICING extras (none for now). */
+  /** What the visitor sees as the price: Korean price + 20 % (PRICING). Transport and customs are rows under it. */
   priceEur: number
   duty: DutyEstimate
   priceDropEur: number | null
   badges: string[]
   /** Price vs similar cars in Korea. Filled by the server (server/utils/market.ts); null = too few to compare. */
   rating: PriceRating | null
+  /** Set only for the dealer's own cars (admin panel, shared/utils/ownCar.ts). Absent for cars from Encar. */
+  own?: OwnInfo | null
 }
 
 export interface DutyEstimate {
@@ -137,13 +147,110 @@ export function krwUnitsToEur(price: number): number {
  * The price a visitor sees, built from the Korean price in EUR:
  * Korean price + margin (fixed + %) + transport. Customs/VAT are shown separately.
  */
-export function sellingPriceEur(koreaEur: number): number {
-  return Math.round(koreaEur * (1 + PRICING.marginRate) + PRICING.marginEur + PRICING.transportEur)
+export function sellingPriceEur(koreaEur: number, make?: string, model?: string): number {
+  return Math.round(koreaEur * (1 + marginRateFor(make, model)) + PRICING.marginEur)
 }
 
-/** Inverse of sellingPriceEur(): a visitor's "price up to" filter → Korean EUR for the API. */
-export function koreaEurFromSelling(sellingEur: number): number {
-  return Math.max(0, Math.round((sellingEur - PRICING.marginEur - PRICING.transportEur) / (1 + PRICING.marginRate)))
+/** One exception to the default percentage: a make, or one model of it (model '' = every model of the make). */
+export interface PricingRule { make: string; model: string; marginPct: number }
+
+/** "KG Mobility (SsangYong)" and "kg mobility" are one make; a model keeps its generation: "x6 (g06)". */
+const ruleKey = (make: string, model: string) => `${make.replace(/\([^)]*\)/g, '').trim().toLowerCase()}|${model.trim().toLowerCase()}`
+let ruleRates = new Map<string, number>()
+
+/**
+ * The share added to a car's Korean price: the rule for its model, else the rule for its make, else the default.
+ * Without a make (a price filter over every make) it is the default.
+ */
+export function marginRateFor(make?: string | null, model?: string | null): number {
+  if (make && ruleRates.size) {
+    const exact = model ? ruleRates.get(ruleKey(make, model)) : undefined
+    if (exact !== undefined) return exact
+    const whole = ruleRates.get(ruleKey(make, ''))
+    if (whole !== undefined) return whole
+  }
+  return PRICING.marginRate
+}
+
+/** Estimated customs of an Encar car: counted on the price plus the transport to Kosovo, which is charged on top. */
+export function encarDuty(priceEur: number, fuel: FuelKind): DutyEstimate {
+  return estimateDuty(priceEur + PRICING.transportEur, fuel)
+}
+
+/**
+ * A car from the cache or from the kept answers, with today's price. Those copies hold the price that was valid when
+ * they were stored; recomputing it here means a change of PRICING shows at once and costs no Encar call.
+ */
+export function withCurrentPrice<T extends CarSummary>(car: T): T {
+  if (car.own) return car
+  const priceEur = sellingPriceEur(car.koreaEur, car.make, car.model)
+  const duty = encarDuty(priceEur, car.fuelKind)
+  return priceEur === car.priceEur && duty.total === car.duty.total ? car : { ...car, priceEur, duty }
+}
+
+/** The limits of the two numbers the dealer can change in the panel (/admin/cmimet). */
+export const PRICING_LIMITS = { marginPctMax: 100, transportEurMax: 20_000, rulesMax: 300 }
+const PRICING_DEFAULT = { marginRate: PRICING.marginRate, transportEur: PRICING.transportEur }
+
+/**
+ * What the panel shows and saves: the default margin in percent (20, or 12.5), the transport in whole euros, and the
+ * makes and models with a percentage of their own.
+ */
+export interface PricingSettings { marginPct: number; transportEur: number; rules: PricingRule[] }
+
+/**
+ * Checks the numbers. Text from a form is accepted ("12,5" too); anything else, or out of range → null.
+ * Rules: at most PRICING_LIMITS.rulesMax, each with a make; two rules for the same make and model → null.
+ * Settings saved before rules existed have none.
+ */
+export function parsePricing(input: unknown): PricingSettings | null {
+  const src = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
+  const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && /^\d{1,6}([.,]\d{1,2})?$/.test(v.trim()) ? Number(v.trim().replace(',', '.')) : NaN)
+  const pct = (v: unknown) => { const n = Math.round(num(v) * 10) / 10; return Number.isFinite(n) && n >= 0 && n <= PRICING_LIMITS.marginPctMax ? n : null }
+  const marginPct = Math.round(num(src.marginPct) * 10) / 10
+  const transportEur = num(src.transportEur)
+  if (!Number.isFinite(marginPct) || marginPct < 0 || marginPct > PRICING_LIMITS.marginPctMax) return null
+  if (!Number.isInteger(transportEur) || transportEur < 0 || transportEur > PRICING_LIMITS.transportEurMax) return null
+  const list = src.rules === undefined || src.rules === null ? [] : src.rules
+  if (!Array.isArray(list) || list.length > PRICING_LIMITS.rulesMax) return null
+  const rules: PricingRule[] = []
+  const seen = new Set<string>()
+  for (const item of list) {
+    const r = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>
+    const make = typeof r.make === 'string' ? r.make.trim() : ''
+    const model = typeof r.model === 'string' ? r.model.trim() : ''
+    const rulePct = pct(r.marginPct)
+    const key = ruleKey(make, model)
+    if (!make || make.length > 40 || model.length > 60 || rulePct === null || seen.has(key)) return null
+    seen.add(key)
+    rules.push({ make, model, marginPct: rulePct })
+  }
+  return { marginPct, transportEur, rules }
+}
+
+/** The numbers in use now, in the panel's form. */
+export function currentPricing(): PricingSettings {
+  return { marginPct: Math.round(PRICING.marginRate * 1000) / 10, transportEur: PRICING.transportEur, rules: PRICING.rules.map((r) => ({ ...r })) }
+}
+
+/**
+ * Puts saved numbers into PRICING (null = back to the numbers written in this file). Called when the server starts and
+ * when the dealer saves (server/utils/pricing.ts), and once in the browser with the server's numbers
+ * (app/plugins/pricing.ts), so both sides compute the same price.
+ */
+export function setPricing(settings: PricingSettings | null): void {
+  PRICING.marginRate = settings ? settings.marginPct / 100 : PRICING_DEFAULT.marginRate
+  PRICING.transportEur = settings ? settings.transportEur : PRICING_DEFAULT.transportEur
+  PRICING.rules = settings ? settings.rules.map((r) => ({ ...r })) : []
+  ruleRates = new Map(PRICING.rules.map((r) => [ruleKey(r.make, r.model), r.marginPct / 100]))
+}
+
+/**
+ * Inverse of sellingPriceEur(): a visitor's "price up to" filter → Korean EUR for the API. Give the make (and model)
+ * when the search is for exactly one, so its own percentage is used; a search over several makes uses the default.
+ */
+export function koreaEurFromSelling(sellingEur: number, make?: string | null, model?: string | null): number {
+  return Math.max(0, Math.round((sellingEur - PRICING.marginEur) / (1 + marginRateFor(make, model))))
 }
 
 /** Plain KRW → EUR (used for accident costs, which are not in 10,000-KRW units). */
@@ -175,9 +282,12 @@ export function photoUrl(path: string | null | undefined): string | null {
  * crops the centre to width × height (checked 2026-12-20). Without parameters it serves
  * 640 × 360, which is blurry in the car gallery and too heavy for thumbnails.
  * Sizes measured for one photo: 320×200 12 KB, 640×400 35 KB, 960×600 71 KB, 1280×800 121 KB.
- * Other hosts are returned unchanged.
+ * A photo of an own car (/media/cars/…-960.webp) is stored in fixed widths: the smallest one that covers `width`
+ * is returned (the page crops it with object-fit). Other hosts are returned unchanged.
  */
 export function photoAt(url: string, width: number, height: number): string {
+  const own = OWN_PHOTO.exec(url)
+  if (own) return `${own[1]}-${OWN_PHOTO_WIDTHS.find((w) => w >= width) ?? OWN_PHOTO_WIDTHS.at(-1)}.webp`
   if (!url.startsWith(IMAGE_HOST)) return url
   const clean = url.split('?')[0]
   return `${clean}?impolicy=heightRate&rh=${height}&cw=${width}&ch=${height}&cg=Center`
@@ -239,7 +349,7 @@ function badgesOf(item: EncarListItem): string[] {
 export function toCarSummary(item: EncarListItem): CarSummary {
   const fuel = fuelFromEn(item.en?.fuelType)
   const koreaEur = krwUnitsToEur(item.Price)
-  const priceEur = sellingPriceEur(koreaEur)
+  const priceEur = sellingPriceEur(koreaEur, item.en?.manufacturer ?? item.Manufacturer, item.en?.model ?? '')
   const firstPhoto = item.Photos?.slice().sort((a, b) => (a.ordering ?? 0) - (b.ordering ?? 0))[0]?.location
   const drop = item.priceDrop && item.priceDrop.previousPrice > item.Price
     ? krwUnitsToEur(item.priceDrop.previousPrice - item.Price)
@@ -261,7 +371,7 @@ export function toCarSummary(item: EncarListItem): CarSummary {
     image: photoUrl(firstPhoto ?? item.Photo),
     koreaEur,
     priceEur,
-    duty: estimateDuty(priceEur, fuel.kind),
+    duty: encarDuty(priceEur, fuel.kind),
     priceDropEur: drop,
     badges: badgesOf(item),
     rating: null,

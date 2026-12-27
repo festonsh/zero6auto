@@ -24,7 +24,53 @@ Nuxt 4 + Vue 3 + TypeScript. UI copy is Albanian. Design source: the "Page 20" a
   Keep `swr: false` there: Nitro's default serves an expired entry of ANY age (4.7 days seen) and hides a sold car's 404.
 - `shared/utils/priceRating.ts`: the price rating formula ("Çmim i mirë", "Super çmim"). `server/utils/market.ts`: the prices
   the site has seen (memory + `.data/kv/market-v1`), which ratings are compared against. No extra Encar calls.
+- `app/pages/admin`: the admin panel (`/admin`, `/admin/login`, `/admin/vetura/[id]`, new car = `e-re`), layout `admin`.
 - `app/pages`: `/`, `/vetura`, `/vetura/[id]`, `/ne-stok`, `/ofertat`, `/gjurmo`, `/kontakt`, `/te-ruajturat`, `/markat`, `/demo/karroceria`. `app/components`: shared UI. Tokens in `app/assets/css/main.css`.
+
+## Own cars and the admin panel (added 2026-12-27, local first; the client will host it on a VM later)
+
+Cars that do not come from Encar (bought in Germany, already in a showroom…) are entered by hand at `/admin` and shown with
+the Encar cars. They never cause an Encar call.
+
+- `shared/utils/ownCar.ts`: the fields (`OwnCarData`), the one check both the form and the server run (`validateOwnCar`), and
+  the mapping to `CarSummary` / `CarDetail` (`ownToDetail`). An own car carries `own` (origin, location, customs paid,
+  description); pages use it to drop every "në Kore" wording, the price rating and the Encar notes. New wording for own
+  cars goes behind `car.own`, never into the Encar text.
+- Description: written in the panel's editor (`AdminRichText`, Tiptap, admin pages only) and stored as HTML. `toRich()` in
+  `shared/utils/richText.ts` keeps nine tags without attributes (p, br, strong, em, u, h3, ul, ol, li) and runs on save AND
+  on output; the car page prints it with `v-html` for that reason only. A new format = the tag in `ALLOWED` + a toolbar
+  button + a style in `.own-desc`; never allow attributes, links or images without a URL check. The 3000 limit counts text.
+- Origin: `ORIGINS` (50 countries + "Tjetër"). Own cars show the country's flag and name (`OriginFlag`: bottom left of the
+  card photo, next to the make on the car page); Encar cars show none. Flags are small pictures in `public/flags/<code>.webp`,
+  made by `scripts/flags/render.mjs` from the MIT-licensed `flag-icons` set (no flag emoji: Windows does not draw them).
+  A new country = a new `ORIGINS` line + run that script.
+- Public ids are `z` + row number (`/vetura/z12`); Encar ids are 5–12 digits. `/api/car/z12` and `/api/cars` read the database.
+  In a search the matching own cars come first on page 1 (at most 12); they get no rating and do not enter the market prices.
+  Draft → 404, sold → 404 `SOLD_OR_REMOVED`, like a sold Encar car.
+- `server/utils/db.ts`: SQLite through Node's own `node:sqlite` (no service). File `.data/zero6.db`, photos
+  `.data/uploads/cars/<car>/<file>-<width>.webp`; `NUXT_DATA_DIR` moves both. Schema changes = a new entry in `MIGRATIONS`,
+  never an edit of an old one. Every table has `dealer_id` (one dealer today). On a host without a writable disk (Vercel)
+  `ownDb()` is null: the public site runs on Encar cars alone and the admin routes answer 503. Back up `.data/` on the VM.
+- `server/utils/adminAuth.ts`: scrypt passwords, session cookie `z6_admin` (httpOnly, SameSite=Strict, only its hash is
+  stored), 5 wrong tries per address or email → 15 min wait. Every `/api/admin/*` route starts with `requireUser(event)`,
+  which also refuses changing requests that do not come from this site's pages. Keep that first line in new admin routes.
+- Users: `npm run admin:user -- <email> [name]` prints a new password once (same command resets it; `--remove`, `--list`).
+  There is no sign-up page and no password reset by email.
+- Photos (`adminAddPhoto`): decoded with sharp (anything that is not JPG/PNG/WebP/AVIF is refused), turned upright, camera
+  data removed, stored as WebP in 320/640/960/1600. `photoAt()` picks one of those widths. A published car needs ≥ 1 photo.
+- `/admin/**` is rendered in the browser only (`routeRules`), `noindex`, and kept out by `robots.txt`. UI text is Albanian.
+- Not done yet: `/ne-stok` still reads its own empty list; makes outside `MAKES` (Opel, Škoda…)
+  are saved but the make filter does not know them; roles (every user can do everything).
+- AutoScout24 / mobile.de (researched 2026-12-27): no public API to read other sellers' listings; both AutoScout24 sites
+  forbid automated reading and republishing. Clean routes for a catalogue: a written agreement with the portal, mobile.de's
+  Search API account, a partner dealer's own feed, or manual entry here.
+- "Kopjo nga AutoScout24" (the client's decision, 2026-12-27, after being told the above): on the new-car form the dealer
+  pastes ONE listing link; `/api/admin/import/autoscout24` reads that page and fills the form, and after the first save the
+  listing's photos are fetched one by one (`…/photos/import`). `shared/utils/as24.ts` reads the page (`__NEXT_DATA__`,
+  German and English labels) and checks every address; `server/utils/as24.ts` makes the calls. Keep it as it is: one listing per click,
+  never a search page, a list, a timer or a bulk import; an honest user agent (no browser identity, and no way around a
+  403); only `www.autoscout24.de` / `.at` / `.com` and `prod.pictures.autoscout24.net`, redirects not followed. The result is a
+  draft, and the form says the photos and text are the seller's. autoscout24.ch (another company, another page) is not read.
 
 ## Encar API rules (break these and the site is silently wrong or out of quota)
 
@@ -67,8 +113,16 @@ Nuxt 4 + Vue 3 + TypeScript. UI copy is Albanian. Design source: the "Page 20" a
 ## Price shown to visitors
 
 `priceEur = koreaEur × (1 + marginRate) + marginEur + transportEur` (see `PRICING`).
-Decision 2026-12-20: show the Encar price as is for now (all PRICING extras 0, `showBreakdown: false`); the client will give the
-real formula later. Change numbers only in `PRICING`; the price filter uses the inverse `koreaEurFromSelling`, so both stay in sync.
+Decision 2026-12-27 (the client): price of an Encar car on the site = Korean price + 20 % (€1,000 → €1,200). Transport to
+Kosovo (€350) is NOT added into the price: cards and the car page show it as a row under the price ("+ Transporti deri në
+Kosovë €350"), then "+ Dogana (përafërsisht)" (`encarDuty`: counted on price + transport). The 20 % is never
+shown as its own line (`showBreakdown` is true = those two rows). Own cars keep the price typed in the panel. The two numbers in
+`PRICING` are the default: the dealer changes them at `/admin/cmimet` (table `settings`, key `pricing`; `server/utils/pricing.ts`
+loads them at start and `app/plugins/pricing.ts` hands them to the browser). A make or one model can have its own percentage
+(`rules`, same page): `marginRateFor(make, model)` = the model's, else the make's, else the default; always price through
+`sellingPriceEur(korea, make, model)`. Read them through `PRICING`, never copy them; the price filter uses the inverse `koreaEurFromSelling`. Cached and kept answers hold the price of the day they
+were stored, so every Encar car passes `withCurrentPrice()` on the way out (`withRatings`, `keptCars`): a new formula shows
+at once without a new Encar call. Ratings and market prices keep comparing Korean prices (`koreaEur`).
 Customs 10 %, excise by fuel, VAT 18 % (`COSTS`) are an estimate, used by the home calculator (with its own €950 transport).
 
 ## Price rating
@@ -123,6 +177,13 @@ CLS 0.1 → 0; JS 346 → 112 KB; card click → car page 1.45 s → 0.28 s. Kee
   and has no pause button (removed at the client's request; reduced motion still stops it). Phones (2026-12-27): the file is
   fetched whole and played from a blob URL, because iOS Safari needs 206 byte-range answers and Nitro's own file server
   (dev, `node .output`) answers 200; a refused autoplay (iOS Low Power Mode) starts on the visitor's first tap. Check a clip's own page before using another: some Mixkit clips are "Restricted" (personal use only).
+- `/vetura` filters (2026-12-27, the client's wish): on screens wider than 680 px they open as a window in the middle of the
+  screen (`#s-filters`, role dialog: focus moves in and back, Tab stays inside, Escape and a click beside it close it); the
+  cars use the full width. Phones keep the panel under the toolbar. Same markup for both, so a new filter is added once.
+  Added then: seats (`ulese`: 5, 7, 9 → Encar `seats`, checked), gas (`karburanti=lpg`, checked) and the source
+  (`burimi=own`: only the dealer's cars, no Encar call; `burimi=korea`: none of them; `/ofertat` uses `korea`).
+  Encar's search has no filter for drivetrain, engine size, accidents or region (unknown parameters are ignored without
+  an error, so they would look like they work): do not add those. Free text (`q`) was left out: every text is a new call.
 - Home search fields are `DropSelect` (custom dropdown with an icon, select-only combobox); `/vetura` keeps the native
   `FilterSelect`. Dropdown icons are grey (`--muted`): the client found orange icons too much.
 - Focus rings use `--accent-strong` (3:1 on light backgrounds and on `--ink`), never `--accent`.

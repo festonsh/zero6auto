@@ -117,7 +117,7 @@ function scrollFeatured(direction: -1 | 1) {
   rail.scrollTo({ left: (index + direction) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 }
 const searchQuery = computed(() => filtersToQuery(parseFilters(search)))
-// "Kërkim i detajuar": on phones the search page then shows its filter panel at once.
+// "Më shumë filtra": the search page then shows its filters at once (a panel on phones, a window on wider screens).
 // Kept in app state and not in the URL: the URL holds only the filters, so equal searches stay one address.
 const openFilters = useState('open-filters', () => false)
 function submitSearch() {
@@ -183,13 +183,13 @@ const FAQ = [
           <span class="hx-count">
             <span class="num">{{ available != null ? formatNum(available) : '…' }}</span>{{ $tr('vetura të disponueshme sot në Kore') }}
           </span>
-          <h1 class="display h-xl">{{ $tr('Korea është') }}<br>{{ $tr('më afër se') }} <span class="acc">{{ $tr('kurrë.') }}</span></h1>
-          <p class="hx-lead">{{ $tr('Zgjidhni veturën tuaj. Ne kujdesemi për inspektimin, transportin dhe dorëzimin në Kosovë.') }}</p>
+          <h1 class="display h-xl">{{ $tr('Ju e zgjidhni.') }}<br>{{ $tr('Ne e') }} <span class="acc">{{ $tr('sjellim.') }}</span></h1>
+          <p class="hx-lead">{{ $tr('Vetura nga Korea dhe Evropa. Ne kujdesemi për inspektimin, transportin dhe dorëzimin në Kosovë.') }}</p>
         </div>
 
         <form class="hx-search" role="search" aria-labelledby="hx-search-h" @submit.prevent="submitSearch">
           <div class="hx-head">
-            <span class="hx-head-ico" aria-hidden="true"><AppIcon name="search" :size="20" /></span>
+            <span class="hx-head-ico" aria-hidden="true"><AppIcon name="car" :size="20" /></span>
             <h2 id="hx-search-h" class="hx-head-t">{{ $tr('Gjej veturën tënde') }}</h2>
             <ul class="hx-facts hx-facts--desk">
               <li v-for="f in HERO_FACTS" :key="f"><AppIcon name="check" :size="16" />{{ $tr(f) }}</li>
@@ -208,18 +208,18 @@ const FAQ = [
             <DropSelect v-model="search.cmimiDeri" v-model:bound="search.cmimiNga" range="price" :label="$tr('Çmimi deri')" icon="tag" :options="HERO_PRICES" :placeholder="$tr('Çdo çmim')" />
             <DropSelect v-model="search.kmDeri" v-model:bound="search.kmNga" range="km" :label="$tr('Km deri')" icon="gauge" :options="HERO_KMS" :placeholder="$tr('Çdo km')" />
             <NuxtLink :to="{ path: '/vetura', query: searchQuery }" class="btn hx-more" data-testid="hero-advanced" @click="openFilters = true">
-              <AppIcon name="filter" :size="18" />{{ $tr('Kërkim i detajuar') }}
+              <AppIcon name="filter" :size="18" />{{ $tr('Më shumë filtra') }}
             </NuxtLink>
             <button type="submit" class="btn btn-acc hx-go" data-testid="hero-results">
-              <AppIcon name="search" :size="20" />{{ $tr('Kërko') }}
+              {{ $tr('Kërko') }}<AppIcon name="arrow" :size="20" />
             </button>
           </div>
           <div class="hx-chips">
-            <span class="hx-chips-label">{{ $tr('Markat më të kërkuara') }}</span>
+            <span class="hx-chips-label">{{ $tr('Më të kërkuarat tani') }}</span>
             <ul>
               <li v-for="b in HERO_BRANDS" :key="b">
-                <NuxtLink :to="{ path: '/vetura', query: { marka: b } }" class="hx-chip">
-                  <span class="hx-chip-logo"><BrandLogo :name="b" :size="18" /></span>{{ $tr(b) }}
+                <NuxtLink :to="{ path: '/vetura', query: { marka: b } }" class="hx-chip" :title="$tr(b)">
+                  <span class="hx-chip-logo"><BrandLogo :name="b" :size="18" /></span><span class="visually-hidden">{{ $tr(b) }}</span>
                 </NuxtLink>
               </li>
             </ul>
@@ -369,7 +369,8 @@ const FAQ = [
 .hx-img { position: absolute; right: 0; top: 0; width: 66%; height: 68%; object-fit: cover; }
 .hx-grad { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(14,16,18,0) 44%, var(--ink) 68%), linear-gradient(90deg, var(--ink) 38%, rgba(14,16,18,.88) 58%, rgba(14,16,18,0) 82%); }
 /* The heading's second line reaches over the photo: the dark part of the gradient covers it for any photo colour. */
-.hx-txt { position: relative; z-index: 1; margin: 0 56px; width: min(980px, calc(100% - 112px)); display: flex; flex-direction: column; gap: 26px; }
+/* The text starts on the same line as the search card's left edge (the card's margin). */
+.hx-txt { position: relative; z-index: 1; margin: 0 24px; width: min(980px, calc(100% - 48px)); display: flex; flex-direction: column; gap: 26px; }
 .hx-count {
   align-self: flex-start; min-height: 36px; padding: 0 14px 0 6px; border-radius: var(--r-pill); background: var(--ink-2);
   display: inline-flex; align-items: center; gap: 10px; font-size: 13px;
@@ -387,12 +388,10 @@ const FAQ = [
   border-radius: var(--r-md); padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 16px;
   box-shadow: 0 24px 60px rgba(14,16,18,.28);
 }
-.hx-head { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.hx-head-ico {
-  width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; background: var(--accent-soft); color: var(--accent-hover);
-  display: flex; align-items: center; justify-content: center;
-}
-.hx-head-t { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.hx-head { display: flex; align-items: center; gap: 12px; }
+/* The title's mark: a car in a dark circle. */
+.hx-head-ico { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; }
+.hx-head-t { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 .hx-head .hx-facts { margin-left: auto; color: var(--ink); font-size: 13px; gap: 8px 22px; justify-content: flex-end; }
 /* Five labelled fields per row; the two buttons close the second row. */
 .hx-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 12px; align-items: end; }
@@ -400,15 +399,15 @@ const FAQ = [
 .hx-more { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
 .hx-more:hover { border-color: var(--ink); }
 .hx-chips { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.hx-chips-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.hx-chips-label { font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .hx-chips ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+/* A popular make: its logo alone in a round button (the name is there for screen readers and as a tooltip). */
 .hx-chip {
-  height: 36px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0 14px 0 10px;
-  transition: border-color .15s, background .15s;
+  position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+  display: inline-flex; align-items: center; justify-content: center; transition: border-color .15s, background .15s, transform .15s;
 }
-.hx-chip:hover { border-color: var(--ink); background: var(--surface-2); }
-.hx-chip-logo { width: 30px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.hx-chip-logo { width: 28px; height: 20px; display: flex; align-items: center; justify-content: center; }
+.hx-chip:hover { border-color: var(--ink); background: var(--surface-2); transform: translateY(-1px); }
 
 /* Brands */
 /* Holds the screen-reader-only name: without this it is placed against the page and widens it on phones. */
@@ -556,10 +555,10 @@ const FAQ = [
 /* Hero only (kept as rebuilt for the client). */
 @media (max-width: 1100px) {
   .hx { padding: 40px 0 0; }
-  .hx-txt { margin: 0; width: auto; padding: 0 40px; gap: 18px; }
+  .hx-txt { margin: 0; width: auto; padding: 0 16px; gap: 18px; }
   .hx-facts--desk { display: none; }
   .hx-search { margin: 28px 16px 0; }
-  .hx-facts--mob { display: flex; flex-direction: column; padding: 24px 40px 28px; }
+  .hx-facts--mob { display: flex; flex-direction: column; padding: 24px 16px 28px; }
   /* Tablets and phones: the video lies behind the heading, across the top of the hero, and fades into it below. */
   .hx-photo { inset: 0 0 auto 0; height: 460px; border-radius: var(--r-lg) var(--r-lg) 0 0; }
   .hx-img { width: 100%; height: 100%; }
@@ -573,7 +572,7 @@ const FAQ = [
 @media (max-width: 680px) {
   .hx-sec { padding: 12px 12px 0; }
   .hx { border-radius: var(--r-md); padding-top: 22px; }
-  .hx-txt { padding: 0 20px; gap: 14px; }
+  .hx-txt { padding: 0 8px; gap: 14px; }
   .hx-lead { font-size: 16px; }
   .hx-search { margin: 22px 8px 0; border-radius: 12px; padding: 16px 14px 14px; }
   .hx-fields { gap: 12px 8px; }
@@ -582,7 +581,7 @@ const FAQ = [
   .hx-chips ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   .hx-chips ul::-webkit-scrollbar { display: none; }
   .hx-chips { align-items: stretch; }
-  .hx-facts--mob { padding: 20px 20px 22px; font-size: 14px; }
+  .hx-facts--mob { padding: 20px 8px 22px; font-size: 14px; }
   .hx-photo { height: 400px; }
 }
 /* Low laptop screens (1366×768): a smaller title and less padding, so the whole search with "Kërko" fits on the first screen. */

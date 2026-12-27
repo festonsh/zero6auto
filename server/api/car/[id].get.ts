@@ -25,9 +25,14 @@ const SOLD_MS = 6 * 60 * 60 * 1000
 const OTHER_404_MS = 10 * 60 * 1000
 const GONE_MAX = 5000
 
-/** GET /api/car/42845109 → CarDetail. 404 with SOLD_OR_REMOVED when the car is gone. */
+/**
+ * GET /api/car/42845109 → CarDetail. 404 with SOLD_OR_REMOVED when the car is gone.
+ * GET /api/car/z12 → one of the dealer's own cars, from the site's database: no Encar call, no price rating.
+ */
 export default defineEventHandler(async (event) => {
   const raw = getRouterParam(event, 'id') ?? ''
+  const ownRow = ownRowId(raw)
+  if (ownRow !== null) return ownCarDetail(ownRow)
   if (!/^\d{5,12}$/.test(raw)) {
     throw createError({ statusCode: 404, statusMessage: 'NOT_FOUND' })
   }
@@ -48,7 +53,7 @@ export default defineEventHandler(async (event) => {
     // (photo, name, price, basic facts) and say that the full details come later, instead of an error page.
     if (canUseOlderAnswer(err)) {
       const summary = (await keptCars()).find((c) => c.id === id)
-      if (summary) throw createError({ statusCode: err.statusCode, statusMessage: err.statusMessage, data: { summary } })
+      if (summary) throw createError({ statusCode: err.statusCode, statusMessage: err.statusMessage, data: { summary: withCurrentPrice(summary) } })
     }
     if (err?.statusCode === 404) {
       const code = err.statusMessage ?? 'NOT_FOUND'

@@ -81,7 +81,7 @@ const compareRows = computed(() => {
   const rows: { k: string; v: string[] }[] = [
     { k: 'Çmimi', v: cars.map((c) => formatEur(c.priceEur)) },
   ]
-  if (breakdown) rows.push({ k: 'Me çelësa në dorë', v: cars.map((c) => `≈ ${formatEur(c.priceEur + c.duty.total)}`) })
+  if (breakdown) rows.push({ k: 'Me çelësa në dorë (përafërsisht)', v: cars.map((c) => `≈ ${formatEur(c.priceEur + (c.own ? 0 : PRICING.transportEur) + c.duty.total)}`) })
   rows.push(
     { k: 'Viti', v: cars.map((c) => c.firstReg || c.modelYear || '–') },
     { k: 'Kilometrat', v: cars.map((c) => `${formatNum(c.km)} km`) },
@@ -256,10 +256,10 @@ function removeSearch(): void {
                     <strong class="num display fv-amount">{{ formatEur(entry.car.priceEur) }}</strong>
                   </div>
                   <div v-if="breakdown" class="fv-rows">
-                    <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><span class="ok">{{ $tr('i përfshirë') }}</span></span>
+                    <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><span class="num">{{ formatEur(PRICING.transportEur) }}</span></span>
                     <span><span>{{ $tr('+ Dogana (përafërsisht)') }}</span><span class="num">≈ {{ formatEur(entry.car.duty.total) }}</span></span>
                   </div>
-                  <span v-else class="muted fv-note">{{ $tr('Çmimi në Kore, pa transport dhe doganë') }}</span>
+                  <span v-else class="muted fv-note">{{ $tr('Pa transport dhe doganë') }}</span>
                 </div>
                 <NuxtLink :to="`/vetura/${id}`" class="btn btn-ink">{{ $tr('Shiko veturën') }} <AppIcon name="arrow" :size="16" /></NuxtLink>
               </div>

@@ -139,7 +139,7 @@ function samples(group: Map<string, Seen> | undefined, now: Date): MarketSample[
 export async function withRatings<T extends CarSummary>(cars: T[]): Promise<T[]> {
   await load()
   const now = new Date()
-  return cars.map((c) => {
+  return cars.map(withCurrentPrice).map((c) => {
     const age = ageYearsFrom(c.firstReg, now)
     // A car without a mileage or price cannot be compared (NaN would be rated as "expensive").
     if (age === null || !Number.isFinite(c.km) || !(c.koreaEur > 0)) return { ...c, rating: null }

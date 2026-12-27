@@ -21,7 +21,13 @@ const searchEncar = defineCachedFunction(
  * Price ratings are added after the cache, from the prices the site has seen so far.
  * `_opt=1`: the page works without this answer (live count, similar cars); a cached answer is
  * still served, but no new Encar call is made once only the quota reserve is left.
+ *
+ * The dealer's own cars (admin panel) that match the same filters come first on page 1, at most OWN_FIRST of them:
+ * they are read from the site's database and cost no Encar call. They get no price rating and do not enter the
+ * Korean market prices. If Encar cannot answer at all, they are still shown (`partial`).
+ * `burimi=own` lists only them (every match, paged, no Encar call); `burimi=korea` leaves them out.
  */
+const OWN_FIRST = 12
 export default defineEventHandler(async (event) => {
   const raw = getQuery(event) as QueryLike
   const filters = searchVariant(parseFilters(raw), raw)
@@ -31,7 +37,21 @@ export default defineEventHandler(async (event) => {
     const typed = filters.model.toLowerCase()
     filters.model = (await modelsOf(filters.make)).find((m) => m.toLowerCase() === typed) ?? filters.model
   }
-  const query = filtersToEncar(filters, koreaEurFromSelling)
+  // One make (and one model) in the search → its own percentage turns the price filter into Korean euros.
+  const oneMake = filters.make && !filters.make.includes('|') ? filters.make : null
+  const oneModel = oneMake && filters.model && !filters.model.includes('|') ? filters.model : null
+  const query = filtersToEncar(filters, (eur) => koreaEurFromSelling(eur, oneMake, oneModel))
+  // "Veturat tona": the site's own database is the whole answer, no Encar call. "Nga Korea": no own cars in the list.
+  if (filters.source === 'own') {
+    const all = ownCarsFor(filters)
+    return {
+      group: 0, scanned: 0, more: false, total: all.length, page: filters.page, pageSize: PAGE_SIZE,
+      cars: all.slice((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE), partial: false,
+    }
+  }
+  const ownAll = filters.source === 'korea' ? [] : ownCarsFor(filters).slice(0, OWN_FIRST)
+  /** Counted on every page, so the total does not change while paging; shown on the first page only. */
+  const ownCount = ownAll.length
   if (hasMultiple(filters)) {
     const batch = Number(getQuery(event).grupi)
     const group = Number.isInteger(batch) && batch > 0 && batch <= MAX_PAGE ? batch : 1
@@ -42,8 +62,9 @@ export default defineEventHandler(async (event) => {
     const start = (filters.page - 1) * PAGE_SIZE
     const cars = found.slice(start, start + PAGE_SIZE)
     await learnMarket(cars)
+    const own = filters.page === 1 && group === 1 ? ownAll : []
     return {
-      total: found.length, page: filters.page, pageSize: PAGE_SIZE, cars: await withRatings(cars),
+      total: found.length + ownCount, page: filters.page, pageSize: PAGE_SIZE, cars: [...own, ...await withRatings(cars)],
       partial: false, group, scanned: result.cars.length, more: group < MAX_PAGE && group * 50 < result.total,
     }
   }
@@ -63,14 +84,18 @@ export default defineEventHandler(async (event) => {
     const found = filterCars(await keptCars(), filters)
     if (!found.length) throw err
     return { total: found.length, cars: found.slice((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE), partial: true }
+  }).catch((err) => {
+    // Nothing from Encar and nothing kept: the own cars alone are still an answer, marked as a part of the list.
+    if (!ownCount || filters.page !== 1) throw err
+    return { total: 0, cars: [] as ReturnType<typeof toCarSummary>[], partial: true }
   })
   await learnMarket(data.cars)
   return {
     group: 0, scanned: 0, more: false,
-    total: data.total,
+    total: data.total + ownCount,
     page: filters.page,
     pageSize: PAGE_SIZE,
-    cars: await withRatings(data.cars),
+    cars: [...(filters.page === 1 ? ownAll : []), ...await withRatings(data.cars)],
     /** True when the list is only what the site had kept (Encar could not be asked): not the whole market. */
     partial: 'partial' in data && data.partial === true,
   }

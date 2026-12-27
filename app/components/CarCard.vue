@@ -3,7 +3,7 @@ import type { CarSummary } from '#shared/utils/car'
 
 /**
  * One car, as a grid card (default) or a list row. Prices follow PRICING in
- * shared/utils/car.ts: while showBreakdown is off, only the Korean price is shown.
+ * shared/utils/car.ts: under the price, a row for the transport to Kosovo and one for the estimated customs.
  */
 /** eager: in the first screen, load at once. priority: the page's main image (LCP), fetched first. */
 // still: no entrance animation (cards inside a slider: they must not rise from below while the row is moved sideways).
@@ -20,7 +20,8 @@ const breakdown = PRICING.showBreakdown
 /** What Encar marks on the listing (warranty, inspection, history), without the leading "Me": "Garancion". */
 const marks = computed(() => props.car.badges.slice(0, 3).map((b) => { const t = b.replace(/^Me /, ''); return t.charAt(0).toUpperCase() + t.slice(1) }))
 /** The price before the seller lowered it, when Encar reports a drop. */
-const wasEur = computed(() => (props.car.priceDropEur ? props.car.priceEur + props.car.priceDropEur : null))
+// The drop is the Korean one (own cars: the dealer's); the old price on the site moved by the same share as the price.
+const wasEur = computed(() => (props.car.priceDropEur ? props.car.priceEur + Math.round(props.car.priceDropEur * (props.car.own ? 1 : 1 + marginRateFor(props.car.make, props.car.model))) : null))
 
 /**
  * Opening a car. The card hands its data to the car page (useState 'car-preview'), which then
@@ -122,6 +123,7 @@ onBeforeUnmount(() => seen?.disconnect())
         :loading="eager ? 'eager' : 'lazy'" :fetchpriority="priority ? 'high' : undefined"
       >
       <span v-if="tag && layout === 'grid'" class="cc-tag" :class="{ hot: tag.hot }">{{ $tr(tag.text) }}</span>
+      <span v-if="car.own" class="cc-origin"><OriginFlag :own="car.own" /></span>
       <span v-if="layout === 'grid'" class="cc-view">
         <template v-if="hovered">
           <span v-if="hasLogo" class="cc-view-logo"><BrandLogo :name="car.make" :size="18" /></span>
@@ -149,25 +151,30 @@ onBeforeUnmount(() => seen?.disconnect())
         <li><AppIcon name="fuel" :size="16" />{{ $tr(car.fuel) }}</li>
         <li v-if="car.powerHp"><AppIcon name="gauge" :size="16" /><span class="num">{{ car.powerHp }} {{ $tr('hp') }}</span></li>
       </ul>
-      <ul v-if="marks.length && layout === 'grid'" class="cc-marks" :aria-label="$tr('Të shënuara në listimin në Kore')">
+      <ul v-if="marks.length && layout === 'grid'" class="cc-marks" :aria-label="$tr(car.own ? 'Të shënuara për këtë veturë' : 'Të shënuara në listimin në Kore')">
         <li v-for="m in marks" :key="m"><AppIcon name="check" :size="14" />{{ $tr(m) }}</li>
       </ul>
       <div class="cc-price">
         <div class="cc-price-top">
           <!-- A rating only when there is one: an empty scale says nothing about the car -->
           <PriceRating v-if="car.rating" :rating="car.rating" />
-          <span v-else class="cc-price-k">{{ $tr('Çmimi në Kore') }}</span>
+          <span v-else class="cc-price-k">{{ $tr('Çmimi') }}</span>
           <span class="cc-price-v">
             <s v-if="wasEur" class="num cc-was"><span class="sr-only">{{ $tr('Ishte') }} </span>{{ formatEur(wasEur) }}</s>
             <strong class="num display cc-amount">{{ formatEur(car.priceEur) }}</strong>
           </span>
         </div>
-        <div v-if="breakdown" class="cc-rows">
-          <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><span class="ok">{{ $tr('i përfshirë') }}</span></span>
-          <span><span>{{ $tr('+ Dogana (përafërsisht)') }}</span><span class="num">≈ {{ formatEur(car.duty.total) }}</span></span>
-          <span class="cc-total"><span>{{ $tr('Me çelësa në dorë') }}</span><span class="num">≈ {{ $tr(formatEur(car.priceEur + car.duty.total)) }}</span></span>
+        <!-- Own cars: the same two rows as the others, with what applies to them (where the car is, customs). -->
+        <div v-if="car.own" class="cc-rows">
+          <span><span>{{ $tr('Ndodhet') }}</span><span class="cc-where">{{ $tr(car.own.locationLabel) }}</span></span>
+          <span v-if="car.own.customsPaid"><span>{{ $tr('Dogana') }}</span><span class="ok">{{ $tr('e paguar') }}</span></span>
+          <span v-else><span>{{ $tr('+ Dogana (përafërsisht)') }}</span><span class="num">≈ {{ formatEur(car.duty.total) }}</span></span>
         </div>
-        <span v-else class="cc-note muted">{{ $tr(car.rating ? 'Çmimi në Kore, pa transport dhe doganë' : 'Pa transport dhe doganë') }}</span>
+        <div v-else-if="breakdown" class="cc-rows">
+          <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><span class="num">{{ formatEur(PRICING.transportEur) }}</span></span>
+          <span><span>{{ $tr('+ Dogana (përafërsisht)') }}</span><span class="num">≈ {{ formatEur(car.duty.total) }}</span></span>
+        </div>
+        <span v-else class="cc-note muted">{{ $tr('Pa transport dhe doganë') }}</span>
       </div>
       <NuxtLink v-if="layout === 'grid'" :to="to" class="btn btn-ink cc-go" @click.capture="onOpen">
         <template v-if="opening"><span class="spin spin--sm" /> {{ $tr('Po hapet…') }}</template>
@@ -229,6 +236,12 @@ onBeforeUnmount(() => seen?.disconnect())
   background: #fff; display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
 }
 .cc-tag.hot { background: var(--accent-strong); color: #fff; }
+/* Own cars only: where the car comes from, bottom left of the photo. */
+.cc-origin {
+  position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); min-height: 28px; padding: 5px 11px 5px 9px;
+  border-radius: var(--r-pill); background: #fff; display: inline-flex; align-items: center;
+}
+.cc--list .cc-origin { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 9px 4px 7px; }
 .cc-heart {
   position: absolute; right: 22px; top: 22px; width: 34px; height: 34px; padding: 0; border-radius: var(--r-sm); border: 0;
   background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -261,6 +274,8 @@ onBeforeUnmount(() => seen?.disconnect())
 }
 .cc-rows > span { display: flex; justify-content: space-between; gap: 8px; }
 .cc-rows .ok { color: var(--ok); font-weight: 600; }
+.cc-rows > span > :last-child { flex: none; text-align: right; }
+.cc-rows .cc-where { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .cc-total { color: var(--ink); font-weight: 600; padding-top: 4px; }
 
 /* List row: image · name · facts · price, as in the design's "Listë" view */

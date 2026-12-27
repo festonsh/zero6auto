@@ -2,6 +2,7 @@
 # crawlers may read the pages, not walk the filters.
 User-agent: *
 Disallow: /api/
+Disallow: /admin
 Disallow: /vetura?
 Disallow: /vetura/?
 Disallow: /te-ruajturat

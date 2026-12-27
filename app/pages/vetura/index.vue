@@ -42,7 +42,7 @@ function update(patch: Partial<SearchFilters>) {
 }
 
 const YEARS = Array.from({ length: 20 }, (_, i) => new Date().getFullYear() - i)
-const KMS = [0, 10000, 20000, 50000, 80000, 100000, 150000, 200000]
+const KMS = [0, 10000, 20000, 30000, 50000, 80000, 100000, 120000, 150000, 200000, 250000, 300000]
 const PRICE_MAX = 100_000
 
 function toInt(raw: string, max = 1_000_000): number | null {
@@ -100,7 +100,7 @@ function applyModel() {
   update({ model: m || null })
 }
 /** Two-way binding for a FilterSelect: '' clears the filter. */
-function pick<K extends 'make' | 'model' | 'fuel' | 'transmission' | 'body'>(key: K) {
+function pick<K extends 'make' | 'model' | 'fuel' | 'transmission' | 'body' | 'seats' | 'source'>(key: K) {
   return computed({
     get: () => (filters.value[key] ?? '') as string,
     set: (v: string) => update({ [key]: v || null } as Partial<SearchFilters>),
@@ -111,6 +111,8 @@ const model = pick('model')
 const fuel = pick('fuel')
 const transmission = pick('transmission')
 const body = pick('body')
+const seats = pick('seats')
+const source = pick('source')
 /** Same for the number filters. */
 function pickNum<K extends 'yearFrom' | 'yearTo' | 'kmFrom' | 'kmTo'>(key: K) {
   return computed({
@@ -155,19 +157,59 @@ function saveSearch() {
   } catch { /* keep in memory */ }
 }
 
-// The phone filter panel stays open while filters change; it closes with "Shfaq N vetura"
-// or when the visitor leaves the page, never on its own after a click.
+// The filter panel: a panel under the toolbar on phones (≤ 680 px), a window in the middle of the screen on wider
+// screens (the client's wish, 2026-12-27). It stays open while filters change; it closes with "Shfaq N vetura", the
+// close button, Escape or a click beside it, or when the visitor leaves the page, never on its own after a choice.
 const filtersOpen = ref(false)
 watch(() => route.path, () => { filtersOpen.value = false })
-// Coming from the home page's "Kërkim i detajuar" on a phone (≤ 680 px): the filter panel opens by itself.
-// Phones only, as the client asked (2026-12-27): on tablets the panel stays folded until "Filtrat" is pressed.
-// The wish is used once, so a later visit or the Back button does not open the panel again.
+// Coming from the home page's "Më shumë filtra": the filters open by themselves.
+// The wish is used once, so a later visit or the Back button does not open them again.
 const openFiltersWish = useState('open-filters', () => false)
 onMounted(() => {
   if (!openFiltersWish.value) return
   openFiltersWish.value = false
-  if (window.matchMedia('(max-width: 680px)').matches) filtersOpen.value = true
+  filtersOpen.value = true
 })
+
+// The window (wider screens only): focus moves into it and back to the button that opened it, Tab stays inside,
+// and the page behind does not scroll.
+const panel = ref<HTMLElement>()
+let opener: HTMLElement | null = null
+const windowOpen = computed(() => filtersOpen.value && !phone.value)
+/** Stops the page behind from scrolling; the scrollbar's width is kept as padding so nothing jumps sideways. */
+function lockPage(lock: boolean) {
+  const root = document.documentElement
+  const bar = window.innerWidth - root.clientWidth
+  root.style.overflow = lock ? 'hidden' : ''
+  root.style.paddingRight = lock && bar > 0 ? `${bar}px` : ''
+}
+watch(windowOpen, async (open) => {
+  if (!import.meta.client) return
+  lockPage(open)
+  if (open) {
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    await nextTick()
+    panel.value?.focus()
+  } else if (opener) {
+    if (!phone.value) opener.focus()
+    opener = null
+  }
+}, { flush: 'post' })
+onBeforeUnmount(() => { if (import.meta.client) lockPage(false) })
+/** Escape closes the window; Tab and Shift+Tab go round inside it. */
+function onPanelKey(event: KeyboardEvent) {
+  if (!windowOpen.value || !panel.value) return
+  if (event.key === 'Escape') { filtersOpen.value = false; return }
+  if (event.key !== 'Tab') return
+  const stops = [...panel.value.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), select:not(:disabled), input:not(:disabled)')]
+    .filter((el) => el.offsetParent !== null)
+  const first = stops[0]
+  const last = stops[stops.length - 1]
+  if (!first || !last) return
+  const at = document.activeElement
+  if (event.shiftKey && (at === first || at === panel.value)) { event.preventDefault(); last.focus() }
+  else if (!event.shiftKey && at === last) { event.preventDefault(); first.focus() }
+}
 
 const label = (list: readonly { value: string; label: string }[], v: string | null) => list.find((x) => x.value === v)?.label ?? ''
 
@@ -185,6 +227,8 @@ const active = computed(() => {
   for (const v of selections(f.transmission)) out.push({ label: label(TRANSMISSIONS, v), clear: { transmission: toggleSelection(f.transmission, v) || null } })
   for (const v of selections(f.fuel)) out.push({ label: label(FUELS, v), clear: { fuel: toggleSelection(f.fuel, v) || null } })
   for (const v of selections(f.body)) out.push({ label: label(BODIES, v), clear: { body: toggleSelection(f.body, v) || null } })
+  if (f.seats !== null) out.push({ label: label(SEATS, f.seats), clear: { seats: null } })
+  if (f.source !== null) out.push({ label: label(SOURCES, f.source), clear: { source: null } })
   for (const v of selections(f.color)) out.push({ label: label(COLORS, v), clear: { color: toggleSelection(f.color, v) || null } })
   return out
 })
@@ -250,7 +294,7 @@ const errorText = computed(() =>
             <option v-for="s in SORTS" :key="s.value" :value="s.value">{{ $tr(s.label) }}</option>
           </select>
         </label>
-        <button type="button" class="btn btn-ink mobile-filter" :aria-expanded="filtersOpen" aria-controls="s-filters"
+        <button type="button" class="btn btn-ink s-filter-btn" :aria-expanded="filtersOpen" aria-controls="s-filters"
           :aria-label="$tr(filtersOpen ? 'Mbyll filtrat' : 'Filtrat')" @click="filtersOpen = !filtersOpen">
           <AppIcon :name="filtersOpen ? 'close' : 'filter'" :size="20" />
           <span>{{ $tr('Filtrat') }}</span><strong v-if="active.length">{{ active.length }}</strong>
@@ -259,14 +303,17 @@ const errorText = computed(() =>
     </section>
 
     <section class="s-wrap">
-      <button type="button" class="btn btn-ink s-toggle" :aria-expanded="filtersOpen" aria-controls="s-filters" @click="filtersOpen = !filtersOpen">
-        <AppIcon name="filter" />{{ $tr(filtersOpen ? 'Mbyll filtrat' : `Filtrat${active.length ? ` (${active.length})` : ''}`) }}
-      </button>
-
-      <aside id="s-filters" class="s-filters card" :data-open="filtersOpen" :aria-label="$tr('Filtrat')">
+      <div v-if="filtersOpen" class="s-shade" @click="filtersOpen = false" />
+      <div
+        id="s-filters" ref="panel" class="s-filters card" :data-open="filtersOpen" :aria-label="$tr('Filtrat')"
+        :role="phone ? 'region' : 'dialog'" :aria-modal="phone ? undefined : 'true'" tabindex="-1" @keydown="onPanelKey"
+      >
         <div class="f-head">
           <strong class="display">{{ $tr('Filtrat') }}</strong>
           <NuxtLink to="/vetura" class="f-clear">{{ $tr('Pastro') }}</NuxtLink>
+          <button type="button" class="f-close" :aria-label="$tr('Mbyll dritaren e filtrave')" @click="filtersOpen = false">
+            <AppIcon name="close" :size="20" />
+          </button>
         </div>
 
         <div class="f-group f-selects">
@@ -282,6 +329,8 @@ const errorText = computed(() =>
           <FilterSelect multiple v-model="fuel" :label="$tr('Karburanti')" :placeholder="$tr('Çdo karburant')" :options="FUELS" />
           <FilterSelect multiple v-model="transmission" :label="$tr('Transmisioni')" :placeholder="$tr('Çdo transmision')" :options="TRANSMISSIONS" />
           <FilterSelect multiple v-model="body" :label="$tr('Lloji i veturës')" :placeholder="$tr('Çdo lloj')" :options="BODIES" />
+          <FilterSelect v-model="seats" :label="$tr('Ulëse')" :placeholder="$tr('Çdo numër')" :options="SEATS" />
+          <FilterSelect v-model="source" :label="$tr('Burimi')" :placeholder="$tr('Të gjitha veturat')" :options="SOURCES" />
         </div>
 
         <div class="f-group f-pair">
@@ -316,10 +365,7 @@ const errorText = computed(() =>
           <FilterSelect v-model="kmTo" :label="$tr('Km deri')" :placeholder="$tr('Pa kufi')" :options="KM_OPTIONS" />
         </div>
 
-
-
-
-        <fieldset class="f-group">
+        <fieldset class="f-group f-colors">
           <legend>{{ $tr('Ngjyra e jashtme') }}</legend>
           <div class="swatches">
             <button
@@ -331,7 +377,7 @@ const errorText = computed(() =>
         </fieldset>
 
         <button type="button" class="btn btn-acc btn-lg s-show" @click="filtersOpen = false">{{ $tr('Shfaq') }} {{ formatNum(total) }} {{ $tr('vetura') }}</button>
-      </aside>
+      </div>
 
       <div ref="resultsTop" class="s-results">
         <div class="s-active" :class="{ empty: !active.length && !isSaved }">
@@ -467,7 +513,9 @@ const errorText = computed(() =>
 .s-title { font-size: clamp(42px, 6vw, 88px); }
 .s-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
 .seg { display: flex; padding: 5px; border-radius: var(--r-pill); background: var(--surface); }
-.mobile-cols, .mobile-filter { display: none; }
+.mobile-cols { display: none; }
+.s-filter-btn { height: 54px; padding: 0 22px; gap: 10px; font-size: 15px; }
+.s-filter-btn strong { background: var(--accent-strong); color: var(--surface); border-radius: 6px; padding: 2px 7px; font-size: 12px; }
 .seg button { height: 44px; padding: 0 20px; border-radius: var(--r-pill); border: 0; background: transparent; cursor: pointer; font-size: 14px; font-weight: 600; }
 .seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .s-sort {
@@ -478,8 +526,12 @@ const errorText = computed(() =>
 .s-sort span { font-size: 12px; color: var(--muted); }
 .s-sort select { border: 0; background: transparent; font-size: 14px; font-weight: 600; outline: none; cursor: pointer; padding: 0; min-height: 28px; }
 
-.s-wrap { padding: 32px var(--pad-x) 0; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; position: relative; }
-.s-toggle, .s-show { display: none; }
+.s-wrap { padding: 32px var(--pad-x) 0; position: relative; }
+.s-shade, .f-close { display: none; }
+.s-filters[data-open='false'] { display: none; }
+.s-filters:focus { outline: none; }
+/* The button stays at the bottom of the panel while the filters scroll. */
+.s-show { display: flex; width: 100%; margin-top: 16px; position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 0 0 8px var(--surface), 0 -14px 18px 0 var(--surface); }
 .s-filters { padding: 24px; }
 .f-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; }
 .f-head strong { font-size: 28px; }
@@ -528,7 +580,7 @@ const errorText = computed(() =>
 .s-save { height: 40px; padding: 0 18px; flex-shrink: 0; }
 .s-save svg { display: none; }
 .s-save[aria-pressed='true'] { background: var(--ink); color: #fff; }
-.s-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.s-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .s-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .s-grid, .s-list { transition: opacity .25s ease; }
 .s-grid[aria-busy='true'], .s-list[aria-busy='true'] { opacity: .55; pointer-events: none; animation: s-wait 1s ease-in-out infinite alternate; }
@@ -604,26 +656,51 @@ const errorText = computed(() =>
 .pg:disabled { opacity: .4; cursor: default; }
 .pg-gap { min-width: 24px; display: inline-flex; align-items: center; justify-content: center; }
 
-@media (max-width: 1300px) { .s-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 1100px) {
-  .s-wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .s-toggle { display: flex; height: 52px; }
-  .s-filters[data-open='false'] { display: none; }
-  .s-filters[data-open='true'] {
-    position: absolute; left: var(--pad-x); right: var(--pad-x); top: 100px; z-index: 40;
-    box-shadow: 0 24px 60px rgba(14,16,18,.22);
+@media (max-width: 1360px) { .s-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1020px) { .s-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Wider than a phone: the filters are a window in the middle of the screen, over a dimmed page. */
+@media (min-width: 681px) {
+  .s-shade { display: block; position: fixed; inset: 0; z-index: 90; background: rgba(14,16,18,.58); }
+  .s-filters {
+    position: fixed; z-index: 91; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(1040px, calc(100vw - 48px)); max-height: min(880px, calc(100dvh - 48px)); overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 28px 20px; box-shadow: 0 32px 80px rgba(14,16,18,.4);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; align-content: start;
   }
-  /* The panel is over 1,100 px tall: the button stays at the bottom of the screen while the filters scroll. */
-  .s-show { display: flex; width: 100%; margin-top: 16px; position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 0 0 8px var(--surface), 0 -14px 18px 0 var(--surface); }
+  .f-head { grid-column: 1 / -1; position: sticky; top: 0; z-index: 3; background: var(--surface); padding: 22px 0 16px; gap: 16px; }
+  .f-head strong { margin-right: auto; }
+  .f-close {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  .f-close:hover { background: var(--bg); border-color: var(--ink); }
+  .f-close:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .f-group.f-selects { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .f-colors { grid-column: 1 / -1; padding-bottom: 30px; }
+  .s-show { grid-column: 1 / -1; bottom: 20px; margin-top: 4px; }
 }
+@media (min-width: 681px) and (max-width: 900px) {
+  .s-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .f-group.f-selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 681px) and (prefers-reduced-motion: no-preference) {
+  .s-shade { animation: f-fade .18s ease-out; }
+  .s-filters[data-open='true'] { animation: f-pop .22s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes f-fade { from { opacity: 0; } }
+@keyframes f-pop { from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(.98); } }
 @media (max-width: 380px) { .s-tools .seg button { padding: 0 10px; } .s-sort { padding: 0 14px; } }
 @media (max-width: 680px) {
   .s-head { flex-direction: column; align-items: stretch; padding-top: 14px; gap: 12px; }
   .s-title { font-size: clamp(30px, 7.6vw, 38px); }
-  .s-toggle { display: none; }
-  .mobile-filter { display: inline-flex; padding: 0 12px; height: 48px; gap: 6px; font-size: 14px; }
-  .mobile-filter strong { background: var(--accent-strong); color: var(--surface); border-radius: 6px; padding: 2px 6px; font-size: 12px; }
-  .mobile-filter[aria-expanded=true] { background: var(--accent-strong); }
+  .s-filter-btn { padding: 0 12px; height: 48px; gap: 6px; font-size: 14px; }
+  .s-filter-btn strong { padding: 2px 6px; }
+  .s-filter-btn[aria-expanded=true] { background: var(--accent-strong); }
+  .s-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .s-filters[data-open='true'] {
+    position: absolute; left: var(--pad-x); right: var(--pad-x); top: 100px; z-index: 40;
+    box-shadow: 0 24px 60px rgba(14,16,18,.22);
+  }
   .s-tools { gap: 6px; }
   .s-tools .s-sort { height: 48px; padding: 0 10px; }
   .s-sort span { font-size: 11px; }
@@ -667,8 +744,8 @@ const errorText = computed(() =>
   .s-msg { padding: 24px; }
 }
 @media (max-width: 410px) {
-  .mobile-filter span { display: none; }
-  .mobile-filter { padding: 0 10px; min-width: 44px; }
+  .s-filter-btn span { display: none; }
+  .s-filter-btn { padding: 0 10px; min-width: 44px; }
   .s-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .s-save { width: 44px; }
 }

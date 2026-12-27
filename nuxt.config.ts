@@ -27,6 +27,9 @@ export default defineNuxtConfig({
     '/gjurmo': { prerender: true },
     '/demo/karroceria': { prerender: true },
     '/brands/**': { headers: { 'cache-control': 'public, max-age=86400' } },
+    // The admin panel: rendered in the browser only (it shows nothing without a session), never indexed or cached.
+    '/admin/**': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' } },
+    '/admin': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' } },
     '/brand-logos.svg': { headers: { 'cache-control': 'public, max-age=86400' } },
   },
 

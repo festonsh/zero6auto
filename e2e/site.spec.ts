@@ -18,7 +18,7 @@ async function noHorizontalOverflow(page: Page) {
 test.describe('Ballina', () => {
   test('hero shows count, the search card, brand shortcuts and facts @mobile', async ({ page }) => {
     await open(page, '/')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Korea është')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Ju e zgjidhni.')
     await expect(page.locator('.hx-count .num')).toHaveText(/\d{2,3},\d{3}/)
     // Phones (≤ 680 px): each field is a button that opens a sheet (MobileFilter); wider screens: a combobox.
     const phone = page.viewportSize()!.width <= 680
@@ -96,7 +96,8 @@ test.describe('Ballina', () => {
 test.describe('Kërko vetura', () => {
   test('every design filter group is there', async ({ page }) => {
     await open(page, '/vetura')
-    for (const f of ['Prodhuesi', 'Modeli', 'Karburanti', 'Transmisioni', 'Lloji i veturës', 'Viti nga', 'Viti deri', 'Km nga', 'Km deri']) {
+    await page.getByRole('button', { name: /^Filtrat/ }).click()
+    for (const f of ['Prodhuesi', 'Modeli', 'Karburanti', 'Transmisioni', 'Lloji i veturës', 'Ulëse', 'Burimi', 'Viti nga', 'Viti deri', 'Km nga', 'Km deri']) {
       await expect(page.getByRole('combobox', { name: f, exact: true })).toBeVisible()
     }
     for (const f of ['Çmimi nga (€)', 'Çmimi deri (€)']) await expect(page.getByRole('textbox', { name: f })).toBeVisible()
@@ -108,6 +109,7 @@ test.describe('Kërko vetura', () => {
 
   test('make + fuel filter the results and the URL', async ({ page }) => {
     await open(page, '/vetura')
+    await page.getByRole('button', { name: /^Filtrat/ }).click()
     await page.getByRole('combobox', { name: 'Prodhuesi' }).selectOption('BMW')
     await expect(page).toHaveURL(/marka=BMW/)
     // The model list is the make's own (no Encar call), and picking one filters by it.
@@ -127,13 +129,16 @@ test.describe('Kërko vetura', () => {
     await open(page, '/vetura')
     const total = async () => num(await page.getByTestId('total').textContent())
     const all = await total()
+    await page.getByRole('button', { name: /^Filtrat/ }).click()
     await page.getByRole('combobox', { name: 'Lloji i veturës' }).selectOption('suv')
     await expect(page).toHaveURL(/lloji=suv/)
     await expect.poll(total).toBeLessThan(all)
     await open(page, '/vetura?marshi=manual')
     await expect.poll(total).toBeLessThan(5000)
+    await page.getByRole('button', { name: /^Filtrat/ }).click()
     await expect(page.getByRole('combobox', { name: 'Transmisioni' })).toHaveValue('manual')
     await open(page, '/vetura?ngjyra=white')
+    await page.getByRole('button', { name: /^Filtrat/ }).click()
     await expect(page.getByRole('button', { name: 'E bardhë', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(total).toBeLessThan(all)
   })
@@ -143,6 +148,39 @@ test.describe('Kërko vetura', () => {
     const prices = await page.locator('.cc-amount').allTextContents()
     expect(prices.length).toBeGreaterThan(0)
     for (const p of prices) expect(num(p)).toBeLessThanOrEqual(15000)
+  })
+
+  test('desktop: the filters are a window in the middle; Escape closes it and focus returns', async ({ page }) => {
+    test.skip(page.viewportSize()!.width <= 680, 'wider screens only')
+    await open(page, '/vetura')
+    const panel = page.getByRole('dialog', { name: 'Filtrat' })
+    await expect(panel).toBeHidden()
+    const opener = page.getByRole('button', { name: /^Filtrat/ })
+    await opener.click()
+    await expect(panel).toBeVisible()
+    const view = page.viewportSize()!
+    // Polled: the window slides 14 px into place when it opens.
+    await expect.poll(async () => {
+      const box = (await panel.boundingBox())!
+      return Math.max(Math.abs(box.x + box.width / 2 - view.width / 2), Math.abs(box.y + box.height / 2 - view.height / 2))
+    }).toBeLessThan(4)
+    expect(await panel.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+    // Shift+Tab from the window itself goes to its last control, not to the page behind.
+    await page.keyboard.press('Shift+Tab')
+    expect(await panel.evaluate((el) => el.contains(document.activeElement) && el !== document.activeElement)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(opener).toBeFocused()
+    // "Veturat tona" lists the dealer's own cars only: the site's database, no Encar call.
+    await opener.click()
+    await page.getByRole('combobox', { name: 'Burimi' }).selectOption('own')
+    await expect(page).toHaveURL(/burimi=own/)
+    await expect(page.getByTestId('results')).toHaveAttribute('aria-busy', 'false')
+    await page.getByRole('button', { name: /^Shfaq / }).click()
+    await expect(panel).toBeHidden()
+    for (const href of await page.getByTestId('results').locator('article a[href^="/vetura/"]').evaluateAll((a) => a.map((x) => x.getAttribute('href')!))) {
+      expect(href).toMatch(/^\/vetura\/z\d+/)
+    }
   })
 
   test('active chip removes its filter', async ({ page }) => {
@@ -197,12 +235,15 @@ test.describe('Kërko vetura', () => {
 })
 
 test.describe('Faqja e veturës', () => {
-  test('shows Korean price, specs, body check and history @mobile', async ({ page }) => {
+  test('shows the price with transport, specs, body check and history @mobile', async ({ page }) => {
     const res = await open(page, `/vetura/${CAR}`)
     test.skip(res?.status() === 404, `car ${CAR} was sold, pick another id`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page.getByText('Çmimi në Kore, i konvertuar në EUR')).toBeVisible()
-    await expect(page.getByText('i përfshirë')).toHaveCount(0) // no transport added for now
+    const buy = page.locator('aside .buy')
+    await expect(buy.getByText('Çmimi i veturës, pa transport dhe doganë')).toBeVisible()
+    await expect(buy.getByText('+ Transporti deri në Kosovë')).toBeVisible() // its own row with the amount, not inside the price
+    await expect(buy.getByText('€350', { exact: true })).toBeVisible()
+    await expect(buy.getByText('+ Dogana (përafërsisht)')).toBeVisible()
     await expect(page.locator('#kontrolli')).toContainText('Kontrolli i karrocerisë')
     await expect(page.locator('#aksidentet')).toBeVisible()
     await noHorizontalOverflow(page)
@@ -300,20 +341,19 @@ test.describe('Lëvizja e butë dhe faqja e veturës', () => {
   })
 })
 
-test('a filter click keeps the scroll position (and the phone panel open) @mobile', async ({ page }) => {
+test('a filter click keeps the scroll position and the filters open @mobile', async ({ page }) => {
   await open(page, '/vetura')
-  const phone = page.viewportSize()!.width < 1100
-  if (phone) await page.getByRole('button', { name: /^Filtrat/ }).click()
+  const phone = page.viewportSize()!.width <= 680
+  await page.getByRole('button', { name: /^Filtrat/ }).click()
   // The colour swatches sit at the bottom of the panel, far from the top of the page.
   const white = page.getByRole('button', { name: 'E bardhë', exact: true })
   await white.scrollIntoViewIfNeeded()
   const before = await page.evaluate(() => scrollY)
-  if (!phone) expect(before).toBeGreaterThan(200)
   await white.click()
   await expect(page).toHaveURL(/ngjyra=white/)
   await page.waitForTimeout(600)
   expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(5)
-  if (phone) await expect(page.locator('#s-filters')).toHaveAttribute('data-open', 'true')
+  await expect(page.locator('#s-filters')).toHaveAttribute('data-open', 'true')
 })
 
 test('opening a car shows it at once from the card, then fills in the details @mobile', async ({ page }) => {
@@ -328,7 +368,8 @@ test('opening a car shows it at once from the card, then fills in the details @m
     await held
     await route.fulfill({ response: res, json: car })
   })
-  const card = page.locator('[data-testid="results"] .cc').nth(3)
+  // A card of the second row on every screen (four cars in a row on wide screens).
+  const card = page.locator('[data-testid="results"] .cc').nth(5)
   const name = (await card.locator('.cc-name').innerText()).trim()
   await card.scrollIntoViewIfNeeded()
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200)

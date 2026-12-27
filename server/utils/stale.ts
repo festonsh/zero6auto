@@ -62,7 +62,8 @@ const POOL_FOR_MS = 5 * 60 * 1000
  */
 export async function keptCars(): Promise<CarSummary[]> {
   const now = Date.now()
-  if (now - poolAt < POOL_FOR_MS) return poolCars
+  // Priced on the way out, not when the pool is built: the dealer may have changed the formula since.
+  if (now - poolAt < POOL_FOR_MS) return poolCars.map(withCurrentPrice)
   const byId = new Map<string, CarSummary>()
   try {
     const store = useStorage('data')
@@ -76,5 +77,5 @@ export async function keptCars(): Promise<CarSummary[]> {
   }
   poolAt = now
   poolCars = [...byId.values()]
-  return poolCars
+  return poolCars.map(withCurrentPrice) // kept with the price of their day; filters compare today's
 }

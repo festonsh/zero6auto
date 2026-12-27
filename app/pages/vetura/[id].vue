@@ -56,10 +56,12 @@ const { data: similar, status: similarStatus } = useLazyFetch('/api/cars', {
 })
 
 const name = computed(() => (car.value ? `${car.value.make} ${car.value.model}` : ''))
+const siteUrl = String(useRuntimeConfig().public.siteUrl).replace(/\/+$/, '')
 useSeoMeta({
   title: () => `${name.value} ${car.value?.modelYear ?? ''} · ${car.value ? formatEur(car.value.priceEur) : ''} · zero6auto`,
-  description: () => car.value ? `${car.value.title}, ${formatNum(car.value.km)} km, ${car.value.fuel}. Vetura nga Korea për Kosovë.` : '',
-  ogImage: () => car.value?.photos[0],
+  description: () => car.value ? `${car.value.title}, ${formatNum(car.value.km)} km, ${car.value.fuel}. ${car.value.own ? 'Veturë nga stoku ynë.' : 'Vetura nga Korea për Kosovë.'}` : '',
+  // An own car's photo is an address on this site: share pictures need the full URL.
+  ogImage: () => { const p = car.value?.photos[0]; return p?.startsWith('/') ? `${siteUrl}${p}` : p },
 }, { tagPriority: 15 }) // early in the head, like the site's own share picture (app.vue)
 
 // Gallery
@@ -76,6 +78,30 @@ const viewer = ref(false)
 const mainReady = ref(false)
 const mainImg = ref<HTMLImageElement | null>(null)
 onMounted(() => { if (mainImg.value?.complete) mainReady.value = true })
+/** Fetches a photo in the size the gallery will ask for, so that showing it later needs no wait. */
+const GALLERY_SIZES = '(max-width: 1100px) 100vw, 60vw'
+const warmed = new Set<string>()
+function warm(index: number) {
+  const n = photos.value.length
+  const p = n ? photos.value[(index + n) % n] : undefined
+  if (!p || warmed.has(p)) return
+  warmed.add(p)
+  const phone = window.matchMedia('(max-width: 680px)').matches
+  const im = new Image()
+  im.referrerPolicy = 'no-referrer'
+  im.sizes = phone ? '100vw' : GALLERY_SIZES
+  im.srcset = photoSrcset(p, phone ? [640, 960] : [640, 960, 1280, 1600])
+  im.src = photoAt(p, 960, 600)
+}
+// The next and the previous photo, once the one on screen has arrived (never before it: they would share its bandwidth).
+watch([img, mainReady, () => photos.value.length], () => { if (import.meta.client && mainReady.value && !loading.value) { warm(img.value + 1); warm(img.value - 1) } })
+/** A newly picked photo is on its way: the old one stays on screen with a spinner over it until the new one has loaded. */
+const swapping = ref(false)
+watch(img, async () => {
+  swapping.value = true
+  await nextTick()
+  if (mainImg.value?.complete) swapping.value = false // already in the browser cache
+})
 function go(delta: number) {
   const n = photos.value.length
   if (n) img.value = (img.value + delta + n) % n
@@ -89,7 +115,7 @@ const specs = computed(() => {
   const c = car.value
   if (!c) return []
   const power = unit.value === 'hp' ? (c.powerHp ? `${c.powerHp} hp` : null) : (c.powerKw ? `${c.powerKw} kW` : null)
-  // [label, value, icon]; VIN is shown on its own wide tile with a copy button.
+  // [label, value, icon]; VIN gets a cell twice as wide, with a copy button.
   const rows: [string, string | null | undefined, IconName][] = [
     ['Kilometrazhi', `${formatNum(c.km)} km`, 'road'],
     ['Karburanti', c.fuel, 'fuel'],
@@ -101,7 +127,8 @@ const specs = computed(() => {
     ['Viti i modelit', c.modelYear, 'clock'],
     ['Ngjyra', colorLabel(c.color), 'palette'],
     ['Ulëset', c.seats ? String(c.seats) : null, 'users'],
-    ['Lokacioni në Kore', c.region, 'pin'],
+    [c.own ? 'Vjen nga' : 'Lokacioni në Kore', c.region, 'pin'],
+    ['Ndodhet', c.own?.locationLabel ?? null, 'pin'],
   ]
   return rows.filter((x): x is [string, string, IconName] => !!x[1])
 })
@@ -207,20 +234,23 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
         <!-- Gallery -->
         <div class="c-gallery" aria-roledescription="galeri" :aria-label="$tr(`Fotot e ${name}`)">
           <!--
-            While only the card is known, show the card's photo (already in the browser cache); the
-            sharp sizes come with the details and replace it in place. The thumbnail behind the
-            photo is shown while a newly picked photo loads.
+            The sharp sizes are asked for at once, also while only the card is known (waiting for the
+            details first left the stretched card photo on screen for a second). Until the sharp one
+            arrives the card's photo, already in the browser cache, shows behind it. Picking another
+            photo keeps this same <img> (no key): the browser leaves the photo on screen until the new one
+            has loaded, so a stretched thumbnail is never shown; the neighbours are fetched ahead (warm).
           -->
-          <picture v-if="photo" :key="photo">
-            <source v-if="!loading" media="(max-width: 680px)" :srcset="photoSrcset(photo, [640, 960])" sizes="100vw">
+          <picture v-if="photo">
+            <source media="(max-width: 680px)" :srcset="photoSrcset(photo, [640, 960])" sizes="100vw">
             <img
-              ref="mainImg" :src="loading ? photoAt(photo, 640, 400) : photoAt(photo, 960, 600)"
-              :srcset="loading ? undefined : photoSrcset(photo, [640, 960, 1280, 1600])" sizes="(max-width: 1100px) 100vw, 60vw"
-              :alt="`${name}, foto ${img + 1} nga ${photos.length}`" :style="img ? `background-image: url('${photoAt(photo, 320, 240)}')` : undefined"
+              ref="mainImg" :src="photoAt(photo, 960, 600)"
+              :srcset="photoSrcset(photo, [640, 960, 1280, 1600])" :sizes="GALLERY_SIZES"
+              :alt="`${name}, foto ${img + 1} nga ${photos.length}`" :style="!img && fromCard ? `background-image: url('${photoAt(photo, 640, 400)}')` : undefined"
               referrerpolicy="no-referrer" fetchpriority="high" width="1280" height="800"
-              @load="mainReady = true" @error="mainReady = true"
+              @load="mainReady = true; swapping = false" @error="mainReady = true; swapping = false"
             >
           </picture>
+          <span v-if="swapping" class="g-wait" aria-hidden="true" />
           <!-- The whole photo opens the full-screen viewer; the buttons after it stay on top. -->
           <button v-if="photo" type="button" class="g-open" aria-haspopup="dialog" :aria-label="$tr(`Hap fotot e ${name} në ekran të plotë`)" @click="viewer = true">
             <span class="g-zoom" aria-hidden="true">
@@ -260,7 +290,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
       <aside class="c-aside" :aria-label="$tr('Çmimi dhe blerja')">
         <div class="card buy">
           <div>
-            <span class="muted">{{ car.make }} · {{ car.modelYear }}</span>
+            <span class="buy-over"><span class="muted">{{ car.make }} · {{ car.modelYear }}</span><OriginFlag v-if="car.own" :own="car.own" class="buy-origin" /></span>
             <h1 class="display buy-h">{{ car.make }} {{ car.model }}</h1>
             <span class="muted buy-trim">{{ car.trim }}</span>
           </div>
@@ -273,16 +303,17 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
           <div>
             <div class="buy-top">
               <strong class="display num buy-price">{{ formatEur(car.priceEur) }}</strong>
-              <PriceRating :rating="car.rating" align="end" size="sm" data-testid="price-rating" />
+              <!-- Ratings compare Korean prices: an own car has none, and "not compared yet" would be a wrong promise. -->
+              <PriceRating v-if="!car.own" :rating="car.rating" align="end" size="sm" data-testid="price-rating" />
             </div>
-            <span class="muted small">{{ $tr(breakdown ? 'Çmimi i veturës me transport deri në Kosovë' : 'Çmimi në Kore, i konvertuar në EUR, pa transport dhe doganë') }}</span>
+            <span class="muted small">{{ car.own ? $tr(ownPriceNote(car.own)) : $tr('Çmimi i veturës, pa transport dhe doganë') }}</span>
             <span v-if="car.rating" class="muted small rate-note">
-              {{ $tr('Krahasuar me') }} {{ car.rating.peers }} {{ $tr('vetura të ngjashme në Kore (') }}{{ $tr(car.rating.basis === 'engine' ? 'model, karburant dhe motor i njëjtë' : 'model dhe karburant i njëjtë, çdo motor') }}{{ $tr(', sipas vitit dhe kilometrave): çmimi i pritur rreth') }} <span class="num">{{ formatEur(sellingPriceEur(car.rating.expectedEur)) }}</span>.
+              {{ $tr('Krahasuar me') }} {{ car.rating.peers }} {{ $tr('vetura të ngjashme në Kore (') }}{{ $tr(car.rating.basis === 'engine' ? 'model, karburant dhe motor i njëjtë' : 'model dhe karburant i njëjtë, çdo motor') }}{{ $tr(', sipas vitit dhe kilometrave).') }}
             </span>
-            <span v-if="car.priceDropEur" class="drop small">{{ $tr('Çmimi u ul për') }} {{ formatEur(car.priceDropEur) }} {{ $tr('në Kore') }}</span>
+            <span v-if="car.priceDropEur" class="drop small">{{ $tr('Çmimi u ul për') }} {{ formatEur(car.priceDropEur) }}<template v-if="!car.own"> {{ $tr('në Kore') }}</template></span>
           </div>
-          <div v-if="breakdown" class="rows">
-            <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><strong class="ok">{{ $tr('i përfshirë') }}</strong></span>
+          <div v-if="breakdown && !car.own" class="rows">
+            <span><span>{{ $tr('+ Transporti deri në Kosovë') }}</span><strong class="num">{{ formatEur(PRICING.transportEur) }}</strong></span>
             <button type="button" class="duty-btn" :aria-expanded="showDuty" aria-controls="duty" @click="showDuty = !showDuty">
               <span>{{ $tr('+ Dogana (përafërsisht)') }} <AppIcon name="chevron" :size="14" :style="showDuty ? 'transform: rotate(180deg)' : ''" /></span>
               <strong class="num">≈ {{ formatEur(car.duty.total) }}</strong>
@@ -294,14 +325,14 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
               <span><span>{{ $tr('TVSH 18 %') }}</span><span class="num">{{ formatEur(car.duty.vat) }}</span></span>
             </div>
             </Transition>
-            <span class="total"><span>{{ $tr('Me çelësa në dorë') }}</span><span class="num">≈ {{ $tr(formatEur(car.priceEur + car.duty.total)) }}</span></span>
+            <span class="total"><span>{{ $tr('Me çelësa në dorë') }} <span class="total-about">{{ $tr('(përafërsisht)') }}</span></span><span class="num">≈ {{ $tr(formatEur(car.priceEur + PRICING.transportEur + car.duty.total)) }}</span></span>
             <span class="muted tiny">{{ $tr('Dogana është e përafërt; shumën e saktë e cakton dogana.') }}</span>
           </div>
-          <NuxtLink v-else to="/#llogaritesi" class="calc-link">
-            <span><strong>{{ $tr('Sa kushton deri në Kosovë?') }}</strong><span class="muted small">{{ $tr('Llogarisni transportin dhe doganën') }}</span></span>
+          <NuxtLink v-else-if="!car.own?.customsPaid" to="/#llogaritesi" class="calc-link">
+            <span><strong>{{ $tr('Sa kushton deri në Kosovë?') }}</strong><span class="muted small">{{ $tr('Llogarisni doganën') }}</span></span>
             <AppIcon name="arrow" />
           </NuxtLink>
-          <p v-if="car.reserved" class="reserved">{{ $tr('Kjo veturë është e rezervuar në Kore.') }}</p>
+          <p v-if="car.reserved" class="reserved">{{ $tr(car.own ? 'Kjo veturë është e rezervuar.' : 'Kjo veturë është e rezervuar në Kore.') }}</p>
           <a :href="whatsappHref(contactText)" class="btn btn-acc btn-lg buy-cta" rel="noopener">{{ $tr('Dua këtë veturë') }}</a>
           <div class="buy-2">
             <a :href="phoneHref()" class="btn btn-out"><AppIcon name="phone" :size="16" /> {{ $tr('Telefono') }}</a>
@@ -310,12 +341,13 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
         </div>
         <div v-if="car.warranty" class="card warranty">
           <AppIcon name="shield" :size="20" />
-          <span>{{ $tr('Garancion i prodhuesit në Kore:') }} <strong>{{ car.warranty.months }} {{ $tr('muaj') }}</strong> / {{ formatNum(car.warranty.km) }} {{ $tr('km nga regjistrimi i parë.') }}</span>
+          <span v-if="car.own">{{ $tr('Garancion:') }} <strong>{{ car.warranty.months }} {{ $tr('muaj') }}</strong><template v-if="car.warranty.km"> / {{ formatNum(car.warranty.km) }} km</template>.</span>
+          <span v-else>{{ $tr('Garancion i prodhuesit në Kore:') }} <strong>{{ car.warranty.months }} {{ $tr('muaj') }}</strong> / {{ formatNum(car.warranty.km) }} {{ $tr('km nga regjistrimi i parë.') }}</span>
         </div>
         <div class="code-box">
           <span>{{ $tr('Përmendni këtë kod kur na kontaktoni') }}</span>
           <strong class="display num">{{ car.id }}</strong>
-          <span v-if="!loading">{{ $tr('Disponueshmëria u kontrollua tani në Encar.') }}</span>
+          <span v-if="!loading && !car.own">{{ $tr('Disponueshmëria u kontrollua tani në Encar.') }}</span>
         </div>
       </aside>
 
@@ -340,6 +372,14 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
         </div>
         <template v-else>
 
+        <!-- An own car's description from the panel's editor. v-html is safe here: `own.description` has passed toRich()
+             (shared/utils/richText.ts), which keeps nine tags without attributes and nothing else. -->
+        <section v-if="car.own?.description" class="panel card" aria-labelledby="h-desc">
+          <h2 id="h-desc" class="display h-md">{{ $tr('Përshkrimi') }}</h2>
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <div class="own-desc" v-html="car.own.description" />
+        </section>
+
         <section id="te-dhenat" class="panel card" aria-labelledby="h-specs">
           <div class="panel-head">
             <h2 id="h-specs" class="display h-md">{{ $tr('Të dhënat teknike') }}</h2>
@@ -349,14 +389,16 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
             </div>
           </div>
           <dl class="sp">
-            <div v-for="[k, v, ic] in specs" :key="k" class="sp-t">
-              <dt><AppIcon :name="ic" :size="20" class="sp-ico" />{{ $tr(k) }}</dt><dd class="num">{{ $tr(v) }}</dd>
+            <div v-for="[k, v, ic] in specs" :key="k">
+              <span class="sp-ic" aria-hidden="true"><AppIcon :name="ic" :size="18" /></span>
+              <dt>{{ $tr(k) }}</dt><dd class="num">{{ $tr(v) }}</dd>
             </div>
-            <div v-if="car.vin" class="sp-t sp-vin">
-              <dt><AppIcon name="hash" :size="20" class="sp-ico" />{{ $tr('Numri VIN') }}</dt>
+            <div v-if="car.vin" class="sp-vin">
+              <span class="sp-ic" aria-hidden="true"><AppIcon name="hash" :size="18" /></span>
+              <dt>{{ $tr('Numri VIN') }}</dt>
               <dd class="num"><span class="sp-vin-v">{{ car.vin }}</span>
                 <button type="button" class="sp-copy" @click="copyVin">
-                  <AppIcon :name="vinCopied ? 'check' : 'copy'" :size="15" />{{ $tr(vinCopied ? 'U kopjua' : 'Kopjo') }}
+                  <AppIcon :name="vinCopied ? 'check' : 'copy'" :size="14" />{{ $tr(vinCopied ? 'U kopjua' : 'Kopjo') }}
                 </button>
                 <span class="sr-only" aria-live="polite">{{ $tr(vinCopied ? 'VIN u kopjua' : '') }}</span>
               </dd>
@@ -376,7 +418,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
           <p v-else class="note muted">
             <AppIcon name="doc" />
             <span>
-              {{ $tr('Inspektimi në Kore:') }} {{ $tr(car.inspection ? (car.inspection.accident ? 'ka dëm strukturor' : 'pa dëm strukturor') : 'pa të dhëna') }}<template v-if="car.inspection">, {{ $tr(car.inspection.simpleRepair ? 'me riparime të thjeshta' : 'pa riparime të thjeshta') }}</template>.
+              {{ $tr(car.own ? 'Inspektimi:' : 'Inspektimi në Kore:') }} {{ $tr(car.inspection ? (car.inspection.accident ? 'ka dëm strukturor' : 'pa dëm strukturor') : 'pa të dhëna') }}<template v-if="car.inspection">, {{ $tr(car.inspection.simpleRepair ? 'me riparime të thjeshta' : 'pa riparime të thjeshta') }}</template>.
             </span>
           </p>
         </section>
@@ -399,7 +441,7 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
               <div><span class="muted">{{ $tr('Dëme në këtë veturë') }}</span><strong class="display num">{{ car.history.ownAccidents }}</strong><span class="muted num">≈ {{ formatEur(car.history.ownAccidentCostEur) }} {{ $tr('riparime') }}</span></div>
               <div><span class="muted">{{ $tr('Dëme ndaj të tjerëve') }}</span><strong class="display num">{{ car.history.otherAccidents }}</strong><span class="muted num">≈ {{ formatEur(car.history.otherAccidentCostEur) }}</span></div>
               <div><span class="muted">{{ $tr('Ndërrime pronari') }}</span><strong class="display num">{{ car.history.ownerChanges }}</strong><span class="muted">{{ $tr('sipas regjistrit') }}</span></div>
-              <div><span class="muted">{{ $tr('Regjistrimi i parë') }}</span><strong class="display num">{{ car.firstReg }}</strong><span class="muted">{{ $tr('në Kore') }}</span></div>
+              <div><span class="muted">{{ $tr('Regjistrimi i parë') }}</span><strong class="display num">{{ car.firstReg }}</strong><span class="muted">{{ $tr(car.own ? car.own.origin : 'në Kore') }}</span></div>
             </div>
             <dl class="specs hist">
               <div v-for="r in historyRows" :key="r.k"><dt class="muted">{{ $tr(r.k) }}</dt><dd :class="{ bad: r.bad, good: !r.bad && r.v === 'Jo' }">{{ $tr(r.v) }}</dd></div>
@@ -409,10 +451,10 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
             </dl>
             <p class="note muted">
               <AppIcon name="doc" />
-              <span>{{ $tr('Të dhënat vijnë nga regjistri i sigurimeve në Kore. Kostot janë konvertuar nga KRW në EUR. Kosto riparimi nën €1,000 zakonisht do të thotë dëm kozmetik.') }}</span>
+              <span>{{ $tr(car.own ? 'Të dhënat janë sipas dokumenteve të veturës. Kosto riparimi nën €1,000 zakonisht do të thotë dëm kozmetik.' : 'Të dhënat vijnë nga regjistri i sigurimeve në Kore. Kostot janë konvertuar nga KRW në EUR. Kosto riparimi nën €1,000 zakonisht do të thotë dëm kozmetik.') }}</span>
             </p>
           </template>
-          <p v-else class="muted">{{ $tr('Për këtë veturë Encar nuk ka publikuar historinë e sigurimeve. Na kontaktoni dhe e kërkojmë ne.') }}</p>
+          <p v-else class="muted">{{ $tr(car.own ? 'Për historinë e kësaj veture na kontaktoni.' : 'Për këtë veturë Encar nuk ka publikuar historinë e sigurimeve. Na kontaktoni dhe e kërkojmë ne.') }}</p>
         </section>
 
         <section v-if="car.options.length" id="opsionet" class="panel card" aria-labelledby="h-opts">
@@ -430,8 +472,8 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
             <h3 :id="`eq-${g.id}`" class="eq-h">{{ $tr(g.label) }} <span class="muted num">{{ g.on }}/{{ g.items.length }}</span></h3>
             <TransitionGroup tag="ul" name="eq" class="ke">
               <li v-for="k in g.shown" :key="k.id" class="ke-t" :class="{ on: k.on }">
-                <AppIcon :name="k.icon" :size="26" />
-                <span>{{ $tr(k.label) }}</span>
+                <AppIcon :name="k.icon" :size="24" />
+                <span class="ke-l">{{ $tr(k.label) }}</span>
                 <span class="sr-only">{{ $tr(k.on ? ': po' : ': nuk është në listë') }}</span>
               </li>
             </TransitionGroup>
@@ -489,6 +531,13 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .c-main { grid-row: 2; }
 
 .c-gallery { position: relative; aspect-ratio: 16 / 10; max-height: 600px; width: 100%; border-radius: var(--r-md); overflow: hidden; background: var(--ink); }
+.g-wait {
+  position: absolute; left: 50%; top: 50%; z-index: 2; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
+  border: 3px solid rgba(255,255,255,.45); border-top-color: #fff; background: rgba(14,16,18,.35); box-shadow: 0 0 0 6px rgba(14,16,18,.35);
+  animation: g-spin .7s linear infinite;
+}
+@keyframes g-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .g-wait { animation-duration: 2.4s; } }
 .c-gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: center / cover no-repeat; }
 /* The card's photo flies into this place (CarCard.vue starts the view transition). */
 .c-gallery { view-transition-name: car-photo; }
@@ -552,25 +601,20 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .seg-sm { display: flex; padding: 4px; border-radius: var(--r-pill); background: var(--bg); }
 .seg-sm button { height: 34px; padding: 0 14px; border-radius: var(--r-pill); border: 0; background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; }
 .seg-sm button[aria-pressed='true'] { background: var(--ink); color: #fff; }
-/* Specs as tiles: icon + label on the left, value on the right. */
-.sp { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
-.sp-t {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;
-  padding: 16px 18px; border-radius: 12px; background: var(--bg); border: 1px solid transparent; transition: border-color .15s;
-}
-.sp-t:hover { border-color: var(--line); }
-.sp-t dt { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; min-width: 0; }
-.sp-ico { color: #B23A0C; }
-.sp-t dd { margin: 0; font-weight: 600; font-size: 15px; text-align: right; white-space: nowrap; }
-.sp-t dt { flex: 1 1 auto; }
-.sp-vin { grid-column: 1 / -1; }
-.sp-vin dd { display: flex; align-items: center; gap: 10px; white-space: normal; min-width: 0; }
-.sp-vin-v { letter-spacing: .04em; overflow-wrap: anywhere; }
+/* Specs: equal cells without boxes or lines. Each one: its icon in a soft square, the small grey label and the value under it. */
+.sp { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 20px; }
+.sp > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: 'ic l' 'ic v'; column-gap: 12px; row-gap: 1px; align-items: center; min-width: 0; }
+.sp-ic { grid-area: ic; width: 40px; height: 40px; border-radius: 12px; background: var(--bg); color: var(--ink); display: grid; place-items: center; }
+.sp dt { grid-area: l; align-self: end; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+.sp dd { grid-area: v; align-self: start; margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.sp-vin { grid-column: span 2; }
+.sp-vin dd { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.sp-vin-v { letter-spacing: .04em; }
 .sp-copy {
-  flex: none; height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface);
-  color: #B23A0C; font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  flex: none; height: 26px; padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
 }
-.sp-copy:hover { border-color: #B23A0C; }
+.sp-copy:hover { border-color: var(--ink); }
 /* Key equipment: highlighted when the car lists it, dimmed (still readable) when it does not. */
 .eq-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .eq-sum { margin: 0; font-size: 15px; }
@@ -599,20 +643,20 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .eq-move { transition: transform .25s ease; }
 @media (prefers-reduced-motion: reduce) { .eq-enter-active, .eq-leave-active, .eq-move { transition: none; } }
 .ke-h { width: 100%; margin: 0; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; }
-.ke { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+/* Equipment as wide tiles, the icon on the left of the name: filled when the car lists it, dashed and grey when it does not. */
+.ke { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .ke-t {
-  min-height: 112px; padding: 16px 10px; border-radius: 12px; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 10px; text-align: center; font-size: 14px; font-weight: 600; overflow-wrap: break-word; hyphens: auto;
-  border: 1px dashed var(--line); color: var(--muted); font-weight: 500;
+  min-height: 60px; padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 12px; min-width: 0;
+  font-size: 14px; font-weight: 500; border: 1px dashed var(--line); color: var(--muted);
 }
-.ke-t svg { opacity: .55; }
+.ke-t svg { flex: none; opacity: .55; }
+.ke-l { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
 .ke-t.on { border: 1px solid #F3C3AE; background: #FFF6F2; color: var(--ink); font-weight: 600; }
 .ke-t.on svg { opacity: 1; color: #B23A0C; }
-@media (max-width: 1300px) { .ke { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 680px) {
-  .ke-t { min-height: 88px; padding: 12px 6px; gap: 8px; font-size: 12.5px; border-radius: 10px; }
-  .ke-t svg { width: 22px; height: 22px; }
-  .ke { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ke { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ke-t { min-height: 54px; padding: 10px 12px; gap: 10px; font-size: 13px; border-radius: 10px; }
+  .ke-t svg { width: 20px; height: 20px; }
 }
 .specs { width: 100%; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
 .specs > div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; min-width: 0; }
@@ -626,6 +670,17 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .stats { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .stats > div { background: var(--surface-2); border-radius: var(--r-sm); padding: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .stats strong { font-size: 32px; }
+.total-about { font-weight: 400; color: var(--muted); font-size: .85em; }
+.buy-over { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.buy-origin { padding: 5px 11px 5px 9px; border-radius: var(--r-pill); background: var(--bg); }
+.own-desc { margin: 16px 0 0; max-width: 72ch; overflow-wrap: anywhere; line-height: 1.6; }
+.own-desc :deep(p) { margin: 0 0 12px; }
+.own-desc :deep(h3) { margin: 20px 0 8px; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.own-desc :deep(ul), .own-desc :deep(ol) { margin: 0 0 12px; padding-left: 22px; }
+.own-desc :deep(li) { margin: 0 0 4px; }
+.own-desc :deep(li > p) { margin: 0; }
+.own-desc :deep(> :first-child) { margin-top: 0; }
+.own-desc :deep(> :last-child) { margin-bottom: 0; }
 .note { margin: 0; padding: 18px 20px; border-radius: var(--r-sm); background: var(--surface-2); display: flex; gap: 14px; font-size: 14px; width: 100%; }
 .note svg { color: var(--ink); }
 /* Options: standout tiles + grouped cards */
@@ -691,6 +746,10 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
   .thumb:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
   .c-tabs { top: calc(var(--header-height) + 6px); }
   .panel { padding: 22px; scroll-margin-top: calc(var(--header-height) + 96px); }
+  .sp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .sp > div { grid-template-columns: 36px minmax(0, 1fr); column-gap: 10px; }
+  .sp-ic { width: 36px; height: 36px; border-radius: 10px; }
+  .sp-vin { grid-column: 1 / -1; }
   .specs { grid-template-columns: minmax(0, 1fr); }
   .buy { padding: 16px; gap: 14px; }
   .buy-cta { height: 50px; font-size: 15px; }

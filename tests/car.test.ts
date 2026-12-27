@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  PRICING, estimateDuty, koreaEurFromSelling, sellingPriceEur, formatYearMonth, fuelFromEn, krwToEur, krwUnitsToEur, photoAt, photoSrcset, photoUrl, toCarDetail, toCarSummary,
+  PRICING, currentPricing, parsePricing, setPricing, estimateDuty, koreaEurFromSelling, sellingPriceEur, withCurrentPrice, formatYearMonth, fuelFromEn, krwToEur, krwUnitsToEur, photoAt, photoSrcset, photoUrl, toCarDetail, toCarSummary,
 } from '../shared/utils/car'
-import { unitBoundEur, filtersToEncar, filtersToQuery, parseFilters } from '../shared/utils/search'
+import { unitBoundEur, filtersToEncar, filtersToQuery, parseFilters, needsLiveSearch, filterCars } from '../shared/utils/search'
 import type { EncarDetail, EncarListItem } from '../shared/types/encar'
 
 // Trimmed from a real /cars response (2026-12-20).
@@ -69,15 +69,79 @@ describe('toCarSummary', () => {
     expect(car.image).toBe('https://ci.encar.com/carpicture01/pic4291/42919959_027.jpg')
   })
 
-  it('shows the Korean price as is while PRICING adds nothing', () => {
-    expect(PRICING.transportEur + PRICING.marginEur + PRICING.marginRate).toBe(0)
-    expect(car.priceEur).toBe(car.koreaEur)
+  it('adds 20 % to the Korean price; transport is not in the price but in the customs estimate', () => {
+    expect(sellingPriceEur(1000)).toBe(1200)
+    expect(koreaEurFromSelling(1200)).toBe(1000)
+    expect(car.priceEur).toBe(Math.round(car.koreaEur * 1.2))
+    expect(car.duty).toEqual(estimateDuty(car.priceEur + 350, 'petrol'))
+  })
+
+  it('the dealer can change the formula, and the default comes back', () => {
+    setPricing({ marginPct: 10, transportEur: 500, rules: [] })
+    expect(sellingPriceEur(1000)).toBe(1100)
+    expect(koreaEurFromSelling(1100)).toBe(1000)
+    expect(currentPricing()).toEqual({ marginPct: 10, transportEur: 500, rules: [] })
+    expect(withCurrentPrice(car).priceEur).toBe(Math.round(car.koreaEur * 1.1))
+    expect(withCurrentPrice(car).duty).toEqual(estimateDuty(Math.round(car.koreaEur * 1.1) + 500, 'petrol'))
+    setPricing(null)
+    expect(currentPricing()).toEqual({ marginPct: 20, transportEur: 350, rules: [] })
+    expect(sellingPriceEur(1000)).toBe(1200)
+  })
+
+  it('checks the numbers typed in the panel', () => {
+    expect(parsePricing({ marginPct: '12,5', transportEur: '400' })).toEqual({ marginPct: 12.5, transportEur: 400, rules: [] })
+    expect(parsePricing({ marginPct: 0, transportEur: 0 })).toEqual({ marginPct: 0, transportEur: 0, rules: [] })
+    expect(parsePricing({ marginPct: 100, transportEur: 20000 })).toEqual({ marginPct: 100, transportEur: 20000, rules: [] })
+    for (const bad of [null, 'x', {}, { marginPct: 20 }, { marginPct: -1, transportEur: 350 }, { marginPct: 101, transportEur: 350 }, { marginPct: '', transportEur: 350 },
+      { marginPct: '20%', transportEur: 350 }, { marginPct: 20, transportEur: 350.5 }, { marginPct: 20, transportEur: -5 }, { marginPct: 20, transportEur: 20001 },
+      { marginPct: NaN, transportEur: 350 }, { marginPct: Infinity, transportEur: 350 }, { marginPct: '1e2', transportEur: 350 }, { marginPct: [20], transportEur: 350 }]) {
+      expect(parsePricing(bad), JSON.stringify(bad)).toBeNull()
+    }
+  })
+
+  it('reprices a copy stored under an older formula, and leaves own cars alone', () => {
+    const old = { ...car, priceEur: car.koreaEur, duty: estimateDuty(car.koreaEur, 'petrol') }
+    expect(withCurrentPrice(old)).toEqual(car)
+    expect(withCurrentPrice(car)).toBe(car)
+    const own = { ...old, own: { origin: 'Gjermani', flag: null, location: 'abroad', locationLabel: '', customsPaid: false, description: '', sold: false } } as typeof car
+    expect(withCurrentPrice(own)).toBe(own)
+  })
+
+  it('uses the percentage of the model, then of the make, then the default', () => {
+    const base = { marginPct: 20, transportEur: 350 }
+    setPricing(parsePricing({ ...base, rules: [
+      { make: 'BMW', model: '', marginPct: 15 },
+      { make: 'bmw', model: 'X6 (G06)', marginPct: '12,5' },
+      { make: 'KG Mobility', model: '', marginPct: 0 },
+    ] }))
+    expect(sellingPriceEur(1000, 'BMW', 'X6 (G06)')).toBe(1125)
+    expect(sellingPriceEur(1000, 'BMW', '3 Series (G20)')).toBe(1150)
+    expect(sellingPriceEur(1000, 'KG Mobility (SsangYong)', 'Rexton Sports')).toBe(1000)
+    expect(sellingPriceEur(1000, 'Audi', 'A4')).toBe(1200)
+    expect(sellingPriceEur(1000)).toBe(1200)
+    expect(koreaEurFromSelling(1150, 'BMW')).toBe(1000)
+    expect(koreaEurFromSelling(1125, 'BMW', 'x6 (g06)')).toBe(1000)
+    expect(koreaEurFromSelling(1200)).toBe(1000)
+    expect(withCurrentPrice({ ...toCarSummary(ITEM), make: 'BMW', model: 'X5 (G05)' }).priceEur).toBe(Math.round(26_800 * 1.15))
+    expect(currentPricing().rules).toHaveLength(3)
+    setPricing(null)
+    expect(sellingPriceEur(1000, 'BMW', 'X6 (G06)')).toBe(1200)
+  })
+
+  it('refuses rules without a make, out of range, or given twice', () => {
+    const base = { marginPct: 20, transportEur: 350 }
+    expect(parsePricing(base)).toEqual({ ...base, rules: [] })
+    for (const rules of [
+      'x', [{ make: '', model: '', marginPct: 10 }], [{ make: 'BMW', model: '', marginPct: 101 }], [{ make: 'BMW', model: '', marginPct: 'abc' }],
+      [{ make: 'BMW', model: '', marginPct: 10 }, { make: ' bmw ', model: '', marginPct: 12 }], [null],
+      Array.from({ length: 301 }, (_, n) => ({ make: 'BMW', model: `m${n}`, marginPct: 10 })),
+    ]) expect(parsePricing({ ...base, rules }), JSON.stringify(rules).slice(0, 80)).toBeNull()
   })
 
   it('builds the price from PRICING and estimates duty from it', () => {
     expect(car.koreaEur).toBe(26_800)
-    expect(car.priceEur).toBe(Math.round(26_800 * (1 + PRICING.marginRate) + PRICING.marginEur + PRICING.transportEur))
-    expect(car.duty).toEqual(estimateDuty(car.priceEur, 'petrol'))
+    expect(car.priceEur).toBe(Math.round(26_800 * (1 + PRICING.marginRate) + PRICING.marginEur))
+    expect(car.duty).toEqual(estimateDuty(car.priceEur + PRICING.transportEur, 'petrol'))
   })
 
   it('reports a price drop in EUR only when the price really dropped', () => {
@@ -154,5 +218,28 @@ describe('photoAt / photoSrcset', () => {
   it('builds a srcset at the given ratio', () => {
     expect(photoSrcset(url, [480, 640])).toBe(`${photoAt(url, 480, 300)} 480w, ${photoAt(url, 640, 400)} 640w`)
     expect(photoSrcset(url, [320], 4 / 3)).toBe(`${photoAt(url, 320, 240)} 320w`)
+  })
+})
+
+describe('seats, gas and the source filter', () => {
+  it('reads only listed seat counts and sources', () => {
+    expect(parseFilters({ ulese: '7', burimi: 'own' })).toMatchObject({ seats: '7', source: 'own' })
+    expect(parseFilters({ ulese: '6', burimi: 'x' })).toMatchObject({ seats: null, source: null })
+    expect(filtersToQuery(parseFilters({ ulese: '7', burimi: 'korea' }))).toEqual({ ulese: '7', burimi: 'korea' })
+  })
+  it('sends seats and gas to Encar, never the source', () => {
+    const q = filtersToEncar(parseFilters({ ulese: '7', karburanti: 'lpg', burimi: 'korea' }), (e) => e)
+    expect(q).toMatchObject({ seats: '7', fuel: 'lpg' })
+    expect(Object.keys(q)).not.toContain('burimi')
+    expect(Object.keys(q)).not.toContain('source')
+  })
+  it('a seat filter cannot be answered from kept cars', () => {
+    expect(needsLiveSearch(parseFilters({ ulese: '5' }))).toBe(true)
+    expect(needsLiveSearch(parseFilters({ karburanti: 'lpg' }))).toBe(false)
+  })
+  it('gas matches gas cars only, not hydrogen', () => {
+    const car = (fuel: string, fuelKind: string) => ({ make: 'Kia', model: 'K5', fuel, fuelKind, priceEur: 10_000, firstReg: '03/2021', km: 50_000 })
+    const found = filterCars([car('Gaz (LPG)', 'other'), car('Hidrogjen', 'other'), car('Benzinë', 'petrol')], parseFilters({ karburanti: 'lpg' }))
+    expect(found.map((c) => c.fuel)).toEqual(['Gaz (LPG)'])
   })
 })

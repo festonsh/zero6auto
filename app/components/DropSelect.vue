@@ -213,7 +213,7 @@ watch(() => props.options, () => {
 
 <style scoped>
 .ds { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.ds-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ds-label { font-size: 13.5px; font-weight: 600; color: var(--ink); }
 .ds-btn {
   width: 100%; height: 52px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
   color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left;

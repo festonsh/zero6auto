@@ -7,8 +7,10 @@ useSeoMeta({
 })
 
 // Real offers: cars on the newest page whose Korean price was lowered. Same cached,
-// unfiltered /api/cars response as the home page, so no extra Encar call.
+// unfiltered Encar answer as the home page, so no extra Encar call. `burimi=korea`: this page is about price cuts by
+// sellers in Korea, so the dealer's own cars are left out (the client's wish, 2026-12-27).
 const { data, error } = await useFetch('/api/cars', {
+  query: { burimi: 'korea' },
   transform: (r) => r.cars.filter((c): c is CarSummary & { priceDropEur: number } => (c.priceDropEur ?? 0) > 0),
 })
 const offers = computed(() => data.value ?? [])
@@ -19,7 +21,7 @@ const pct = (c: { priceEur: number; priceDropEur: number }) => Math.round((c.pri
 const name = (c: CarSummary) => `${c.make} ${c.model}`.trim()
 const carUrl = (c: CarSummary) => `/vetura/${c.id}`
 const breakdown = PRICING.showBreakdown
-const priceNote = breakdown ? 'Me transport deri në Kosovë, pa doganë' : 'Çmimi në Kore, pa transport dhe doganë'
+const priceNote = 'Pa transport dhe doganë'
 
 const stats = computed(() => {
   const top = byDrop.value[0]
