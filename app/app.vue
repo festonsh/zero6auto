@@ -10,7 +10,8 @@ useSeoMeta({
   ogSiteName: 'zero6auto',
   ogImage: `${siteUrl}/og.png`,
   twitterCard: 'summary_large_image',
-})
+// Printed right after the title: the page's inline styles (65 KB) come next, and some link readers stop reading early.
+}, { tagPriority: 15 })
 </script>
 
 <template>

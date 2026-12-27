@@ -60,7 +60,7 @@ useSeoMeta({
   title: () => `${name.value} ${car.value?.modelYear ?? ''} · ${car.value ? formatEur(car.value.priceEur) : ''} · zero6auto`,
   description: () => car.value ? `${car.value.title}, ${formatNum(car.value.km)} km, ${car.value.fuel}. Vetura nga Korea për Kosovë.` : '',
   ogImage: () => car.value?.photos[0],
-})
+}, { tagPriority: 15 }) // early in the head, like the site's own share picture (app.vue)
 
 // Gallery
 const img = ref(0)
