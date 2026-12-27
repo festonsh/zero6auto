@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#FF5A1F"/>
+  <!-- Everything that matters sits in the middle 630 × 630: chat apps crop the picture to a square. -->
+  <g transform="translate(-16 0)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The rest of the car, in a thinner line: roof, windscreen, bonnet, nose, sill and the front wheel. -->
+    <g stroke-width="22">
+      <path d="M560 172h92c22 0 42 10 56 27l62 77 74 16c22 5 38 24 38 47v41c0 11-9 20-20 20h-12"/>
+      <path d="M540 400h120"/>
+      <path d="M574 222h70c8 0 15 4 20 10l40 50H574z"/>
+      <circle cx="756" cy="400" r="62"/>
+    </g>
+    <!-- The "6" of the logo: its loop is the rear wheel, its stem is the back of the car up to the roof. -->
+    <g stroke-width="50">
+      <circle cx="446" cy="400" r="84"/>
+      <path d="M362 400c0-128 62-208 190-228"/>
+    </g>
+  </g>
+  <g transform="translate(-16 0)" fill="#fff"><circle cx="446" cy="400" r="26"/><circle cx="756" cy="400" r="17"/></g>
+</svg>

@@ -38,6 +38,10 @@ export default defineNuxtConfig({
     encarBotCalls: 20,
     // New Encar calls per hour from one visitor address (0 = no limit). NUXT_ENCAR_IP_CALLS.
     encarIpCalls: 60,
+    public: {
+      // The site's public address, without a slash at the end: share pictures need a full URL. NUXT_PUBLIC_SITE_URL.
+      siteUrl: 'https://zero6auto.vercel.app',
+    },
   },
 
   app: {
