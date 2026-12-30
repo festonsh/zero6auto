@@ -21,6 +21,51 @@ const isNew = computed(() => route.params.id === 'e-re')
 const carId = computed(() => (isNew.value ? null : Number(route.params.id)))
 
 const form = reactive<OwnCarData>(emptyOwnCar())
+
+/*
+ * Make and model as lists. The form keeps the plain names (`form.make`, `form.model`); the selects are a view of them:
+ * a name the list holds is selected, any other name (an Opel, a model typed by hand, an AutoScout24 import) shows
+ * "Tjetër" with the text field under it. So loading, importing and saving need no extra state.
+ */
+const OTHER = '__other'
+const listedMake = (name: string) => MAKES.find((m) => m.toLowerCase() === name.trim().toLowerCase())
+const makeOther = ref(false)
+const modelOther = ref(false)
+const models = ref<string[]>([])
+const makeInput = ref<HTMLInputElement | null>(null)
+const modelInput = ref<HTMLInputElement | null>(null)
+const listedModel = (name: string) => models.value.find((m) => m.toLowerCase() === name.trim().toLowerCase())
+const makeTyped = computed(() => makeOther.value || (!!form.make && !listedMake(form.make)))
+const makeSel = computed({
+  get: () => (makeTyped.value ? OTHER : listedMake(form.make) ?? ''),
+  set: (v: string) => {
+    makeOther.value = v === OTHER
+    form.make = v === OTHER ? '' : v
+    form.model = '' // a model belongs to its make
+    modelOther.value = false
+    if (v === OTHER) nextTick(() => makeInput.value?.focus())
+  },
+})
+/** The model is a list when the chosen make has one; otherwise it is typed. */
+const modelListed = computed(() => !makeTyped.value && models.value.length > 0)
+const modelTyped = computed(() => !modelListed.value || modelOther.value || (!!form.model && !listedModel(form.model)))
+const modelSel = computed({
+  get: () => (modelTyped.value ? OTHER : listedModel(form.model) ?? ''),
+  set: (v: string) => {
+    modelOther.value = v === OTHER
+    form.model = v === OTHER ? '' : v
+    if (v === OTHER) nextTick(() => modelInput.value?.focus())
+  },
+})
+watch(() => listedMake(form.make), async (make) => {
+  models.value = []
+  if (!make) return
+  if (form.make !== make) form.make = make // "bmw" from an import → the list's spelling
+  try {
+    const res = await $fetch<{ models: string[] }>('/api/models', { query: { marka: make } }) // the site's own list, no Encar call
+    if (listedMake(form.make) === make) models.value = res.models
+  } catch { /* the model can still be typed */ }
+}, { immediate: true })
 const car = ref<AdminCar | null>(null)
 const errors = ref<OwnCarErrors>({})
 const notice = ref<{ kind: 'ok' | 'bad'; text: string } | null>(null)
@@ -73,7 +118,8 @@ async function showErrors(found: OwnCarErrors, text: string) {
   notice.value = { kind: 'bad', text }
   await nextTick()
   const first = Object.keys(found)[0]
-  const el = first ? document.getElementById(`f-${first}`) : null
+  // Make and model: the text field when the name is typed, else the list.
+  const el = first ? document.getElementById(`f-${first}-other`) ?? document.getElementById(`f-${first}`) : null
   if (el) el.focus()
   else document.getElementById('ad-notice')?.scrollIntoView({ block: 'center' })
 }
@@ -332,16 +378,26 @@ const statusLabel = computed(() => OWN_STATUSES.find((s) => s.value === form.sta
         <h2 id="s-car">Vetura</h2>
         <p class="ad-sub">Marka dhe modeli shfaqen si titull i veturës.</p>
         <div class="ad-grid">
+          <!-- Make and model are picked from lists; "Tjetër" opens a text field for a name the lists do not have. -->
           <div class="ad-field">
             <label for="f-make">Marka</label>
-            <input id="f-make" v-model.trim="form.make" class="ad-input" placeholder="p.sh. Volkswagen" list="f-makes" maxlength="40" autocomplete="off" :aria-invalid="!!errors.make" :aria-describedby="errors.make ? 'e-make' : 'h-make'">
-            <datalist id="f-makes"><option v-for="m in MAKES" :key="m" :value="m" /></datalist>
+            <select id="f-make" v-model="makeSel" class="ad-input" :aria-invalid="!!errors.make && !makeTyped" :aria-describedby="errors.make ? 'e-make' : makeTyped ? 'h-make' : undefined">
+              <option value="">Zgjidh markën</option>
+              <option v-for="m in MAKES" :key="m" :value="m">{{ m }}</option>
+              <option :value="OTHER">Tjetër (shkruaje vetë)</option>
+            </select>
+            <input v-if="makeTyped" id="f-make-other" ref="makeInput" v-model.trim="form.make" class="ad-input" placeholder="p.sh. Opel" maxlength="40" autocomplete="off" aria-label="Shkruani markën" :aria-invalid="!!errors.make" :aria-describedby="errors.make ? 'e-make' : 'h-make'">
             <span v-if="errors.make" id="e-make" class="ad-err">{{ errors.make }}</span>
-            <span v-else id="h-make" class="ad-hint">Filtri i markës në faqe njeh vetëm markat e listës.</span>
+            <span v-else-if="makeTyped" id="h-make" class="ad-hint">Filtri i markës në faqe njeh vetëm markat e listës.</span>
           </div>
           <div class="ad-field">
-            <label for="f-model">Modeli</label>
-            <input id="f-model" v-model.trim="form.model" class="ad-input" maxlength="60" placeholder="p.sh. Golf" :aria-invalid="!!errors.model" :aria-describedby="errors.model ? 'e-model' : undefined">
+            <label :for="modelListed ? 'f-model' : 'f-model-other'">Modeli</label>
+            <select v-if="modelListed" id="f-model" v-model="modelSel" class="ad-input" :aria-invalid="!!errors.model && !modelTyped" :aria-describedby="errors.model ? 'e-model' : undefined">
+              <option value="">Zgjidh modelin</option>
+              <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
+              <option :value="OTHER">Tjetër (shkruaje vetë)</option>
+            </select>
+            <input v-if="modelTyped" id="f-model-other" ref="modelInput" v-model.trim="form.model" class="ad-input" maxlength="60" :placeholder="form.make ? 'p.sh. Golf' : 'Zgjidhni markën së pari'" :disabled="!form.make" autocomplete="off" :aria-label="modelListed ? 'Shkruani modelin' : undefined" :aria-invalid="!!errors.model" :aria-describedby="errors.model ? 'e-model' : undefined">
             <span v-if="errors.model" id="e-model" class="ad-err">{{ errors.model }}</span>
           </div>
           <div class="ad-field">

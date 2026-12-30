@@ -376,7 +376,10 @@ const errorText = computed(() =>
           </div>
         </fieldset>
 
-        <button type="button" class="btn btn-acc btn-lg s-show" @click="filtersOpen = false">{{ $tr('Shfaq') }} {{ formatNum(total) }} {{ $tr('vetura') }}</button>
+        <!-- Desktop: a solid bar at the bottom of the window. A fading shadow here washed out the colours scrolling under it. -->
+        <div class="f-foot">
+          <button type="button" class="btn btn-acc btn-lg s-show" @click="filtersOpen = false">{{ $tr('Shfaq') }} {{ formatNum(total) }} {{ $tr('vetura') }}</button>
+        </div>
       </div>
 
       <div ref="resultsTop" class="s-results">
@@ -531,6 +534,7 @@ const errorText = computed(() =>
 .s-filters[data-open='false'] { display: none; }
 .s-filters:focus { outline: none; }
 /* The button stays at the bottom of the panel while the filters scroll. */
+.f-foot { display: contents; }
 .s-show { display: flex; width: 100%; margin-top: 16px; position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 0 0 8px var(--surface), 0 -14px 18px 0 var(--surface); }
 .s-filters { padding: 24px; }
 .f-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; }
@@ -663,11 +667,11 @@ const errorText = computed(() =>
   .s-shade { display: block; position: fixed; inset: 0; z-index: 90; background: rgba(14,16,18,.58); }
   .s-filters {
     position: fixed; z-index: 91; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: min(1040px, calc(100vw - 48px)); max-height: min(880px, calc(100dvh - 48px)); overflow-y: auto; overscroll-behavior: contain;
-    padding: 0 28px 20px; box-shadow: 0 32px 80px rgba(14,16,18,.4);
+    width: min(1040px, calc(100vw - 48px)); max-height: min(880px, calc(100dvh - 24px)); overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 28px; box-shadow: 0 32px 80px rgba(14,16,18,.4);
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; align-content: start;
   }
-  .f-head { grid-column: 1 / -1; position: sticky; top: 0; z-index: 3; background: var(--surface); padding: 22px 0 16px; gap: 16px; }
+  .f-head { grid-column: 1 / -1; position: sticky; top: 0; z-index: 3; background: var(--surface); padding: 16px 0 12px; gap: 16px; }
   .f-head strong { margin-right: auto; }
   .f-close {
     display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line);
@@ -676,8 +680,14 @@ const errorText = computed(() =>
   .f-close:hover { background: var(--bg); border-color: var(--ink); }
   .f-close:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
   .f-group.f-selects { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
-  .f-colors { grid-column: 1 / -1; padding-bottom: 30px; }
-  .s-show { grid-column: 1 / -1; bottom: 20px; margin-top: 4px; }
+  .f-colors { grid-column: 1 / -1; padding-bottom: 16px; }
+  .f-foot {
+    display: block; grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 2; margin: 0 -28px; padding: 12px 28px 16px;
+    background: var(--surface); border-top: 1px solid var(--line);
+  }
+  .s-show { position: static; margin-top: 0; box-shadow: none; }
+  .swatches { gap: 12px; }
+  .swatch { width: 40px; height: 40px; }
 }
 @media (min-width: 681px) and (max-width: 900px) {
   .s-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -8,7 +8,7 @@ Nuxt 4 + Vue 3 + TypeScript. UI copy is Albanian. Design source: the "Page 20" a
 
 - `npm run dev`: http://localhost:3000
 - `npm test`: unit tests (Vitest), `tests/`
-- `npm run test:e2e`: Playwright, `e2e/` (uses the running dev server; ~12 Encar calls on a cold cache)
+- `npm run test:e2e`: Playwright, `e2e/` (uses the running dev server; ~12 Encar calls on a cold cache; the damage report is answered by the tests themselves)
 - `npm run typecheck`, `npm run build`
 - Before calling work done: test, test:e2e, typecheck and build must all pass.
 - `npm run build` rewrites `.nuxt/`, which the running dev server uses: afterwards the dev server serves stale modules
@@ -44,6 +44,9 @@ the Encar cars. They never cause an Encar call.
   card photo, next to the make on the car page); Encar cars show none. Flags are small pictures in `public/flags/<code>.webp`,
   made by `scripts/flags/render.mjs` from the MIT-licensed `flag-icons` set (no flag emoji: Windows does not draw them).
   A new country = a new `ORIGINS` line + run that script.
+- Make and model on the car form are lists (2026-12-27, the client's wish): `MAKES`, then that make's models from
+  `/api/models` (the site's own list, Encar's names, no Encar call). "Tjetër (shkruaje vetë)" opens a text field for any
+  other name; the form still stores plain names, and a stored name the lists lack shows as "Tjetër" with its text.
 - Public ids are `z` + row number (`/vetura/z12`); Encar ids are 5–12 digits. `/api/car/z12` and `/api/cars` read the database.
   In a search the matching own cars come first on page 1 (at most 12); they get no rating and do not enter the market prices.
   Draft → 404, sold → 404 `SOLD_OR_REMOVED`, like a sold Encar car.
@@ -75,7 +78,7 @@ the Encar cars. They never cause an Encar call.
 ## Encar API rules (break these and the site is silently wrong or out of quota)
 
 - Key is `NUXT_ENCAR_API_KEY` in `.env`, server only. Never call Encar from browser code.
-- Quota 100 requests/day (resets midnight UTC). Never add cron/setInterval/prefetch loops or calls per brand. Every Encar call stays cached with `maxAge: ENCAR_CACHE_S`.
+- Quota 5,000 requests/day for all calls together (plan since 2026-12-30; resets midnight UTC). Never add cron/setInterval/prefetch loops or calls per brand. Every Encar call stays cached with `maxAge: ENCAR_CACHE_S`.
 - `Price` = units of 10,000 KRW → EUR = Price × 6.7 (`krwUnitsToEur`). History costs are plain KRW (`krwToEur`).
 - `Year` = YYYYMM (`formatYearMonth`). `FormYear` = model year.
 - Labels: use the `en` block (Korean in the top-level fields). Albanian labels are mapped in `car.ts`.
@@ -84,17 +87,25 @@ the Encar cars. They never cause an Encar call.
   transmission (auto|manual), body (suv|sedan|subcompact|minivan|sports|pickup|coupe|cabrio|wagon; an unknown value returns the accepted list),
   color (white|black|gray|silver|blue|red|green…), priceFrom/priceTo (EUR, Korean price; send whole units, see `unitBoundEur`),
   yearFrom/yearTo, mileageFrom/mileageTo, sort (priceAsc|priceDesc|mileageAsc), page (0-based), count. `bodyType` and `priceDrop` do nothing.
-- Not in the API: per-panel damage and the 142-point inspection (only `inspection.accident` / `simpleRepair` booleans).
-  `shared/utils/damage.ts` + `CarDamageMap` are ready for a provider's panel list (`CarDetail.panels`, null until then).
-  Never show sample damage as a real car's (`/demo/karroceria` is labelled as a sample).
-  Checked 2026-12-25: Encar's own site API has the panel report, but it answers only to browser-like clients (404 for an
-  honest user agent). Do not fetch it with a faked browser identity; panel data must come from a provider that sells it.
+- Damage report (added by encar-api.com on 2026-12-30): `GET /car?id=…&damage=1` returns every insurance claim
+  (`accidents[]`, plain KRW) and the inspection report (37 fixed part codes `P011`–`P191` with findings). It is a second
+  call per car: `/api/car/<id>/damage` (`server/api/car/[id]/damage.get.ts`, cached and kept like the car), asked by the
+  car page only when the visitor comes near "Kontrolli i karrocerisë", never for a list and never for a crawler.
+  `toDamageReport()` in `shared/utils/damage.ts` maps it (`REPORT_PARTS`: Albanian names; 11 parts are on the drawing,
+  the rest are listed under it). Null means "not known" and is shown that way: `accidents: null` (no insurance record),
+  `inspection: null` (no report), `parts: null` (scanned picture), `amount: null` (claim not settled, never €0).
+  `complete: false` is treated as a failed call (not cached; the page offers "Provo përsëri").
+  The Korean report has no repaint mark per part, only for the whole car; paint work shows as the paint cost of a claim.
+  Still not in the API: the 142-point inspection. Never show sample damage as a real car's (`/demo/karroceria` is labelled
+  as a sample). Do not fetch Encar's own site API with a faked browser identity (checked 2026-12-25: it refuses honest clients).
 - Calls left today come from Encar's `x-ratelimit-remaining` header (`callsLeft()` in `server/utils/encar.ts`). Calls the page
-  works without (`/api/cars?_opt=1`: home live count, similar cars) are refused once `QUOTA_RESERVE` (15) or fewer are left,
+  works without (`/api/cars?_opt=1`: home live count, similar cars) are refused once `QUOTA_RESERVE` (250) or fewer are left,
   so the last calls go to car pages. A cached answer is still served for them.
 - Cache time is `ENCAR_CACHE_S` (2 h, `server/utils/encar.ts`). Encar's public terms say 10 min; on 2026-12-25 the client said
   encar-api.com agreed to longer caching, until the quota resets. Every fresh answer is also kept on disk
   (`server/utils/stale.ts`, `.data/kv/stale`, 36 h) and served only when no new call can be made (429/502, never a 404).
+  The client expects more than 5,000 calls on busy days (2026-12-30): past the limit visitors must keep seeing the kept
+  cars and damage reports, without the newest changes, until the reset. Keep both the 2 h cache and this kept copy.
   A search never made before is then answered from the kept cars (`filterCars`, `partial: true`, the page says so);
   not for body, colour or transmission filters, which a car summary does not hold.
 - Sold car → 404 `SOLD_OR_REMOVED` → error page says "u shit". The 404 is remembered for 6 h (`gone` in
@@ -102,9 +113,9 @@ the Encar cars. They never cause an Encar call.
 - Calls are spent only when a visitor asks for a result: the home search makes no call while filters are being chosen
   ("Kërko" opens `/vetura`, which makes the one call). Do not add live counts that call Encar on every change.
 - Crawlers (`isBotUa()` in `shared/utils/bots.ts`, a list of names: a plain /bot/ matched CUBOT phones) may cause at most
-  `NUXT_ENCAR_BOT_CALLS` new Encar calls a day (default 20, about a fifth of the quota; raise it with the plan).
+  `NUXT_ENCAR_BOT_CALLS` new Encar calls a day (default 500, a tenth of the quota; change it with the plan).
   `public/robots.txt` keeps them out of `/vetura?…` and `/api/`.
-- Every other address may cause at most `NUXT_ENCAR_IP_CALLS` new Encar calls an hour (default 60, 0 = off): a browser user
+- Every other address may cause at most `NUXT_ENCAR_IP_CALLS` new Encar calls an hour (default 120, 0 = off; a car page is two calls): a browser user
   agent is easy to fake and every new filter value or car id is a new call.
 - Equal searches must share one cache entry: `parseFilters` reads the make in any case, rounds price to €100 and km to 1,000,
   drops a lower bound of 0 and orders inverted ranges. Keep new filters canonical in the same way.

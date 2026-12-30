@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CarDetail, CarSummary } from '#shared/utils/car'
+import type { DamageReport } from '#shared/utils/damage'
 import type { IconName } from '~/components/AppIcon.vue'
 
 const route = useRoute()
@@ -146,6 +147,48 @@ const historyRows = computed(() => {
     { k: 'Ndërrime targash', v: String(h.plateChanges), bad: false },
   ]
 })
+
+/**
+ * Encar cars: every insurance claim and the inspection report (which part was replaced or repaired). One more Encar
+ * call per car (cached 2 h on the server), so it is asked only when the visitor comes near the body-check section,
+ * never while only the card's data is on screen and never for own cars (their panels come with the car).
+ * The server renders the page without it; until it arrives the sections show what the car call already says.
+ */
+const report = ref<DamageReport | null>(null)
+const reportState = ref<'idle' | 'loading' | 'done' | 'failed'>('idle')
+const bodySection = ref<HTMLElement>()
+const nearBody = useInView(bodySection, '600px 0px')
+/** Asks for the report; a failure leaves the page as it was, with a "try again" button. */
+async function loadReport() {
+  if (reportState.value === 'loading' || !/^\d{5,12}$/.test(id.value)) return
+  reportState.value = 'loading'
+  try {
+    report.value = await $fetch<DamageReport>(`/api/car/${id.value}/damage`)
+    reportState.value = 'done'
+  } catch {
+    reportState.value = 'failed'
+  }
+}
+watch([nearBody, loading], ([near, wait]) => {
+  if (near && !wait && !basics.value && reportState.value === 'idle') loadReport()
+}, { immediate: true })
+
+const { $tr: tr } = useNuxtApp()
+const insp = computed(() => report.value?.inspection ?? null)
+/** Marked parts split into those on the drawing and those listed under it. */
+const reportMarks = computed(() => {
+  const parts = insp.value?.parts ?? []
+  return {
+    drawn: parts.flatMap((p) => (p.panel ? [{ panel: p.panel, kind: p.kind, detail: p.findings.map((f) => tr(f)).join(', ') }] : [])),
+    more: parts.filter((p) => !p.panel)
+      .map((p) => ({ key: p.code, label: p.label, kind: p.kind, detail: p.findings.map((f) => tr(f)).join(', '), structural: p.structural })),
+  }
+})
+const yesNoUnknown = (v: boolean | null) => (v === null ? 'E panjohur' : v ? 'Po' : 'Jo')
+/** Structural damage as the fuller report says it, else the car call's answer. Null = nothing known. */
+const structural = computed<boolean | null>(() => insp.value
+  ? (insp.value.structuralDamage ?? insp.value.accident)
+  : car.value?.inspection ? car.value.inspection.accident : null)
 
 const tabs = [
   { id: 'te-dhenat', l: 'Të dhënat' },
@@ -406,20 +449,51 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
           </dl>
         </section>
 
-        <section id="kontrolli" class="panel card" aria-labelledby="h-body">
+        <section id="kontrolli" ref="bodySection" class="panel card" aria-labelledby="h-body">
           <div class="panel-head">
             <h2 id="h-body" class="display h-md">{{ $tr('Kontrolli i karrocerisë') }}</h2>
-            <span v-if="car.inspection" class="status" :class="car.inspection.accident ? 'warn' : 'good'">
-              <AppIcon name="shield" :size="16" />{{ $tr(car.inspection.accident ? 'Me dëmtim strukturor' : 'Pa dëmtim strukturor') }}
+            <span v-if="structural !== null" class="status" :class="structural ? 'warn' : 'good'">
+              <AppIcon name="shield" :size="16" />{{ $tr(structural ? 'Me dëmtim strukturor' : 'Pa dëmtim strukturor') }}
             </span>
           </div>
-          <!-- The map only for cars with a real panel report; others show the inspection answers only. -->
+          <!-- Own cars: the panels the dealer ticked. Encar cars: the inspection report, once it has arrived. -->
           <CarDamageMap v-if="car.panels?.length" :damage="car.panels" />
+          <template v-else-if="report">
+            <template v-if="insp">
+              <CarDamageMap v-if="insp.parts" report :damage="reportMarks.drawn" :more="reportMarks.more" :checked="insp.checked" />
+              <p v-else class="note muted">
+                <AppIcon name="doc" />
+                <span>{{ $tr('Raporti i inspektimit për këtë veturë ekziston vetëm si fotografi e skanuar, prandaj gjendja e secilës pjesë nuk dihet. Na kontaktoni dhe e shikojmë ne.') }}</span>
+              </p>
+              <dl class="specs hist insp">
+                <div v-if="insp.date"><dt class="muted">{{ $tr('Data e inspektimit') }}</dt><dd class="num">{{ formatDay(insp.date) }}</dd></div>
+                <div v-if="insp.km !== null"><dt class="muted">{{ $tr('Kilometrazhi në inspektim') }}</dt><dd class="num">{{ formatNum(insp.km) }} km</dd></div>
+                <div><dt class="muted">{{ $tr('Dëm strukturor') }}</dt><dd :class="structural ? 'bad' : 'good'">{{ $tr(structural ? 'Po' : 'Jo') }}</dd></div>
+                <div><dt class="muted">{{ $tr('Riparim i thjeshtë') }}</dt><dd>{{ $tr(insp.simpleRepair ? 'Po' : 'Jo') }}</dd></div>
+                <div><dt class="muted">{{ $tr('Dëmtim nga uji') }}</dt><dd :class="insp.waterDamage ? 'bad' : 'good'">{{ $tr(insp.waterDamage ? 'Po' : 'Jo') }}</dd></div>
+                <div><dt class="muted">{{ $tr('Korrozion') }}</dt><dd :class="{ bad: insp.corrosion === true, good: insp.corrosion === false }">{{ $tr(yesNoUnknown(insp.corrosion)) }}</dd></div>
+                <div><dt class="muted">{{ $tr('Ngjyrosje e krejt veturës') }}</dt><dd :class="{ bad: insp.repainted === true, good: insp.repainted === false }">{{ $tr(yesNoUnknown(insp.repainted)) }}</dd></div>
+              </dl>
+              <p class="note muted">
+                <AppIcon name="doc" />
+                <span>{{ $tr('Të dhënat vijnë nga raporti zyrtar i inspektimit në Kore. Raporti nuk e shënon ngjyrosjen për secilën pjesë, vetëm për krejt veturën; koston e ngjyrosjes së secilit dëm e gjeni te historia më poshtë.') }}</span>
+              </p>
+            </template>
+            <p v-else class="note muted">
+              <AppIcon name="doc" />
+              <span>{{ $tr('Për këtë veturë nuk ka raport inspektimi, prandaj gjendja e karrocerisë nuk dihet. Na kontaktoni dhe e kërkojmë ne.') }}</span>
+            </p>
+          </template>
           <p v-else class="note muted">
             <AppIcon name="doc" />
             <span>
               {{ $tr(car.own ? 'Inspektimi:' : 'Inspektimi në Kore:') }} {{ $tr(car.inspection ? (car.inspection.accident ? 'ka dëm strukturor' : 'pa dëm strukturor') : 'pa të dhëna') }}<template v-if="car.inspection">, {{ $tr(car.inspection.simpleRepair ? 'me riparime të thjeshta' : 'pa riparime të thjeshta') }}</template>.
             </span>
+          </p>
+          <p v-if="reportState === 'loading'" class="rp-wait muted" role="status">{{ $tr('Po ngarkohet raporti i pjesëve…') }}</p>
+          <p v-else-if="reportState === 'failed'" class="rp-wait muted" role="status">
+            {{ $tr('Raporti i pjesëve nuk u lexua këtë herë.') }}
+            <button type="button" class="rp-again" @click="loadReport">{{ $tr('Provo përsëri') }}</button>
           </p>
         </section>
 
@@ -455,6 +529,38 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
             </p>
           </template>
           <p v-else class="muted">{{ $tr(car.own ? 'Për historinë e kësaj veture na kontaktoni.' : 'Për këtë veturë Encar nuk ka publikuar historinë e sigurimeve. Na kontaktoni dhe e kërkojmë ne.') }}</p>
+          <div v-if="report" class="claims">
+            <h3 class="claims-h">{{ $tr('Dëmet e regjistruara në sigurim') }}</h3>
+            <p v-if="report.claims === null" class="muted">{{ $tr('Për këtë veturë nuk ka regjistër sigurimi, prandaj dëmet nuk dihen.') }}</p>
+            <p v-else-if="!report.claims.length" class="muted">{{ $tr('Regjistri i sigurimeve nuk ka asnjë dëm për këtë veturë.') }}</p>
+            <ol v-else class="claim-list">
+              <li v-for="(c, i) in report.claims" :key="i" class="claim">
+                <div class="claim-top">
+                  <span class="claim-date num">{{ c.date ? formatDay(c.date) : $tr('Pa datë') }}</span>
+                  <span class="claim-type" :class="{ other: c.on === 'other' }">{{ $tr(c.on === 'other' ? 'Dëm që kjo veturë ia ka shkaktuar një tjetre' : c.on === 'own' ? 'Dëm në këtë veturë' : 'Lloji i panjohur') }}</span>
+                  <strong class="claim-sum num">{{ c.totalEur === null ? $tr('E pambyllur') : `≈ ${formatEur(c.totalEur)}` }}</strong>
+                </div>
+                <dl v-if="c.split" class="claim-split">
+                  <div><dt class="muted">{{ $tr('Pjesët') }}</dt><dd class="num">{{ formatEur(c.partsEur) }}</dd></div>
+                  <div><dt class="muted">{{ $tr('Puna') }}</dt><dd class="num">{{ formatEur(c.laborEur) }}</dd></div>
+                  <div><dt class="muted">{{ $tr('Ngjyrosja') }}</dt><dd class="num">{{ formatEur(c.paintEur) }}</dd></div>
+                </dl>
+                <p v-else-if="c.totalEur !== null" class="muted claim-nosplit">{{ $tr('Pa ndarje të kostos: shuma është ajo që ka paguar sigurimi.') }}</p>
+              </li>
+            </ol>
+            <p v-if="report.coverGaps.length" class="note muted">
+              <AppIcon name="doc" />
+              <span>
+                {{ $tr('Muaj pa sigurim për dëmet e veta:') }}
+                <template v-for="(g, i) in report.coverGaps" :key="g.from"><template v-if="i">, </template><span class="num">{{ formatDay(g.from) }}</span><template v-if="g.to !== g.from"> – <span class="num">{{ formatDay(g.to) }}</span></template></template>.
+                {{ $tr('Dëmet e këtyre muajve mund të mungojnë në listë.') }}
+              </span>
+            </p>
+            <p v-if="report.claims?.length" class="note muted">
+              <AppIcon name="doc" />
+              <span>{{ $tr('Kostot janë konvertuar nga KRW në EUR. Kostoja e ngjyrosjes mbi €0 do të thotë se riparimi ka përfshirë ngjyrosje, pa treguar në cilën pjesë. Dëmi që vetura ia ka shkaktuar një tjetre nuk tregon gjë për gjendjen e saj.') }}</span>
+            </p>
+          </div>
         </section>
 
         <section v-if="car.options.length" id="opsionet" class="panel card" aria-labelledby="h-opts">
@@ -666,6 +772,27 @@ const contactText = computed(() => `Përshëndetje, më intereson vetura me kod 
 .specs dd.bad { color: #B23A0C; }
 .status { height: 34px; padding: 0 14px; border-radius: var(--r-pill); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
 .status.good { background: var(--ok-soft); color: var(--ok); }
+/* Damage report: the wait line, then one row per insurance claim. */
+.rp-wait { margin: 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rp-again { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-pill); padding: 8px 14px; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.claims { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.claims > p { margin: 0; }
+.claims-h { margin: 8px 0 0; font-size: 17px; font-weight: 600; }
+.claim-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.claim { background: var(--surface-2); border-radius: var(--r-sm); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.claim-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; }
+.claim-date { font-weight: 600; }
+.claim-type { font-size: 14px; overflow-wrap: anywhere; }
+.claim-type.other { color: var(--muted); }
+.claim-sum { font-size: 17px; white-space: nowrap; }
+.claim-split { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.claim-split > div { display: flex; flex-direction: column; gap: 2px; font-size: 14px; min-width: 0; }
+.claim-split dd { margin: 0; font-weight: 600; }
+.claim-nosplit { margin: 0; font-size: 14px; }
+@media (max-width: 680px) {
+  .claim-top { grid-template-columns: minmax(0, 1fr) auto; }
+  .claim-type { grid-column: 1 / -1; grid-row: 2; }
+}
 .status.warn { background: var(--accent-soft); color: #B23A0C; }
 .stats { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .stats > div { background: var(--surface-2); border-radius: var(--r-sm); padding: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }

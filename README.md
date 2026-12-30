@@ -16,7 +16,7 @@ In Vercel Project Settings → Environment Variables, set `NUXT_ENCAR_API_KEY` f
 
 After deployment, open `/` and `/vetura`, then check a car detail page. Without the key, the pages that need Encar data return an error. Static pages can still render.
 
-Encar allows 100 calls per day on the current plan. The app caches answers and tracks limits in server memory; Vercel functions may run in more than one instance or restart, so those safeguards are not shared across instances. Encar's own quota remains the hard limit. For sustained production traffic, configure shared durable cache and rate-limit storage before depending on the app's in-memory call budgets. The stale-answer store in `server/utils/stale.ts` is local to a function instance and is not durable on Vercel.
+Encar allows 5,000 calls per day on the current plan. The app caches answers and tracks limits in server memory; Vercel functions may run in more than one instance or restart, so those safeguards are not shared across instances. Encar's own quota remains the hard limit. For sustained production traffic, configure shared durable cache and rate-limit storage before depending on the app's in-memory call budgets. The stale-answer store in `server/utils/stale.ts` is local to a function instance and is not durable on Vercel.
 
 ## Checks
 

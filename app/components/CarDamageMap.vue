@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import type { PanelDamage, PanelId } from '#shared/utils/damage'
+import type { MarkKind, PanelId } from '#shared/utils/damage'
 
 /**
  * Top view of the car with every outer panel as an SVG shape (geometry from the design).
- * A replaced panel gets an orange "N" marker, a repaired one a black "R".
+ * A replaced panel gets an orange "N" marker, a repaired one a black "R", any other finding a brown "!".
  * Clicking a row in the list highlights its panel, and the other way round.
+ *
+ * `report` = the marks come from the Korean inspection report: it covers `checked` parts (37), has no bumpers
+ * (drawn grey, like the glass), "R" means sheet-metal work or welding (the report has no repaint mark per part),
+ * and the marked parts the drawing does not have (`more`: sills, radiator support, frame) are listed under it.
+ * Without it (own cars, the demo) the marks are the panels the dealer ticked.
  */
-const props = defineProps<{ damage: PanelDamage[] }>()
+const props = defineProps<{
+  damage: { panel: PanelId; kind: MarkKind; detail?: string }[]
+  report?: boolean
+  checked?: number
+  more?: { key: string; label: string; kind: MarkKind; detail: string; structural: boolean }[]
+}>()
 
 // x, y, w, h, rx in a 260 × 470 viewBox. Glass areas are drawn but never marked.
 const SHAPES: Record<PanelId, [number, number, number, number, number]> = {
@@ -27,6 +37,12 @@ const SHAPES: Record<PanelId, [number, number, number, number, number]> = {
   rearBumper: [60, 416, 140, 44, 22],
 }
 const GLASS = new Set<PanelId>(['windshield', 'rearGlass'])
+/** Shapes the source says nothing about: drawn grey, never white ("original"). */
+const outside = computed(() => new Set<PanelId>(props.report ? [...GLASS, 'frontBumper', 'rearBumper'] : GLASS))
+const LETTER: Record<MarkKind, string> = { replaced: 'N', repaired: 'R', marked: '!' }
+const MARK_FILL: Record<MarkKind, string> = { replaced: '#D4400A', repaired: '#0E1012', marked: '#7A4E00' }
+const repairedLabel = computed(() => (props.report ? 'Riparuar (llamarinë ose saldim)' : 'Riparuar ose ngjyrosur'))
+const KIND_LABEL = computed<Record<MarkKind, string>>(() => ({ replaced: 'Ndërruar', repaired: repairedLabel.value, marked: 'Shënim tjetër' }))
 
 const selected = ref<PanelId | null>(null)
 const kindOfPanel = computed(() => new Map(props.damage.map((d) => [d.panel, d.kind])))
@@ -36,18 +52,23 @@ function fill(id: PanelId) {
   const on = selected.value === id
   if (kind === 'replaced') return on ? '#FF5A1F' : '#FFD9CB'
   if (kind === 'repaired') return on ? '#5F6468' : '#D4D7DA'
-  return GLASS.has(id) ? '#E8EDF0' : '#FFFFFF'
+  if (kind === 'marked') return on ? '#C98A00' : '#FFE9B0'
+  return outside.value.has(id) ? '#E8EDF0' : '#FFFFFF'
 }
 
 const markers = computed(() => props.damage.map((d) => {
   const [x, y, w, h] = SHAPES[d.panel]
-  return { ...d, cx: x + w / 2, cy: y + h / 2, letter: d.kind === 'replaced' ? 'N' : 'R' }
+  return { ...d, cx: x + w / 2, cy: y + h / 2, letter: LETTER[d.kind] }
 }))
 
-const counts = computed(() => ({
-  replaced: props.damage.filter((d) => d.kind === 'replaced').length,
-  repaired: props.damage.filter((d) => d.kind === 'repaired').length,
-}))
+// Counted over the drawing and the parts listed under it.
+const counts = computed(() => {
+  const all = [...props.damage, ...(props.more ?? [])]
+  return {
+    replaced: all.filter((d) => d.kind === 'replaced').length,
+    repaired: all.filter((d) => d.kind === 'repaired').length,
+  }
+})
 
 // Markers appear one by one the first time the map scrolls into view.
 const root = ref<HTMLElement>()
@@ -83,8 +104,8 @@ function toggle(id: PanelId) {
           v-for="(m, i) in markers" :key="m.panel" :data-marker="m.panel" class="mk" :class="{ on: selected === m.panel }"
           :style="{ '--d': `${200 + i * 140}ms`, transformOrigin: `${m.cx}px ${m.cy}px` }" @click="toggle(m.panel)"
         >
-          <circle class="mk-ring" :cx="m.cx" :cy="m.cy" r="13" fill="none" :stroke="m.kind === 'replaced' ? '#FF5A1F' : '#0E1012'" stroke-width="2" />
-          <circle :cx="m.cx" :cy="m.cy" r="13" :fill="m.kind === 'replaced' ? '#D4400A' : '#0E1012'" />
+          <circle class="mk-ring" :cx="m.cx" :cy="m.cy" r="13" fill="none" :stroke="m.kind === 'replaced' ? '#FF5A1F' : MARK_FILL[m.kind]" stroke-width="2" />
+          <circle :cx="m.cx" :cy="m.cy" r="13" :fill="MARK_FILL[m.kind]" />
           <text :x="m.cx" :y="m.cy + 5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Geist, sans-serif">{{ m.letter }}</text>
         </g>
       </svg>
@@ -94,23 +115,37 @@ function toggle(id: PanelId) {
     <div class="dm-side">
       <div class="dm-legend">
         <span><span class="dot n">N</span>{{ $tr('Ndërruar') }}</span>
-        <span><span class="dot r">R</span>{{ $tr('Riparuar ose ngjyrosur') }}</span>
-        <span><span class="dot o" />{{ $tr('Origjinale') }}</span>
+        <span><span class="dot r">R</span>{{ $tr(repairedLabel) }}</span>
+        <span v-if="report"><span class="dot m">!</span>{{ $tr('Shënim tjetër') }}</span>
+        <span><span class="dot o" />{{ $tr(report ? 'Pa shënim' : 'Origjinale') }}</span>
+        <span v-if="report"><span class="dot x" />{{ $tr('Jashtë raportit') }}</span>
       </div>
       <ul v-if="damage.length" class="dm-list">
         <li v-for="(d, i) in damage" :key="d.panel" class="dm-row" :style="{ '--d': `${260 + i * 140}ms` }">
           <button type="button" :aria-pressed="selected === d.panel" @click="toggle(d.panel)">
-            <span class="dot" :class="d.kind === 'replaced' ? 'n' : 'r'">{{ $tr(d.kind === 'replaced' ? 'N' : 'R') }}</span>
+            <span class="dot" :class="d.kind === 'replaced' ? 'n' : d.kind === 'repaired' ? 'r' : 'm'">{{ LETTER[d.kind] }}</span>
             <span class="dm-txt">
-              <strong>{{ panelLabel(d.panel) }}</strong>
-              <span class="muted">{{ $tr(d.kind === 'replaced' ? 'Ndërruar' : 'Riparuar ose ngjyrosur') }}</span>
+              <strong>{{ $tr(panelLabel(d.panel)) }}</strong>
+              <span class="muted">{{ d.detail ?? $tr(KIND_LABEL[d.kind]) }}</span>
             </span>
           </button>
         </li>
       </ul>
-      <p v-else class="muted">{{ $tr('Asnjë pjesë e jashtme e ndërruar ose e riparuar.') }}</p>
+      <p v-else-if="!more?.length" class="muted">{{ $tr(report ? 'Inspektori nuk ka shënuar asnjë pjesë.' : 'Asnjë pjesë e jashtme e ndërruar ose e riparuar.') }}</p>
+      <div v-if="more?.length" class="dm-more">
+        <h3>{{ $tr('Pjesë të shënuara që nuk janë në skemë') }}</h3>
+        <ul class="dm-list">
+          <li v-for="m in more" :key="m.key" class="dm-static" :data-part="m.key">
+            <span class="dot" :class="m.kind === 'replaced' ? 'n' : m.kind === 'repaired' ? 'r' : 'm'">{{ LETTER[m.kind] }}</span>
+            <span class="dm-txt">
+              <strong>{{ $tr(m.label) }}</strong>
+              <span class="muted">{{ m.detail }}<template v-if="m.structural"> · {{ $tr('pjesë strukturore') }}</template></span>
+            </span>
+          </li>
+        </ul>
+      </div>
       <div class="dm-stats">
-        <div><strong class="display num">{{ PANELS.length - 2 }}</strong><span class="muted">{{ $tr('pjesë të kontrolluara') }}</span></div>
+        <div><strong class="display num">{{ checked ?? PANELS.length - 2 }}</strong><span class="muted">{{ $tr('pjesë të kontrolluara') }}</span></div>
         <div><strong class="display num">{{ counts.replaced }}</strong><span class="muted">{{ $tr('të ndërruara') }}</span></div>
         <div><strong class="display num">{{ counts.repaired }}</strong><span class="muted">{{ $tr('të riparuara') }}</span></div>
       </div>
@@ -147,7 +182,13 @@ rect { transition: fill .35s ease; }
 }
 .dot.n { background: var(--accent-strong); }
 .dot.r { background: var(--ink); }
+.dot.m { background: #7A4E00; }
 .dot.o { background: #fff; border: 1.5px solid var(--ink); border-radius: 8px; }
+.dot.x { background: #E8EDF0; border: 1.5px solid var(--ink); border-radius: 8px; }
+.dm-more { display: flex; flex-direction: column; gap: 4px; }
+.dm-more h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.dm-static { display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
+.dm-txt { min-width: 0; overflow-wrap: anywhere; }
 .dm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .dm-list button {
   width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-sm); border: 0;

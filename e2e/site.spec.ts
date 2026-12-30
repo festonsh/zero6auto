@@ -3,6 +3,27 @@ import { expect, test, type Page } from '@playwright/test'
 const CAR = '42845109' // BMW 530i used during development; if sold, the detail test reports it.
 const num = (s: string | null) => Number((s ?? '').replace(/[^\d]/g, ''))
 
+/** A damage report as /api/car/<id>/damage answers it (DamageReport): made up for the tests, not a real car's. */
+const REPORT = {
+  claims: [
+    { date: '2022-04-09', on: 'own', totalEur: 953, split: true, partsEur: 696, laborEur: 52, paintEur: 205 },
+    { date: '2020-12-15', on: 'other', totalEur: 399, split: true, partsEur: 153, laborEur: 58, paintEur: 188 },
+    { date: '2019-06-25', on: 'own', totalEur: null, split: false, partsEur: 0, laborEur: 0, paintEur: 0 },
+  ],
+  coverGaps: [{ from: '2019-03', to: '2019-08' }],
+  inspection: {
+    date: '2026-09-01', km: 83792, accident: true, simpleRepair: true, waterDamage: false,
+    structuralDamage: true, repainted: null, corrosion: false, checked: 37,
+    parts: [
+      { code: 'P011', label: 'Kapaku i motorit', panel: 'hood', structural: false, kind: 'replaced', findings: ['Ndërruar'] },
+      { code: 'P051', label: 'Mbajtësi i radiatorit', panel: null, structural: false, kind: 'replaced', findings: ['Ndërruar'] },
+      { code: 'P061', label: 'Parafangoja e pasme majtas', panel: 'quarterRL', structural: false, kind: 'repaired', findings: ['Riparuar (llamarinë ose saldim)', 'Korrozion'] },
+      { code: 'P071', label: 'Kulmi', panel: 'roof', structural: false, kind: 'marked', findings: ['Gërvishtje'] },
+      { code: 'P121', label: 'Lonzheroni i përparmë majtas', panel: null, structural: true, kind: 'repaired', findings: ['Riparuar (llamarinë ose saldim)'] },
+    ],
+  },
+}
+
 /** Opens a page and waits until the app is interactive, so the first click is not lost. */
 async function open(page: Page, url: string, options?: Parameters<Page['goto']>[1]) {
   const res = await page.goto(url, options)
@@ -306,11 +327,65 @@ test.describe('Lëvizja e butë dhe faqja e veturës', () => {
     expect(h2.y, 'heading is below the sticky tabs').toBeGreaterThanOrEqual(bar.y + bar.height)
   })
 
-  test('no damage map on a car without a real panel report; options are grouped', async ({ page }) => {
+  test('damage report: marked parts on the drawing, the rest under it, and every claim @mobile', async ({ page }) => {
+    // The report is asked by the browser when the section comes near: answered here, so the test spends no Encar call.
+    let asked = 0
+    await page.route('**/api/car/*/damage', (route) => { asked++; return route.fulfill({ json: REPORT }) })
     const res = await open(page, `/vetura/${CAR}`)
     test.skip(res?.status() === 404, 'car sold')
+    await page.locator('#kontrolli').scrollIntoViewIfNeeded()
+    const body = page.locator('#kontrolli')
+    await expect(body.locator('.dm')).toBeVisible()
+    await expect(body.locator('rect[data-panel="hood"]')).toHaveAttribute('data-kind', 'replaced')
+    await expect(body.locator('rect[data-panel="quarterRL"]')).toHaveAttribute('data-kind', 'repaired')
+    await expect(body.locator('rect[data-panel="roof"]')).toHaveAttribute('data-kind', 'marked')
+    await expect(body.locator('rect[data-panel="doorRR"]')).toHaveAttribute('data-kind', 'original')
+    await expect(body.locator('[data-part="P051"]')).toContainText('Mbajtësi i radiatorit')
+    await expect(body.locator('[data-part="P121"]')).toContainText('pjesë strukturore')
+    await expect(body.locator('.dm-stats')).toContainText('37')
+    await expect(body.locator('.status')).toContainText('Me dëmtim strukturor')
+    await expect(body.locator('.insp')).toContainText('01.09.2026')
+    await expect(body.locator('.insp')).toContainText('E panjohur') // repaint: not known is never shown as "Jo"
+    await expect(body).not.toContainText('Inspektimi në Kore:')
+
+    const claims = page.locator('#aksidentet .claim')
+    await expect(claims).toHaveCount(3)
+    await expect(claims.nth(0)).toContainText('09.04.2022')
+    await expect(claims.nth(0)).toContainText('€953')
+    await expect(claims.nth(0).locator('.claim-split')).toContainText('€205')
+    await expect(claims.nth(1)).toContainText('ia ka shkaktuar një tjetre')
+    await expect(claims.nth(2)).toContainText('E pambyllur')
+    await expect(claims.nth(2)).not.toContainText('€0')
+    await expect(page.locator('#aksidentet')).toContainText('03/2019')
+    expect(asked, 'one call for both sections').toBe(1)
+    await noHorizontalOverflow(page)
+  })
+
+  test('damage report that cannot be read: the page keeps the short answer and offers another try', async ({ page }) => {
+    let fail = true
+    await page.route('**/api/car/*/damage', (route) => fail
+      ? route.fulfill({ status: 502, json: { statusCode: 502, statusMessage: 'ENCAR_UNAVAILABLE' } })
+      : route.fulfill({ json: { claims: null, coverGaps: [], inspection: null } }))
+    const res = await open(page, `/vetura/${CAR}`)
+    test.skip(res?.status() === 404, 'car sold')
+    await page.locator('#kontrolli').scrollIntoViewIfNeeded()
+    const again = page.getByRole('button', { name: 'Provo përsëri' })
+    await expect(again).toBeVisible()
     await expect(page.locator('#kontrolli')).toContainText('Inspektimi në Kore')
     await expect(page.locator('#kontrolli .dm')).toHaveCount(0)
+    await expect(page.locator('#aksidentet .claims')).toHaveCount(0)
+    fail = false
+    await again.click()
+    // No report and no insurance record on file: said as "not known", with no drawing of a clean car.
+    await expect(page.locator('#kontrolli')).toContainText('nuk ka raport inspektimi')
+    await expect(page.locator('#kontrolli .dm')).toHaveCount(0)
+    await expect(page.locator('#aksidentet .claims')).toContainText('nuk ka regjistër sigurimi')
+  })
+
+  test('options are grouped', async ({ page }) => {
+    await page.route('**/api/car/*/damage', (route) => route.fulfill({ json: REPORT }))
+    const res = await open(page, `/vetura/${CAR}`)
+    test.skip(res?.status() === 404, 'car sold')
     await expect(page.getByRole('heading', { name: /^Siguria dhe ndihma/ })).toBeVisible()
     // All 15 key items are always shown; the ones the car lists are marked, the rest say so to screen readers.
     const key = page.locator('.ke-t')

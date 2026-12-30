@@ -70,8 +70,13 @@ test('admin: add a car with a photo, publish it, see it on the site, mark it sol
   await expect(page.locator('#e-make')).toHaveText('Kjo fushë duhet plotësuar.')
   await expect(page.locator('#f-make')).toBeFocused()
 
-  await page.locator('#f-make').fill('Volkswagen')
-  await page.locator('#f-model').fill(model)
+  // The make comes from the list; its models are offered, and a name the list lacks is typed under "Tjetër".
+  await expect(page.locator('#f-model-other')).toBeDisabled()
+  await page.locator('#f-make').selectOption('Volkswagen')
+  await expect(page.locator('#f-model option', { hasText: 'Golf' }).first()).toBeAttached()
+  await page.locator('#f-model').selectOption({ label: 'Tjetër (shkruaje vetë)' })
+  await expect(page.locator('#f-model-other')).toBeFocused()
+  await page.locator('#f-model-other').fill(model)
   await page.locator('#f-trim').fill('2.0 TDI')
   await page.locator('#f-priceEur').fill('16900')
   await page.locator('#f-oldPriceEur').fill('17900')

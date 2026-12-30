@@ -27,7 +27,7 @@ async function prune() {
 }
 
 /** Remembers a fresh answer. A failed write is logged and never breaks the request. */
-export async function keepAnswer<T>(kind: 'cars' | 'car', key: string, value: T): Promise<void> {
+export async function keepAnswer<T>(kind: 'cars' | 'car' | 'damage', key: string, value: T): Promise<void> {
   try {
     await useStorage('data').setItem(keyOf(kind, key), { at: Date.now(), value } satisfies Kept<T> as any)
     if (kind === 'cars') poolAt = 0 // the pool of kept cars is read again
@@ -38,7 +38,7 @@ export async function keepAnswer<T>(kind: 'cars' | 'car', key: string, value: T)
 }
 
 /** The remembered answer, or null when there is none or it is older than KEEP_MS. */
-export async function lastAnswer<T>(kind: 'cars' | 'car', key: string): Promise<T | null> {
+export async function lastAnswer<T>(kind: 'cars' | 'car' | 'damage', key: string): Promise<T | null> {
   try {
     const kept = await useStorage('data').getItem<Kept<T>>(keyOf(kind, key))
     return kept && Date.now() - kept.at <= KEEP_MS ? kept.value : null

@@ -2,7 +2,7 @@ import type { H3Event } from 'h3'
 
 /**
  * The only place that talks to api.encar-api.com. The key stays on the server.
- * Quota: 100 requests/day. Callers are cached for ENCAR_CACHE_S, so identical searches within that window cost nothing.
+ * Quota: 5,000 requests/day for all calls together (plan since 2026-12-30). Callers are cached for ENCAR_CACHE_S, so identical searches within that window cost nothing.
  */
 /**
  * Calls kept for what only Encar can answer (a car page opened directly). Below this, optional
@@ -14,7 +14,7 @@ import type { H3Event } from 'h3'
  */
 export const ENCAR_CACHE_S = 2 * 60 * 60
 
-export const QUOTA_RESERVE = 15
+export const QUOTA_RESERVE = 250
 
 /** Calls left today, from Encar's x-ratelimit-remaining header. Null until a call was made today. */
 const quota = { left: null as number | null, day: '' }
@@ -77,14 +77,14 @@ export async function encarFetch<T>(
   // Crawlers get a small share of the day (NUXT_ENCAR_BOT_CALLS); after it they get 429 = "come back later".
   if (isBot(event)) {
     if (botCalls.day !== utcDay()) { botCalls.n = 0; botCalls.day = utcDay() }
-    if (botCalls.n >= limitOf(encarBotCalls, 20)) {
+    if (botCalls.n >= limitOf(encarBotCalls, 500)) {
       setResponseHeader(event, 'retry-after', 3600) // tells a crawler to come back, not to drop the page
       throw createError({ statusCode: 429, statusMessage: 'QUOTA_RESERVED' })
     }
     botCalls.n++
   } else {
     // Everyone else: a limit of new calls per address and hour (NUXT_ENCAR_IP_CALLS, 0 = off).
-    const cap = limitOf(encarIpCalls, 60)
+    const cap = limitOf(encarIpCalls, 120)
     const ip = getRequestIP(event, { xForwardedFor: true })
     if (cap > 0 && ip) {
       let seen = ipCalls.get(ip)

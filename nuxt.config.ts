@@ -37,10 +37,11 @@ export default defineNuxtConfig({
   runtimeConfig: {
     encarApiKey: '',
     encarBaseUrl: 'https://api.encar-api.com/api',
-    // New Encar calls per day that crawlers may cause (about a fifth of the daily quota). NUXT_ENCAR_BOT_CALLS.
-    encarBotCalls: 20,
+    // New Encar calls per day that crawlers may cause (a tenth of the 5,000 a day). NUXT_ENCAR_BOT_CALLS.
+    encarBotCalls: 500,
     // New Encar calls per hour from one visitor address (0 = no limit). NUXT_ENCAR_IP_CALLS.
-    encarIpCalls: 60,
+    // A car page is two calls (the car, then its damage report), so 120 = about 60 cars an hour.
+    encarIpCalls: 120,
     public: {
       // The site's public address, without a slash at the end: share pictures need a full URL. NUXT_PUBLIC_SITE_URL.
       siteUrl: 'https://zero6auto.vercel.app',

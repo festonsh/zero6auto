@@ -23,7 +23,7 @@ Nuxt 4 + Vue 3 + TypeScript. UI copy is Albanian. Design source: the "Page 20" a
 ## Encar API rules (break these and the site is silently wrong or out of quota)
 
 - Key is `NUXT_ENCAR_API_KEY` in `.env`, server only. Never call Encar from browser code.
-- Quota 100 requests/day (resets midnight UTC). Never add cron/setInterval/prefetch loops or calls per brand. Every route stays cached with `maxAge: 600` (the most Encar allows).
+- Quota 5,000 requests/day (resets midnight UTC). Never add cron/setInterval/prefetch loops or calls per brand. Every route stays cached with `maxAge: 600` (the most Encar allows).
 - `Price` = units of 10,000 KRW → EUR = Price × 6.7 (`krwUnitsToEur`). History costs are plain KRW (`krwToEur`).
 - `Year` = YYYYMM (`formatYearMonth`). `FormYear` = model year.
 - Labels: use the `en` block (Korean in the top-level fields). Albanian labels are mapped in `car.ts`.
